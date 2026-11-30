@@ -101,7 +101,7 @@ async function deskAction(body, success = "저장했습니다.") {
     if (!response.ok) throw new Error(result.error || "저장하지 못했습니다.");
     if (body.action === "note") localWrite(draftKey(room), null);
     if (body.action === "plan")
-      bench.focusAssignment = body.mode === "review" ? result.result?.id : null;
+      bench.focusAssignment = result.result?.id || null;
     if (body.action === "feedback") bench.focusAssignment = null;
     if (["coding_skip", "coding_resume", "coding_topic"].includes(body.action)) {
       const previous = activeCoachAssignment(bench.data);
@@ -156,6 +156,7 @@ function activeCoachAssignment(d) {
   const assignments = [...(d.pending || []), ...(d.pending_reviews || [])];
   return (
     assignments.find((assignment) => assignment.id === bench.focusAssignment) ||
+    (bench.focusAssignment !== "" ? d.pending_reviews?.find((a) => a.scheduled) : null) ||
     d.pending?.[0]
   );
 }
@@ -298,29 +299,48 @@ function codingNavigationCard(d) {
   const navigation = d.coding_navigation;
   if (!navigation?.topics?.length) return "";
   const labels = {completed: "완료", skipped: "스킵", paused: "이어풀기", active: "현재 문제", upcoming: "미시작"};
-  const topics = navigation.topics.map(topic => {
+  const renderTopics = (topics) => topics.map(topic => {
     const selected = topic.name === navigation.selected_topic;
     const saved = topic.problems.some(problem => ["active", "paused"].includes(problem.status));
-    return `<details class="coding-topic" ${selected ? "open" : ""}><summary><b>${esc(topic.name)}</b><span>${Number(topic.completed_count)} / ${topic.problems.length} 완료${selected ? " · 현재 주제" : ""}</span></summary><div class="coding-topic-body"><div class="desk-actions"><button class="${selected ? "outline" : "primary"}" data-coding-topic="${esc(topic.name)}">${saved ? "이 주제 이어가기" : "이 주제 시작하기"}</button></div><ol class="coding-problems">${topic.problems.map(problem => `<li class="coding-problem ${esc(problem.status)}"><div>${safeLink(`https://leetcode.com/problems/${encodeURIComponent(problem.item_id)}/`, problem.name)}<small>${esc(problem.difficulty)} · ${labels[problem.status]}</small></div>${["skipped", "paused"].includes(problem.status) && problem.assignment ? `<button class="outline" data-coding-resume="${esc(problem.assignment)}">다시 풀기</button>` : ""}</li>`).join("")}</ol></div></details>`;
+    const mastery = topic.mastery;
+    const evidence = mastery?.assessed_count
+      ? `독립 풀이 ${Math.round(mastery.independent_rate * 100)}% · 평균 힌트 ${Number(mastery.mean_hint_level).toFixed(1)}/3 · 35분 내 독립 풀이 ${Number(mastery.timed_independent_count)}문제 · 변형 검증 ${Number(mastery.timed_variant_count)}문제${mastery.mastered ? " · 숙련 기준 충족" : ""}`
+      : "평가 기록 없음";
+    return `<details class="coding-topic" ${selected ? "open" : ""}><summary><b>${esc(topic.label || topic.name)}</b><span>${Number(topic.completed_count)} / ${topic.problems.length} 완료${selected ? " · 현재 주제" : ""}</span></summary><div class="coding-topic-body">${mastery ? `<p class="muted">${evidence} · 초기 복습 가중치 ${Number(topic.review_weight)}%</p>` : ""}<div class="desk-actions"><button class="${selected ? "outline" : "primary"}" data-coding-topic="${esc(topic.name)}">${saved ? "이 주제 이어가기" : "이 주제 시작하기"}</button></div><ol class="coding-problems">${topic.problems.map(problem => `<li class="coding-problem ${esc(problem.status)}"><div>${safeLink(`https://leetcode.com/problems/${encodeURIComponent(problem.item_id)}/`, problem.name)}<small>${esc(problem.difficulty)} · ${labels[problem.status]}</small></div>${["skipped", "paused"].includes(problem.status) && problem.assignment ? `<button class="outline" data-coding-resume="${esc(problem.assignment)}">다시 풀기</button>` : ""}</li>`).join("")}</ol></div></details>`;
   }).join("");
   const history = navigation.skip_history || [];
-  return `<article class="desk-card coding-navigation"><span class="tag">YOUR LEARNING PATH</span><h2>주제별 문제 목록</h2><p class="muted">원하는 주제로 시작하거나 이어갈 수 있습니다. 주제를 바꿔도 풀던 문제와 힌트 기록은 보관됩니다.</p>${navigation.previous_topic && navigation.previous_topic !== navigation.selected_topic ? `<div class="desk-actions"><button class="outline" data-coding-topic="${esc(navigation.previous_topic)}">이전 주제 · ${esc(navigation.previous_topic)}로 돌아가기</button></div>` : ""}<div class="coding-topics">${topics}</div><details class="coding-skip-history" ${!d.pending?.length && history.some(row => row.status === "skipped") ? "open" : ""}><summary><b>스킵 기록 · ${history.length}문제</b><span>나중에 다시 풀기</span></summary><p class="muted">스킵은 학습 완료로 계산되지 않습니다. 다시 풀 때도 기존 힌트와 해설 열람 기록을 이어갑니다.</p>${history.map(row => `<div class="coding-problem"><div><b>${esc(row.name)}</b><small>${esc(row.topic || "")} · ${esc(row.difficulty)} · ${labels[row.status]}<br>최근 스킵 ${esc(row.skip_dates.at(-1))} · ${row.skip_dates.length}회</small></div>${["skipped", "paused"].includes(row.status) ? `<button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button>` : ""}</div>`).join("") || '<p class="muted">스킵한 문제가 아직 없습니다.</p>'}</details></article>`;
+  const optional = navigation.optional_topics || [];
+  const optionalTotal = optional.reduce((sum, topic) => sum + topic.problems.length, 0);
+  const optionalDone = optional.reduce((sum, topic) => sum + topic.completed_count, 0);
+  const deferred = navigation.deferred_topics || [];
+  const total = navigation.core_total ?? navigation.topics.reduce((sum, topic) => sum + topic.problems.length, 0);
+  const done = navigation.core_completed ?? navigation.topics.reduce((sum, topic) => sum + topic.completed_count, 0);
+  return `<article class="desk-card coding-navigation"><h2>Core Curriculum</h2><p><b>${Number(done)} / ${Number(total)}</b> 대표 문제 완료 · 핵심 변형 ${Number(navigation.variant_completed || 0)}문제 완료</p><p class="muted">대표 문제 이후에는 핵심 복습과 새 변형 문제를 이어갑니다. 주제별 가중치는 개인 복습의 초깃값입니다.</p>${navigation.previous_topic && navigation.previous_topic !== navigation.selected_topic ? `<div class="desk-actions"><button class="outline" data-coding-topic="${esc(navigation.previous_topic)}">이전 주제 · ${esc(navigation.previous_topic)}로 돌아가기</button></div>` : ""}<div class="coding-topics">${renderTopics(navigation.topics)}</div>
+  ${optional.length ? `<section class="curriculum-tier"><h2>Optional Curriculum</h2><p><b>${optionalDone} / ${optionalTotal}</b> 완료</p><p class="muted">주제를 직접 선택해 시작할 수 있습니다.${navigation.optional_ready ? " 핵심 유형의 숙련 기준을 충족했습니다." : ""}</p><div class="coding-topics">${renderTopics(optional)}</div></section>` : ""}
+  ${deferred.length ? `<section class="curriculum-tier"><h2>Deferred Curriculum</h2><ul>${deferred.map(topic => `<li>${esc(topic.name)} · ${topic.status === "disabled" ? "비활성" : "별도 실무형 코딩 트랙"}</li>`).join("")}</ul></section>` : ""}
+  ${navigation.paused_variants?.length ? `<details class="coding-skip-history"><summary>보관된 핵심 변형 문제</summary>${navigation.paused_variants.map(row => `<div class="coding-problem"><b>${esc(row.name)}</b><button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button></div>`).join("")}</details>` : ""}
+  <details class="coding-skip-history" ${!d.pending?.length && history.some(row => row.status === "skipped") ? "open" : ""}><summary><b>스킵 기록 · ${history.length}문제</b><span>나중에 다시 풀기</span></summary><p class="muted">스킵은 학습 완료로 계산되지 않습니다. 다시 풀 때도 기존 힌트와 해설 열람 기록을 이어갑니다.</p>${history.map(row => `<div class="coding-problem"><div><b>${esc(row.name)}</b><small>${esc(row.topic || "")} · ${esc(row.difficulty)} · ${labels[row.status]}<br>최근 스킵 ${esc(row.skip_dates.at(-1))} · ${row.skip_dates.length}회</small></div>${["skipped", "paused"].includes(row.status) ? `<button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button>` : ""}</div>`).join("") || '<p class="muted">스킵한 문제가 아직 없습니다.</p>'}</details></article>`;
+}
+function codingReviewButtons(d) {
+  if (!(d.coding_navigation?.review_available ?? Boolean(d.completed?.length))) return "";
+  return '<button id="desk-review" class="outline">복습하기</button><button id="desk-blind" class="outline">Blind Review</button>';
 }
 function coachDesk(d) {
   const a = activeCoachAssignment(d);
-  const lcSummary = d.room !== "coding" ? "" : codingReviewCard(d);
+  const lcSummary = d.room === "coding" && !a?.blind ? codingReviewCard(d) : "";
   if (!a) {
     const design = d.track === "system_design";
-    return `<article class="desk-card"><span class="tag">TODAY</span><h2>${design && d.today_assignment?.completed ? "이번 주 인터뷰를 완료했습니다" : "이어갈 미완료 과제가 없습니다"}</h2><p>${design ? "새 인터뷰는 ISO 주당 하나만 열립니다. 추가 연습은 채팅의 /review로 짧게 진행하세요." : "<b>작업 이어가기</b>로 다음 새 문제를 열거나, 주제 목록과 스킵 기록에서 이어갈 문제를 선택하세요. 완료한 문제는 <b>복습하기</b>로 다시 연습할 수 있습니다."} 과제 배정은 학습 완료로 기록되지 않습니다.</p><div class="desk-actions"><button id="desk-plan" class="primary" ${!d.catalog_available ? "disabled" : ""}>${design ? "주간 인터뷰 열기" : "작업 이어가기 · 새 문제"}</button>${!design && d.completed?.length ? `<button id="desk-review" class="outline" ${!d.catalog_available ? "disabled" : ""}>복습하기</button>` : ""}</div>${!d.catalog_available ? "<p>커리큘럼 카탈로그가 아직 설치되지 않았습니다.</p>" : ""}</article>` + (design ? "" : codingNavigationCard(d)) + lcSummary;
+    return `<article class="desk-card"><span class="tag">TODAY</span><h2>${design && d.today_assignment?.completed ? "이번 주 인터뷰를 완료했습니다" : "이어갈 미완료 과제가 없습니다"}</h2><p>${design ? "새 인터뷰는 ISO 주당 하나만 열립니다. 추가 연습은 채팅의 /review로 짧게 진행하세요." : "<b>작업 이어가기</b>로 다음 새 문제를 열거나, 주제 목록과 스킵 기록에서 이어갈 문제를 선택하세요. 완료한 문제는 <b>복습하기</b>로 다시 연습할 수 있습니다."} 과제 배정은 학습 완료로 기록되지 않습니다.</p><div class="desk-actions"><button id="desk-plan" class="primary" ${!d.catalog_available ? "disabled" : ""}>${design ? "주간 인터뷰 열기" : "작업 이어가기"}</button>${!design && d.catalog_available ? codingReviewButtons(d) : ""}</div>${!d.catalog_available ? "<p>커리큘럼 카탈로그가 아직 설치되지 않았습니다.</p>" : ""}</article>` + (design ? "" : codingNavigationCard(d)) + lcSummary;
   }
   const item = a.item,
-    coding = d.track === "coding";
-  return `<article class="desk-card mission"><span class="tag">이어하기 · ${esc(a.date)} 배정 · ${coding ? (a.session_type === "review" ? "복습" : "새 과제") : esc(a.phase || "problem")}</span><h2>${esc(item.name || a.item_id)}</h2><p>${esc(coding ? item.goal : item.prompt)}</p><div class="desk-tags"><span>${esc(item.pattern || item.track || "System design")}</span><span>목표 ${coding ? 35 : item.target_minutes}분</span><span>결과 미입력</span>${coding ? `<span>기록된 힌트 ${a.hint_level} / 3</span>` : `<span>난이도 ${Number(a.difficulty_level || 2)} / 4</span>`}</div>
-    <div class="desk-actions">${coding ? safeLink(item.leetcode_url, "LeetCode 문제") + safeLink(item.neetcode_url, "NeetCode 문제") : ""}${coding && a.session_type !== "review" ? '<button id="desk-skip" class="outline">잠시 스킵 · 다음 문제</button>' : ""}${coding && a.session_type === "review" ? '<button id="desk-current" class="primary">최신 문제로 돌아가기</button>' : coding && d.completed?.length ? '<button id="desk-review" class="outline">복습하기</button>' : ""}</div>
-    ${coding ? '<p class="muted">먼저 20분 동안 스스로 시도하고, 경계 조건과 시간·공간 복잡도를 설명해 보세요.</p>' : `<h3>먼저 생각할 명확화 질문</h3><ul class="desk-focus">${(item.clarification_questions || []).map((q) => `<li>${esc(q)}</li>`).join("")}</ul><p class="muted">솔루션은 피드백 저장 후에만 열립니다.</p>`}
+    coding = d.track === "coding",
+    blind = coding && a.blind;
+  return `<article class="desk-card mission"><span class="tag">이어하기 · ${esc(a.date)} 배정 · ${coding ? (blind ? "Blind Review" : a.variant ? "핵심 변형" : a.session_type === "review" ? "복습" : "새 과제") : esc(a.phase || "problem")}</span><h2>${esc(item.name || a.item_id)}</h2>${blind ? "" : `<p>${esc(coding ? item.goal : item.prompt)}</p>`}<div class="desk-tags">${blind ? "" : `<span>${esc(item.pattern || item.track || "System design")}</span>`}<span>목표 ${coding ? 35 : item.target_minutes}분</span><span>결과 미입력</span>${coding ? `<span>기록된 힌트 ${a.hint_level} / 3</span>` : `<span>난이도 ${Number(a.difficulty_level || 2)} / 4</span>`}</div>
+    <div class="desk-actions">${coding ? safeLink(item.leetcode_url, "LeetCode 문제") + (!blind && item.neetcode_url ? safeLink(item.neetcode_url, "NeetCode 문제") : "") : ""}${coding && a.session_type !== "review" ? '<button id="desk-skip" class="outline">잠시 스킵 · 다음 문제</button>' : ""}${coding && a.session_type === "review" ? '<button id="desk-current" class="primary">최신 문제로 돌아가기</button>' : coding ? codingReviewButtons(d) : ""}</div>
+    ${coding ? '<p class="muted">처음 20분은 스스로 풀고 35분 안에 마쳐 보세요. 코딩하면서 접근법과 경계 조건, 시간·공간 복잡도를 영어로 설명해 보세요.</p>' : `<h3>먼저 생각할 명확화 질문</h3><ul class="desk-focus">${(item.clarification_questions || []).map((q) => `<li>${esc(q)}</li>`).join("")}</ul><p class="muted">솔루션은 피드백 저장 후에만 열립니다.</p>`}
     <div class="study-timer"><span id="study-time">00:00:00</span><div><button class="outline" id="timer-toggle">타이머 시작</button><button class="text-button" id="timer-reset">초기화</button></div><small>이 브라우저에서 이어집니다 · 타이머 종료는 완료 처리되지 않습니다</small></div>
   </article>${d.room === "coding" ? "" : telegramComposer(d, `현재 ${item.name || a.item_id} 과제를 공부 중이야. 과제 ID는 ${a.id}야. ${coding ? "내 접근 방법을 먼저 물어보고, 요청하면 현재 힌트 단계 다음의 힌트 하나만 줘. 정답부터 보여주지 마." : "명확화 질문부터 시작할게. 내 설계를 /answer로 보내면 면접관 추가 질문을 하나씩 줘. /feedback 전에는 솔루션을 보여주지 마."}`)}
-  ${coding ? codingNavigationCard(d) : ""}
+  ${coding && !blind ? codingNavigationCard(d) : ""}
   ${coding ? `<article class="desk-card"><h2>실제 학습 결과 남기기</h2><p class="muted">본인이 보고한 결과만 저장합니다. 저장하면 다음 복습과 주간 리뷰에 반영됩니다.</p><form id="coach-feedback"><div class="feedback-grid">
     ${field("공부한 시간 (분)", "duration", "number", 'min="1" max="1440"')}${selectField(
       "자신감",
@@ -331,6 +351,7 @@ function coachDesk(d) {
       "hint_level",
       [0, 1, 2, 3].map((n) => [n, String(n)]),
     )}
+    <label class="desk-field">영어로 설명했나요?<select name="english_explained"><option value="">기록 안 함</option><option value="true">예</option><option value="false">아니오</option></select></label>
     </div><label class="desk-field">배운 점 또는 실수<textarea name="lesson" required maxlength="16000" rows="4" placeholder="구체적인 경험을 남겨주세요."></textarea></label><button class="primary">결과 저장 · 완료 기록</button></form></article>` : `<article class="desk-card"><h2>면접 진행</h2><p><code>/answer</code>로 설계를 제출하고, 추가 질문에 답한 뒤 <code>/feedback</code>을 요청하세요. 피드백이 저장되면 <code>/solution</code>이 열립니다.</p><p class="muted">현재 단계: ${esc(a.phase || "problem")} · 저장된 추가 질문 ${(a.followups || []).length}개</p></article>`}` + lcSummary;
 }
 function englishDesk(d) {
@@ -470,7 +491,7 @@ function renderWorkbench(d) {
   const editable = d.room !== "coding" && Boolean(deskTitles[d.room]);
   const draft = localRead(draftKey(d.room), null);
   $("bench-content").innerHTML =
-    `<div class="workbench-grid"><div class="desk-main">${body}</div><aside class="desk-side">${editable ? `<article class="desk-card"><h2>${d.room === "interview" ? "내 답변 · 회고" : "작업실 노트"}</h2><form id="desk-note-form"><textarea id="desk-note" rows="10" maxlength="16000" required placeholder="오늘의 생각, 다음에 이어갈 내용을 남겨주세요.">${esc(draft ?? d.note)}</textarea><p class="muted">초안은 이 브라우저에 보관됩니다. 저장한 노트는 다른 기기에서도 이어볼 수 있습니다.</p><button class="primary">노트 저장</button></form></article>` : ""}${d.room === "coding" ? "" : `<article class="desk-card"><h2>최근 기록</h2>${d.recent.map((s, i) => `<button class="desk-history" data-desk-session="${i}"><b>${esc(s.title)}</b><small>${when(s.started_at)}</small></button>`).join("") || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>`}${learningHistory(d)}${d.room === "coding" ? "" : `<article class="desk-card"><h2>작업실 활동</h2>${d.events.map((e) => `<div class="desk-event"><b>${esc({ note: "노트 저장", bookmark: "읽기 목록 추가", paper_read: "읽기 상태 변경" }[e.action] || e.action)}</b><small>${when(e.time)}</small>${e.note ? `<details><summary>이 버전 보기</summary><p class="saved-note">${esc(e.note)}</p></details>` : ""}</div>`).join("") || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article>`}</aside></div>${d.room === "coding" ? accountSettings : ""}`;
+    `<div class="workbench-grid"><div class="desk-main">${body}</div><aside class="desk-side">${editable ? `<article class="desk-card"><h2>${d.room === "interview" ? "내 답변 · 회고" : "작업실 노트"}</h2><form id="desk-note-form"><textarea id="desk-note" rows="10" maxlength="16000" required placeholder="오늘의 생각, 다음에 이어갈 내용을 남겨주세요.">${esc(draft ?? d.note)}</textarea><p class="muted">초안은 이 브라우저에 보관됩니다. 저장한 노트는 다른 기기에서도 이어볼 수 있습니다.</p><button class="primary">노트 저장</button></form></article>` : ""}${d.room === "coding" ? "" : `<article class="desk-card"><h2>최근 기록</h2>${d.recent.map((s, i) => `<button class="desk-history" data-desk-session="${i}"><b>${esc(s.title)}</b><small>${when(s.started_at)}</small></button>`).join("") || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>`}${activeCoachAssignment(d)?.blind ? "" : learningHistory(d)}${d.room === "coding" ? "" : `<article class="desk-card"><h2>작업실 활동</h2>${d.events.map((e) => `<div class="desk-event"><b>${esc({ note: "노트 저장", bookmark: "읽기 목록 추가", paper_read: "읽기 상태 변경" }[e.action] || e.action)}</b><small>${when(e.time)}</small>${e.note ? `<details><summary>이 버전 보기</summary><p class="saved-note">${esc(e.note)}</p></details>` : ""}</div>`).join("") || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article>`}</aside></div>${d.room === "coding" ? accountSettings : ""}`;
   if ($("account-settings")) loadAccountSettings(d.room);
   if ($("leetcode-reconnect-settings")) $("leetcode-reconnect-settings").onclick = () => {
     const settings = $("account-settings");
@@ -552,7 +573,7 @@ function renderWorkbench(d) {
     $("desk-plan").onclick = () =>
       deskAction(
         { action: "plan", track: d.track, mode: "next" },
-        "다음 새 문제를 배정했습니다.",
+        "다음 학습 과제를 열었습니다.",
       );
   if ($("desk-review"))
     $("desk-review").onclick = () =>
@@ -560,9 +581,15 @@ function renderWorkbench(d) {
         { action: "plan", track: d.track, mode: "review" },
         "복습 문제를 배정했습니다.",
       );
+  if ($("desk-blind"))
+    $("desk-blind").onclick = () =>
+      deskAction(
+        { action: "plan", track: "coding", mode: "blind" },
+        "Blind Review를 열었습니다.",
+      );
   if ($("desk-current"))
     $("desk-current").onclick = () => {
-      bench.focusAssignment = null;
+      bench.focusAssignment = "";
       renderWorkbench(bench.data);
       $("bench-status").textContent = "최신 미완료 문제로 돌아왔습니다.";
     };
@@ -693,9 +720,10 @@ function wireCoach(d) {
     const values = Object.fromEntries(new FormData(form)),
       feedback = {};
     for (const [k, v] of Object.entries(values)) {
+      if (k === "english_explained" && !v) continue;
       feedback[k] = ["lesson", "next_improvement"].includes(k)
         ? v
-        : ["independent", "solution_viewed"].includes(k)
+        : ["independent", "solution_viewed", "english_explained"].includes(k)
           ? v === "true"
           : Number(v);
     }

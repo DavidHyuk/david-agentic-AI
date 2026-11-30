@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "links_checked": "2026-09-16",
   "curriculum_sources": [
     "https://neetcode.io/roadmap",
@@ -57,7 +57,7 @@
       "prerequisites": [
         "group-anagrams"
       ],
-      "recommended_order": 5,
+      "recommended_order": 7,
       "goal": "Check a phrase for palindrome symmetry while ignoring punctuation and letter case."
     },
     {
@@ -71,7 +71,7 @@
       "prerequisites": [
         "valid-palindrome"
       ],
-      "recommended_order": 6,
+      "recommended_order": 8,
       "goal": "Use sorted input to find a target pair and justify why each move can discard candidates."
     },
     {
@@ -85,7 +85,7 @@
       "prerequisites": [
         "contains-duplicate"
       ],
-      "recommended_order": 9,
+      "recommended_order": 19,
       "goal": "Check whether mixed bracket types close in the correct order; test empty and incomplete input."
     },
     {
@@ -99,7 +99,7 @@
       "prerequisites": [
         "two-sum-ii-input-array-is-sorted"
       ],
-      "recommended_order": 11,
+      "recommended_order": 49,
       "goal": "Locate a target in a sorted array; state an invariant and test absent targets and boundary indices."
     },
     {
@@ -113,7 +113,7 @@
       "prerequisites": [
         "valid-parentheses"
       ],
-      "recommended_order": 10,
+      "recommended_order": 20,
       "goal": "Design push, pop, top, and minimum queries with constant time per operation, including duplicate minima."
     },
     {
@@ -127,7 +127,7 @@
       "prerequisites": [
         "two-sum-ii-input-array-is-sorted"
       ],
-      "recommended_order": 7,
+      "recommended_order": 13,
       "goal": "Choose a buy day before a sell day to maximize one trade; explain the result for falling prices."
     },
     {
@@ -142,7 +142,7 @@
         "best-time-to-buy-and-sell-stock",
         "valid-anagram"
       ],
-      "recommended_order": 8,
+      "recommended_order": 14,
       "goal": "Find the longest contiguous substring with unique characters; explain how to handle a repeated character."
     },
     {
@@ -167,10 +167,8 @@
       "difficulty": "Easy",
       "neetcode_url": "https://neetcode.io/problems/invert-a-binary-tree/question",
       "leetcode_url": "https://leetcode.com/problems/invert-binary-tree/",
-      "prerequisites": [
-        "binary-search"
-      ],
-      "recommended_order": 12,
+      "prerequisites": [],
+      "recommended_order": 23,
       "goal": "Traverse every node exactly once and explain the recursive base case before swapping child pointers."
     },
     {
@@ -184,7 +182,7 @@
       "prerequisites": [
         "invert-binary-tree"
       ],
-      "recommended_order": 13,
+      "recommended_order": 24,
       "goal": "Compare recursive DFS with level-order BFS and state what each approach stores in memory."
     },
     {
@@ -195,10 +193,8 @@
       "difficulty": "Easy",
       "neetcode_url": "https://neetcode.io/problems/kth-largest-element-in-a-stream/question",
       "leetcode_url": "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
-      "prerequisites": [
-        "maximum-depth-of-binary-tree"
-      ],
-      "recommended_order": 14,
+      "prerequisites": [],
+      "recommended_order": 43,
       "goal": "Maintain only the k best candidates with a min-heap and justify the update cost for each stream value."
     },
     {
@@ -209,10 +205,8 @@
       "difficulty": "Medium",
       "neetcode_url": "https://neetcode.io/problems/count-number-of-islands/question",
       "leetcode_url": "https://leetcode.com/problems/number-of-islands/",
-      "prerequisites": [
-        "kth-largest-element-in-a-stream"
-      ],
-      "recommended_order": 15,
+      "prerequisites": [],
+      "recommended_order": 33,
       "goal": "Model a grid as a graph, mark a component once, and compare iterative BFS with recursive DFS for large inputs."
     },
     {
@@ -226,7 +220,7 @@
       "prerequisites": [
         "group-anagrams"
       ],
-      "recommended_order": 16,
+      "recommended_order": 5,
       "goal": "Solve Top K Frequent Elements by recognizing and reproducing the HashMap invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -240,7 +234,7 @@
       "prerequisites": [
         "two-sum"
       ],
-      "recommended_order": 17,
+      "recommended_order": 6,
       "goal": "Solve Product of Array Except Self by recognizing and reproducing the HashMap invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -254,7 +248,7 @@
       "prerequisites": [
         "two-sum-ii-input-array-is-sorted"
       ],
-      "recommended_order": 18,
+      "recommended_order": 9,
       "goal": "Solve 3Sum by recognizing and reproducing the Two Pointers invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -268,7 +262,7 @@
       "prerequisites": [
         "two-sum-ii-input-array-is-sorted"
       ],
-      "recommended_order": 19,
+      "recommended_order": 10,
       "goal": "Solve Container With Most Water by recognizing and reproducing the Two Pointers invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -282,7 +276,7 @@
       "prerequisites": [
         "valid-palindrome"
       ],
-      "recommended_order": 20,
+      "recommended_order": 11,
       "goal": "Solve Move Zeroes by recognizing and reproducing the Two Pointers invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -296,7 +290,7 @@
       "prerequisites": [
         "two-sum-ii-input-array-is-sorted"
       ],
-      "recommended_order": 21,
+      "recommended_order": 12,
       "goal": "Solve Trapping Rain Water by recognizing and reproducing the Two Pointers invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -310,7 +304,7 @@
       "prerequisites": [
         "longest-substring-without-repeating-characters"
       ],
-      "recommended_order": 22,
+      "recommended_order": 15,
       "goal": "Solve Longest Repeating Character Replacement by recognizing and reproducing the Sliding Window invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -324,7 +318,7 @@
       "prerequisites": [
         "valid-anagram"
       ],
-      "recommended_order": 23,
+      "recommended_order": 16,
       "goal": "Solve Permutation in String by recognizing and reproducing the Sliding Window invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -338,7 +332,7 @@
       "prerequisites": [
         "longest-substring-without-repeating-characters"
       ],
-      "recommended_order": 24,
+      "recommended_order": 17,
       "goal": "Solve Minimum Window Substring by recognizing and reproducing the Sliding Window invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -352,7 +346,7 @@
       "prerequisites": [
         "longest-substring-without-repeating-characters"
       ],
-      "recommended_order": 25,
+      "recommended_order": 18,
       "goal": "Solve Sliding Window Maximum by recognizing and reproducing the Sliding Window invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -366,21 +360,21 @@
       "prerequisites": [
         "valid-parentheses"
       ],
-      "recommended_order": 26,
+      "recommended_order": 71,
       "goal": "Solve Evaluate Reverse Polish Notation by recognizing and reproducing the Stack invariant; explain boundary cases and time/space complexity."
     },
     {
       "id": "generate-parentheses",
       "leetcode_id": 22,
       "name": "Generate Parentheses",
-      "pattern": "Stack",
+      "pattern": "Backtracking",
       "difficulty": "Medium",
       "neetcode_url": "https://neetcode.io/problems/generate-parentheses/question",
       "leetcode_url": "https://leetcode.com/problems/generate-parentheses/",
       "prerequisites": [
-        "valid-parentheses"
+        "subsets"
       ],
-      "recommended_order": 27,
+      "recommended_order": 62,
       "goal": "Solve Generate Parentheses by recognizing and reproducing the Stack invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -394,7 +388,7 @@
       "prerequisites": [
         "valid-parentheses"
       ],
-      "recommended_order": 28,
+      "recommended_order": 22,
       "goal": "Solve Daily Temperatures by recognizing and reproducing the Stack invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -408,7 +402,7 @@
       "prerequisites": [
         "valid-parentheses"
       ],
-      "recommended_order": 29,
+      "recommended_order": 72,
       "goal": "Solve Car Fleet by recognizing and reproducing the Stack invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -422,7 +416,7 @@
       "prerequisites": [
         "binary-search"
       ],
-      "recommended_order": 30,
+      "recommended_order": 50,
       "goal": "Solve Search a 2D Matrix by recognizing and reproducing the Binary Search invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -436,7 +430,7 @@
       "prerequisites": [
         "binary-search"
       ],
-      "recommended_order": 31,
+      "recommended_order": 51,
       "goal": "Solve Koko Eating Bananas by recognizing and reproducing the Binary Search invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -450,7 +444,7 @@
       "prerequisites": [
         "binary-search"
       ],
-      "recommended_order": 32,
+      "recommended_order": 52,
       "goal": "Solve Find Minimum in Rotated Sorted Array by recognizing and reproducing the Binary Search invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -464,7 +458,7 @@
       "prerequisites": [
         "binary-search"
       ],
-      "recommended_order": 33,
+      "recommended_order": 53,
       "goal": "Solve Search in Rotated Sorted Array by recognizing and reproducing the Binary Search invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -478,7 +472,7 @@
       "prerequisites": [
         "binary-search"
       ],
-      "recommended_order": 34,
+      "recommended_order": 54,
       "goal": "Solve Time Based Key Value Store by recognizing and reproducing the Binary Search invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -492,7 +486,7 @@
       "prerequisites": [
         "maximum-depth-of-binary-tree"
       ],
-      "recommended_order": 35,
+      "recommended_order": 25,
       "goal": "Solve Diameter of Binary Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -506,7 +500,7 @@
       "prerequisites": [
         "maximum-depth-of-binary-tree"
       ],
-      "recommended_order": 36,
+      "recommended_order": 26,
       "goal": "Solve Balanced Binary Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -520,7 +514,7 @@
       "prerequisites": [
         "invert-binary-tree"
       ],
-      "recommended_order": 37,
+      "recommended_order": 27,
       "goal": "Solve Same Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -534,7 +528,7 @@
       "prerequisites": [
         "same-tree"
       ],
-      "recommended_order": 38,
+      "recommended_order": 28,
       "goal": "Solve Subtree of Another Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -548,7 +542,7 @@
       "prerequisites": [
         "kth-largest-element-in-a-stream"
       ],
-      "recommended_order": 39,
+      "recommended_order": 44,
       "goal": "Solve Last Stone Weight by recognizing and reproducing the Heap invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -562,7 +556,7 @@
       "prerequisites": [
         "kth-largest-element-in-a-stream"
       ],
-      "recommended_order": 40,
+      "recommended_order": 45,
       "goal": "Solve K Closest Points to Origin by recognizing and reproducing the Heap invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -576,7 +570,7 @@
       "prerequisites": [
         "kth-largest-element-in-a-stream"
       ],
-      "recommended_order": 41,
+      "recommended_order": 46,
       "goal": "Solve Kth Largest Element in an Array by recognizing and reproducing the Heap invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -590,7 +584,7 @@
       "prerequisites": [
         "kth-largest-element-in-a-stream"
       ],
-      "recommended_order": 42,
+      "recommended_order": 47,
       "goal": "Solve Task Scheduler by recognizing and reproducing the Heap invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -604,7 +598,7 @@
       "prerequisites": [
         "kth-largest-element-in-a-stream"
       ],
-      "recommended_order": 43,
+      "recommended_order": 48,
       "goal": "Solve Design Twitter by recognizing and reproducing the Heap invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -618,7 +612,7 @@
       "prerequisites": [
         "number-of-islands"
       ],
-      "recommended_order": 44,
+      "recommended_order": 34,
       "goal": "Solve Max Area of Island by recognizing and reproducing the Graph / BFS / DFS invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -632,7 +626,7 @@
       "prerequisites": [
         "number-of-islands"
       ],
-      "recommended_order": 45,
+      "recommended_order": 35,
       "goal": "Solve Clone Graph by recognizing and reproducing the Graph / BFS / DFS invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -646,7 +640,7 @@
       "prerequisites": [
         "number-of-islands"
       ],
-      "recommended_order": 46,
+      "recommended_order": 36,
       "goal": "Solve Rotting Oranges by recognizing and reproducing the Graph / BFS / DFS invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -660,7 +654,7 @@
       "prerequisites": [
         "number-of-islands"
       ],
-      "recommended_order": 47,
+      "recommended_order": 37,
       "goal": "Solve Pacific Atlantic Water Flow by recognizing and reproducing the Graph / BFS / DFS invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -674,8 +668,416 @@
       "prerequisites": [
         "number-of-islands"
       ],
-      "recommended_order": 48,
+      "recommended_order": 38,
       "goal": "Solve Course Schedule by recognizing and reproducing the Graph / BFS / DFS invariant; explain boundary cases and time/space complexity."
+    },
+    {
+      "id": "implement-queue-using-stacks",
+      "leetcode_id": 232,
+      "name": "Implement Queue using Stacks",
+      "pattern": "Stack / Queue",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/implement-queue-using-stacks/",
+      "prerequisites": [
+        "min-stack"
+      ],
+      "goal": "Implement a FIFO queue using stacks and explain amortized operation cost.",
+      "recommended_order": 21
+    },
+    {
+      "id": "binary-tree-level-order-traversal",
+      "leetcode_id": 102,
+      "name": "Binary Tree Level Order Traversal",
+      "pattern": "Tree / BST / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+      "prerequisites": [
+        "maximum-depth-of-binary-tree"
+      ],
+      "goal": "Collect nodes by depth and explain how to detect the end of a level.",
+      "recommended_order": 29
+    },
+    {
+      "id": "validate-binary-search-tree",
+      "leetcode_id": 98,
+      "name": "Validate Binary Search Tree",
+      "pattern": "Tree / BST / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/validate-binary-search-tree/",
+      "prerequisites": [
+        "maximum-depth-of-binary-tree"
+      ],
+      "goal": "Check the ordering constraint for every node, including duplicate values.",
+      "recommended_order": 30
+    },
+    {
+      "id": "kth-smallest-element-in-a-bst",
+      "leetcode_id": 230,
+      "name": "Kth Smallest Element in a BST",
+      "pattern": "Tree / BST / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+      "prerequisites": [
+        "validate-binary-search-tree"
+      ],
+      "goal": "Return the kth smallest key and explain when the traversal can stop.",
+      "recommended_order": 31
+    },
+    {
+      "id": "lowest-common-ancestor-of-a-binary-tree",
+      "leetcode_id": 236,
+      "name": "Lowest Common Ancestor of a Binary Tree",
+      "pattern": "Tree / BST / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+      "prerequisites": [
+        "maximum-depth-of-binary-tree"
+      ],
+      "goal": "Find the shared ancestor nearest to two target nodes, including ancestor-descendant pairs.",
+      "recommended_order": 32
+    },
+    {
+      "id": "course-schedule-ii",
+      "leetcode_id": 210,
+      "name": "Course Schedule II",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/course-schedule-ii/",
+      "prerequisites": [
+        "course-schedule"
+      ],
+      "goal": "Produce a valid ordering of prerequisites or detect that none exists.",
+      "recommended_order": 39
+    },
+    {
+      "id": "is-graph-bipartite",
+      "leetcode_id": 785,
+      "name": "Is Graph Bipartite?",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/is-graph-bipartite/",
+      "prerequisites": [
+        "number-of-islands"
+      ],
+      "goal": "Test whether neighbors can be separated into two groups across disconnected components.",
+      "recommended_order": 40
+    },
+    {
+      "id": "shortest-path-in-binary-matrix",
+      "leetcode_id": 1091,
+      "name": "Shortest Path in Binary Matrix",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+      "prerequisites": [
+        "rotting-oranges"
+      ],
+      "goal": "Find a shortest path with eight-direction movement and handle blocked endpoints.",
+      "recommended_order": 41
+    },
+    {
+      "id": "accounts-merge",
+      "leetcode_id": 721,
+      "name": "Accounts Merge",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/accounts-merge/",
+      "prerequisites": [
+        "clone-graph"
+      ],
+      "goal": "Merge accounts linked by shared emails, including indirect links.",
+      "recommended_order": 42
+    },
+    {
+      "id": "merge-intervals",
+      "leetcode_id": 56,
+      "name": "Merge Intervals",
+      "pattern": "Intervals / Sorting",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/merge-intervals/",
+      "prerequisites": [],
+      "goal": "Combine overlapping intervals and handle shared endpoints.",
+      "recommended_order": 55
+    },
+    {
+      "id": "insert-interval",
+      "leetcode_id": 57,
+      "name": "Insert Interval",
+      "pattern": "Intervals / Sorting",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/insert-interval/",
+      "prerequisites": [
+        "merge-intervals"
+      ],
+      "goal": "Insert one interval into a sorted list and merge overlapping entries.",
+      "recommended_order": 56
+    },
+    {
+      "id": "range-sum-query-immutable",
+      "leetcode_id": 303,
+      "name": "Range Sum Query - Immutable",
+      "pattern": "Prefix Sum",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/range-sum-query-immutable/",
+      "prerequisites": [],
+      "goal": "Answer repeated inclusive range sums after preprocessing.",
+      "recommended_order": 57
+    },
+    {
+      "id": "subarray-sum-equals-k",
+      "leetcode_id": 560,
+      "name": "Subarray Sum Equals K",
+      "pattern": "Prefix Sum",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/subarray-sum-equals-k/",
+      "prerequisites": [
+        "range-sum-query-immutable"
+      ],
+      "goal": "Count matching contiguous ranges even when values are negative.",
+      "recommended_order": 58
+    },
+    {
+      "id": "reverse-linked-list",
+      "leetcode_id": 206,
+      "name": "Reverse Linked List",
+      "pattern": "Linked List",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/reverse-linked-list/",
+      "prerequisites": [],
+      "goal": "Reverse links in place while preserving access to the next node.",
+      "recommended_order": 59
+    },
+    {
+      "id": "merge-two-sorted-lists",
+      "leetcode_id": 21,
+      "name": "Merge Two Sorted Lists",
+      "pattern": "Linked List",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/merge-two-sorted-lists/",
+      "prerequisites": [
+        "reverse-linked-list"
+      ],
+      "goal": "Merge two ordered chains, handling exhausted and empty inputs.",
+      "recommended_order": 60
+    },
+    {
+      "id": "subsets",
+      "leetcode_id": 78,
+      "name": "Subsets",
+      "pattern": "Backtracking",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/subsets/",
+      "prerequisites": [],
+      "goal": "Enumerate every subset exactly once.",
+      "recommended_order": 61
+    },
+    {
+      "id": "longest-consecutive-sequence",
+      "leetcode_id": 128,
+      "name": "Longest Consecutive Sequence",
+      "pattern": "Array / HashMap / String",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/longest-consecutive-sequence/",
+      "prerequisites": [
+        "contains-duplicate"
+      ],
+      "goal": "Find the longest run of consecutive values in unordered input.",
+      "recommended_order": 63
+    },
+    {
+      "id": "isomorphic-strings",
+      "leetcode_id": 205,
+      "name": "Isomorphic Strings",
+      "pattern": "Array / HashMap / String",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/isomorphic-strings/",
+      "prerequisites": [
+        "valid-anagram"
+      ],
+      "goal": "Determine whether a consistent one-to-one character mapping exists.",
+      "recommended_order": 64
+    },
+    {
+      "id": "3sum-closest",
+      "leetcode_id": 16,
+      "name": "3Sum Closest",
+      "pattern": "Two Pointers",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/3sum-closest/",
+      "prerequisites": [
+        "3sum"
+      ],
+      "goal": "Find a triplet whose sum is nearest to a target.",
+      "recommended_order": 65
+    },
+    {
+      "id": "valid-palindrome-ii",
+      "leetcode_id": 680,
+      "name": "Valid Palindrome II",
+      "pattern": "Two Pointers",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/valid-palindrome-ii/",
+      "prerequisites": [
+        "valid-palindrome"
+      ],
+      "goal": "Check whether deleting at most one character can restore symmetry.",
+      "recommended_order": 66
+    },
+    {
+      "id": "fruit-into-baskets",
+      "leetcode_id": 904,
+      "name": "Fruit Into Baskets",
+      "pattern": "Sliding Window",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/fruit-into-baskets/",
+      "prerequisites": [
+        "longest-substring-without-repeating-characters"
+      ],
+      "goal": "Find the longest contiguous run with at most two distinct values.",
+      "recommended_order": 67
+    },
+    {
+      "id": "find-all-anagrams-in-a-string",
+      "leetcode_id": 438,
+      "name": "Find All Anagrams in a String",
+      "pattern": "Sliding Window",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
+      "prerequisites": [
+        "permutation-in-string"
+      ],
+      "goal": "Find every matching start index, including overlapping matches.",
+      "recommended_order": 68
+    },
+    {
+      "id": "next-greater-element-ii",
+      "leetcode_id": 503,
+      "name": "Next Greater Element II",
+      "pattern": "Stack / Queue",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/next-greater-element-ii/",
+      "prerequisites": [
+        "daily-temperatures"
+      ],
+      "goal": "Find the next larger value in a circular array.",
+      "recommended_order": 69
+    },
+    {
+      "id": "decode-string",
+      "leetcode_id": 394,
+      "name": "Decode String",
+      "pattern": "Stack / Queue",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/decode-string/",
+      "prerequisites": [
+        "valid-parentheses"
+      ],
+      "goal": "Expand nested repetition expressions and account for output size.",
+      "recommended_order": 70
+    },
+    {
+      "id": "binary-tree-right-side-view",
+      "leetcode_id": 199,
+      "name": "Binary Tree Right Side View",
+      "pattern": "Tree / BST / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/binary-tree-right-side-view/",
+      "prerequisites": [
+        "binary-tree-level-order-traversal"
+      ],
+      "goal": "Return the nodes visible when looking at the tree from the right.",
+      "recommended_order": 73
+    },
+    {
+      "id": "binary-tree-zigzag-level-order-traversal",
+      "leetcode_id": 103,
+      "name": "Binary Tree Zigzag Level Order Traversal",
+      "pattern": "Tree / BST / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/",
+      "prerequisites": [
+        "binary-tree-level-order-traversal"
+      ],
+      "goal": "Return each level in alternating left-to-right and right-to-left order.",
+      "recommended_order": 74
+    },
+    {
+      "id": "01-matrix",
+      "leetcode_id": 542,
+      "name": "01 Matrix",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/01-matrix/",
+      "prerequisites": [
+        "rotting-oranges"
+      ],
+      "goal": "Find the distance from each cell to its nearest zero.",
+      "recommended_order": 75
+    },
+    {
+      "id": "surrounded-regions",
+      "leetcode_id": 130,
+      "name": "Surrounded Regions",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/surrounded-regions/",
+      "prerequisites": [
+        "number-of-islands"
+      ],
+      "goal": "Update enclosed regions while retaining regions connected to a boundary.",
+      "recommended_order": 76
+    },
+    {
+      "id": "find-median-from-data-stream",
+      "leetcode_id": 295,
+      "name": "Find Median from Data Stream",
+      "pattern": "Heap / Priority Queue",
+      "difficulty": "Hard",
+      "leetcode_url": "https://leetcode.com/problems/find-median-from-data-stream/",
+      "prerequisites": [
+        "kth-largest-element-in-a-stream"
+      ],
+      "goal": "Maintain the median over insertions and discuss the cost of each operation.",
+      "recommended_order": 77
+    },
+    {
+      "id": "reorganize-string",
+      "leetcode_id": 767,
+      "name": "Reorganize String",
+      "pattern": "Heap / Priority Queue",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/reorganize-string/",
+      "prerequisites": [
+        "task-scheduler"
+      ],
+      "goal": "Reorder letters to avoid equal adjacent characters and detect impossible cases.",
+      "recommended_order": 78
+    },
+    {
+      "id": "find-first-and-last-position-of-element-in-sorted-array",
+      "leetcode_id": 34,
+      "name": "Find First and Last Position of Element in Sorted Array",
+      "pattern": "Binary Search",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+      "prerequisites": [
+        "binary-search"
+      ],
+      "goal": "Find both boundary indices of a target that can occur repeatedly.",
+      "recommended_order": 79
+    },
+    {
+      "id": "capacity-to-ship-packages-within-d-days",
+      "leetcode_id": 1011,
+      "name": "Capacity To Ship Packages Within D Days",
+      "pattern": "Binary Search",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
+      "prerequisites": [
+        "koko-eating-bananas"
+      ],
+      "goal": "Find the smallest capacity that meets an ordered shipping deadline.",
+      "recommended_order": 80
     }
   ],
   "coding_curriculum": [
@@ -791,109 +1193,145 @@
       "problem": "valid-parentheses",
       "pattern_block": "Stack",
       "block_index": 1,
-      "block_size": 6
+      "block_size": 4
     },
     {
       "problem": "min-stack",
       "pattern_block": "Stack",
       "block_index": 2,
-      "block_size": 6
+      "block_size": 4
     },
     {
-      "problem": "evaluate-reverse-polish-notation",
+      "problem": "implement-queue-using-stacks",
       "pattern_block": "Stack",
       "block_index": 3,
-      "block_size": 6
-    },
-    {
-      "problem": "generate-parentheses",
-      "pattern_block": "Stack",
-      "block_index": 4,
-      "block_size": 6
+      "block_size": 4
     },
     {
       "problem": "daily-temperatures",
       "pattern_block": "Stack",
-      "block_index": 5,
-      "block_size": 6
-    },
-    {
-      "problem": "car-fleet",
-      "pattern_block": "Stack",
-      "block_index": 6,
-      "block_size": 6
-    },
-    {
-      "problem": "binary-search",
-      "pattern_block": "Binary Search",
-      "block_index": 1,
-      "block_size": 6
-    },
-    {
-      "problem": "search-a-2d-matrix",
-      "pattern_block": "Binary Search",
-      "block_index": 2,
-      "block_size": 6
-    },
-    {
-      "problem": "koko-eating-bananas",
-      "pattern_block": "Binary Search",
-      "block_index": 3,
-      "block_size": 6
-    },
-    {
-      "problem": "find-minimum-in-rotated-sorted-array",
-      "pattern_block": "Binary Search",
       "block_index": 4,
-      "block_size": 6
-    },
-    {
-      "problem": "search-in-rotated-sorted-array",
-      "pattern_block": "Binary Search",
-      "block_index": 5,
-      "block_size": 6
-    },
-    {
-      "problem": "time-based-key-value-store",
-      "pattern_block": "Binary Search",
-      "block_index": 6,
-      "block_size": 6
+      "block_size": 4
     },
     {
       "problem": "invert-binary-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 1,
-      "block_size": 6
+      "block_size": 10
     },
     {
       "problem": "maximum-depth-of-binary-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 2,
-      "block_size": 6
+      "block_size": 10
     },
     {
       "problem": "diameter-of-binary-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 3,
-      "block_size": 6
+      "block_size": 10
     },
     {
       "problem": "balanced-binary-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 4,
-      "block_size": 6
+      "block_size": 10
     },
     {
       "problem": "same-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 5,
-      "block_size": 6
+      "block_size": 10
     },
     {
       "problem": "subtree-of-another-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 6,
-      "block_size": 6
+      "block_size": 10
+    },
+    {
+      "problem": "binary-tree-level-order-traversal",
+      "pattern_block": "Tree / BFS / DFS",
+      "block_index": 7,
+      "block_size": 10
+    },
+    {
+      "problem": "validate-binary-search-tree",
+      "pattern_block": "Tree / BFS / DFS",
+      "block_index": 8,
+      "block_size": 10
+    },
+    {
+      "problem": "kth-smallest-element-in-a-bst",
+      "pattern_block": "Tree / BFS / DFS",
+      "block_index": 9,
+      "block_size": 10
+    },
+    {
+      "problem": "lowest-common-ancestor-of-a-binary-tree",
+      "pattern_block": "Tree / BFS / DFS",
+      "block_index": 10,
+      "block_size": 10
+    },
+    {
+      "problem": "number-of-islands",
+      "pattern_block": "Graph",
+      "block_index": 1,
+      "block_size": 10
+    },
+    {
+      "problem": "max-area-of-island",
+      "pattern_block": "Graph",
+      "block_index": 2,
+      "block_size": 10
+    },
+    {
+      "problem": "clone-graph",
+      "pattern_block": "Graph",
+      "block_index": 3,
+      "block_size": 10
+    },
+    {
+      "problem": "rotting-oranges",
+      "pattern_block": "Graph",
+      "block_index": 4,
+      "block_size": 10
+    },
+    {
+      "problem": "pacific-atlantic-water-flow",
+      "pattern_block": "Graph",
+      "block_index": 5,
+      "block_size": 10
+    },
+    {
+      "problem": "course-schedule",
+      "pattern_block": "Graph",
+      "block_index": 6,
+      "block_size": 10
+    },
+    {
+      "problem": "course-schedule-ii",
+      "pattern_block": "Graph",
+      "block_index": 7,
+      "block_size": 10
+    },
+    {
+      "problem": "is-graph-bipartite",
+      "pattern_block": "Graph",
+      "block_index": 8,
+      "block_size": 10
+    },
+    {
+      "problem": "shortest-path-in-binary-matrix",
+      "pattern_block": "Graph",
+      "block_index": 9,
+      "block_size": 10
+    },
+    {
+      "problem": "accounts-merge",
+      "pattern_block": "Graph",
+      "block_index": 10,
+      "block_size": 10
     },
     {
       "problem": "kth-largest-element-in-a-stream",
@@ -932,42 +1370,144 @@
       "block_size": 6
     },
     {
-      "problem": "number-of-islands",
-      "pattern_block": "Graph",
+      "problem": "binary-search",
+      "pattern_block": "Binary Search",
       "block_index": 1,
       "block_size": 6
     },
     {
-      "problem": "max-area-of-island",
-      "pattern_block": "Graph",
+      "problem": "search-a-2d-matrix",
+      "pattern_block": "Binary Search",
       "block_index": 2,
       "block_size": 6
     },
     {
-      "problem": "clone-graph",
-      "pattern_block": "Graph",
+      "problem": "koko-eating-bananas",
+      "pattern_block": "Binary Search",
       "block_index": 3,
       "block_size": 6
     },
     {
-      "problem": "rotting-oranges",
-      "pattern_block": "Graph",
+      "problem": "find-minimum-in-rotated-sorted-array",
+      "pattern_block": "Binary Search",
       "block_index": 4,
       "block_size": 6
     },
     {
-      "problem": "pacific-atlantic-water-flow",
-      "pattern_block": "Graph",
+      "problem": "search-in-rotated-sorted-array",
+      "pattern_block": "Binary Search",
       "block_index": 5,
       "block_size": 6
     },
     {
-      "problem": "course-schedule",
-      "pattern_block": "Graph",
+      "problem": "time-based-key-value-store",
+      "pattern_block": "Binary Search",
       "block_index": 6,
       "block_size": 6
     }
   ],
+  "coding_policy": {
+    "core_review_weights": {
+      "HashMap": 20,
+      "Two Pointers": 10,
+      "Sliding Window": 10,
+      "Stack": 5,
+      "Tree / BFS / DFS": 20,
+      "Graph": 20,
+      "Heap": 8,
+      "Binary Search": 7
+    },
+    "topic_labels": {
+      "HashMap": "Array / HashMap / String",
+      "Two Pointers": "Two Pointers",
+      "Sliding Window": "Sliding Window",
+      "Stack": "Stack / Queue",
+      "Tree / BFS / DFS": "Tree / BST / BFS / DFS",
+      "Graph": "Graph / BFS / DFS",
+      "Heap": "Heap / Priority Queue",
+      "Binary Search": "Binary Search"
+    },
+    "deferred": [
+      {
+        "name": "Dynamic Programming",
+        "status": "disabled"
+      },
+      {
+        "name": "Practical Coding",
+        "status": "separate_track"
+      }
+    ]
+  },
+  "coding_optional": [
+    {
+      "problem": "merge-intervals",
+      "pattern_block": "Intervals / Sorting",
+      "block_index": 1,
+      "block_size": 2
+    },
+    {
+      "problem": "insert-interval",
+      "pattern_block": "Intervals / Sorting",
+      "block_index": 2,
+      "block_size": 2
+    },
+    {
+      "problem": "range-sum-query-immutable",
+      "pattern_block": "Prefix Sum",
+      "block_index": 1,
+      "block_size": 2
+    },
+    {
+      "problem": "subarray-sum-equals-k",
+      "pattern_block": "Prefix Sum",
+      "block_index": 2,
+      "block_size": 2
+    },
+    {
+      "problem": "reverse-linked-list",
+      "pattern_block": "Linked List",
+      "block_index": 1,
+      "block_size": 2
+    },
+    {
+      "problem": "merge-two-sorted-lists",
+      "pattern_block": "Linked List",
+      "block_index": 2,
+      "block_size": 2
+    },
+    {
+      "problem": "subsets",
+      "pattern_block": "Backtracking",
+      "block_index": 1,
+      "block_size": 2
+    },
+    {
+      "problem": "generate-parentheses",
+      "pattern_block": "Backtracking",
+      "block_index": 2,
+      "block_size": 2
+    }
+  ],
+  "coding_variants": {
+    "longest-consecutive-sequence": "HashMap",
+    "isomorphic-strings": "HashMap",
+    "3sum-closest": "Two Pointers",
+    "valid-palindrome-ii": "Two Pointers",
+    "fruit-into-baskets": "Sliding Window",
+    "find-all-anagrams-in-a-string": "Sliding Window",
+    "next-greater-element-ii": "Stack",
+    "decode-string": "Stack",
+    "evaluate-reverse-polish-notation": "Stack",
+    "car-fleet": "Stack",
+    "binary-tree-right-side-view": "Tree / BFS / DFS",
+    "binary-tree-zigzag-level-order-traversal": "Tree / BFS / DFS",
+    "01-matrix": "Graph",
+    "surrounded-regions": "Graph",
+    "find-median-from-data-stream": "Heap",
+    "reorganize-string": "Heap",
+    "find-first-and-last-position-of-element-in-sorted-array": "Binary Search",
+    "capacity-to-ship-packages-within-d-days": "Binary Search"
+  },
   "system_design": [
     {
       "id": "notification-system",
@@ -976,14 +1516,41 @@
       "difficulty_level": 2,
       "recommended_order": 1,
       "target_minutes": 45,
-      "topics": ["queues", "retries", "idempotency", "observability", "fault tolerance"],
+      "topics": [
+        "queues",
+        "retries",
+        "idempotency",
+        "observability",
+        "fault tolerance"
+      ],
       "prompt": "Design a multi-channel notification platform that can deliver push, email, and SMS notifications for many product teams.",
-      "clarification_questions": ["Which channels and notification types are in scope?", "What traffic volume and delivery-latency target should we design for?", "What delivery guarantee is required?", "How should user preferences and opt-outs behave?", "How should priorities and provider outages be handled?"],
-      "hidden_constraints": {"traffic": "100M notifications/day with 10x peaks", "latency": "urgent p99 under 30 seconds", "delivery": "at-least-once internally; provider APIs are ambiguous on timeout"},
-      "focus": ["Queue and worker boundaries", "Idempotent delivery", "Provider isolation", "Backlog and SLO monitoring"],
+      "clarification_questions": [
+        "Which channels and notification types are in scope?",
+        "What traffic volume and delivery-latency target should we design for?",
+        "What delivery guarantee is required?",
+        "How should user preferences and opt-outs behave?",
+        "How should priorities and provider outages be handled?"
+      ],
+      "hidden_constraints": {
+        "traffic": "100M notifications/day with 10x peaks",
+        "latency": "urgent p99 under 30 seconds",
+        "delivery": "at-least-once internally; provider APIs are ambiguous on timeout"
+      },
+      "focus": [
+        "Queue and worker boundaries",
+        "Idempotent delivery",
+        "Provider isolation",
+        "Backlog and SLO monitoring"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Use scheduled Telegram delivery only as experience to reason from, not as the answer.",
-      "reference_solution": ["Separate ingestion, preference filtering, scheduling, channel queues, workers, and delivery status.", "Use a durable notification record plus per-channel attempts and idempotency keys.", "Isolate providers with rate limiters, exponential backoff, circuit breakers, and dead-letter handling.", "Partition queues by channel and priority; scale workers on age and depth, not only CPU.", "Track accepted, attempted, provider-acknowledged, failed, and user-visible outcomes separately."]
+      "reference_solution": [
+        "Separate ingestion, preference filtering, scheduling, channel queues, workers, and delivery status.",
+        "Use a durable notification record plus per-channel attempts and idempotency keys.",
+        "Isolate providers with rate limiters, exponential backoff, circuit breakers, and dead-letter handling.",
+        "Partition queues by channel and priority; scale workers on age and depth, not only CPU.",
+        "Track accepted, attempted, provider-acknowledged, failed, and user-visible outcomes separately."
+      ]
     },
     {
       "id": "rate-limiter",
@@ -992,14 +1559,39 @@
       "difficulty_level": 1,
       "recommended_order": 2,
       "target_minutes": 45,
-      "topics": ["caching", "partitioning", "consistency", "fault tolerance"],
+      "topics": [
+        "caching",
+        "partitioning",
+        "consistency",
+        "fault tolerance"
+      ],
       "prompt": "Design a distributed rate-limiting service used by thousands of backend services.",
-      "clarification_questions": ["What identities and policies can be limited?", "How accurate must enforcement be?", "What latency and availability are required?", "Are limits global or regional?"],
-      "hidden_constraints": {"traffic": "5M checks/second", "latency": "p99 under 5 ms", "availability": "prefer bounded over-admission to global outage"},
-      "focus": ["Policy model", "Atomic counters", "Hot-key partitioning", "Fail-open versus fail-closed"],
+      "clarification_questions": [
+        "What identities and policies can be limited?",
+        "How accurate must enforcement be?",
+        "What latency and availability are required?",
+        "Are limits global or regional?"
+      ],
+      "hidden_constraints": {
+        "traffic": "5M checks/second",
+        "latency": "p99 under 5 ms",
+        "availability": "prefer bounded over-admission to global outage"
+      },
+      "focus": [
+        "Policy model",
+        "Atomic counters",
+        "Hot-key partitioning",
+        "Fail-open versus fail-closed"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Compare API admission control with Telegram provider rate limits.",
-      "reference_solution": ["Keep policy configuration separate from the hot enforcement path.", "Use token buckets with atomic updates in regional in-memory stores.", "Shard by limiter key and use local leases for very hot global limits.", "Define explicit fail-open or fail-closed behavior by endpoint risk.", "Observe denied traffic, store latency, skew, and estimated over-admission."]
+      "reference_solution": [
+        "Keep policy configuration separate from the hot enforcement path.",
+        "Use token buckets with atomic updates in regional in-memory stores.",
+        "Shard by limiter key and use local leases for very hot global limits.",
+        "Define explicit fail-open or fail-closed behavior by endpoint risk.",
+        "Observe denied traffic, store latency, skew, and estimated over-admission."
+      ]
     },
     {
       "id": "distributed-task-queue",
@@ -1008,14 +1600,41 @@
       "difficulty_level": 2,
       "recommended_order": 3,
       "target_minutes": 45,
-      "topics": ["queues", "retries", "idempotency", "partitioning", "fault tolerance"],
+      "topics": [
+        "queues",
+        "retries",
+        "idempotency",
+        "partitioning",
+        "fault tolerance"
+      ],
       "prompt": "Design a distributed task queue for background jobs with delays, priorities, retries, and worker crashes.",
-      "clarification_questions": ["What task sizes and throughput are expected?", "What delivery semantics are required?", "Are ordering and scheduling needed?", "How long may tasks run?", "How should poison tasks be handled?"],
-      "hidden_constraints": {"traffic": "1M enqueues/minute", "tasks": "milliseconds to six hours", "delivery": "at-least-once"},
-      "focus": ["Lease and acknowledgement model", "Delayed scheduling", "Partition ownership", "Poison-task isolation"],
+      "clarification_questions": [
+        "What task sizes and throughput are expected?",
+        "What delivery semantics are required?",
+        "Are ordering and scheduling needed?",
+        "How long may tasks run?",
+        "How should poison tasks be handled?"
+      ],
+      "hidden_constraints": {
+        "traffic": "1M enqueues/minute",
+        "tasks": "milliseconds to six hours",
+        "delivery": "at-least-once"
+      },
+      "focus": [
+        "Lease and acknowledgement model",
+        "Delayed scheduling",
+        "Partition ownership",
+        "Poison-task isolation"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Reason from long-running Hermes jobs and retries, while designing for multi-tenant scale.",
-      "reference_solution": ["Persist task metadata and payload references before acknowledging enqueue.", "Workers claim visibility leases and heartbeat long tasks; expired leases make work eligible again.", "Require idempotent handlers because exactly-once execution is not guaranteed.", "Use partitioned ready queues plus a delayed-task index and promotion workers.", "Bound retries and route poison tasks to a dead-letter workflow with tenant quotas."]
+      "reference_solution": [
+        "Persist task metadata and payload references before acknowledging enqueue.",
+        "Workers claim visibility leases and heartbeat long tasks; expired leases make work eligible again.",
+        "Require idempotent handlers because exactly-once execution is not guaranteed.",
+        "Use partitioned ready queues plus a delayed-task index and promotion workers.",
+        "Bound retries and route poison tasks to a dead-letter workflow with tenant quotas."
+      ]
     },
     {
       "id": "webhook-delivery",
@@ -1024,14 +1643,41 @@
       "difficulty_level": 3,
       "recommended_order": 4,
       "target_minutes": 45,
-      "topics": ["retries", "idempotency", "security", "observability", "backpressure"],
+      "topics": [
+        "retries",
+        "idempotency",
+        "security",
+        "observability",
+        "backpressure"
+      ],
       "prompt": "Design a multi-tenant webhook delivery platform for external customer endpoints.",
-      "clarification_questions": ["What ordering and delivery guarantees matter?", "What volume and payload sizes are expected?", "How are endpoints authenticated?", "How long should retries continue?", "What customer controls and visibility are needed?"],
-      "hidden_constraints": {"traffic": "2B deliveries/day", "tenancy": "one slow customer must not affect others", "security": "prevent SSRF and sign payloads"},
-      "focus": ["Tenant isolation", "Retry scheduling", "SSRF prevention", "Delivery audit trail"],
+      "clarification_questions": [
+        "What ordering and delivery guarantees matter?",
+        "What volume and payload sizes are expected?",
+        "How are endpoints authenticated?",
+        "How long should retries continue?",
+        "What customer controls and visibility are needed?"
+      ],
+      "hidden_constraints": {
+        "traffic": "2B deliveries/day",
+        "tenancy": "one slow customer must not affect others",
+        "security": "prevent SSRF and sign payloads"
+      },
+      "focus": [
+        "Tenant isolation",
+        "Retry scheduling",
+        "SSRF prevention",
+        "Delivery audit trail"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Compare outbound webhook uncertainty with bot-provider delivery uncertainty.",
-      "reference_solution": ["Write events to an outbox, fan out durable delivery attempts, and sign each request.", "Partition by tenant or endpoint while bounding per-destination concurrency.", "Resolve and validate destinations against SSRF policy before controlled egress.", "Retry transient failures with jitter and endpoint-aware circuit breakers.", "Expose attempt histories, replay controls, lag, and terminal failure reasons."]
+      "reference_solution": [
+        "Write events to an outbox, fan out durable delivery attempts, and sign each request.",
+        "Partition by tenant or endpoint while bounding per-destination concurrency.",
+        "Resolve and validate destinations against SSRF policy before controlled egress.",
+        "Retry transient failures with jitter and endpoint-aware circuit breakers.",
+        "Expose attempt histories, replay controls, lag, and terminal failure reasons."
+      ]
     },
     {
       "id": "job-scheduler",
@@ -1040,14 +1686,41 @@
       "difficulty_level": 3,
       "recommended_order": 5,
       "target_minutes": 45,
-      "topics": ["scheduling", "partitioning", "consistency", "retries", "observability"],
+      "topics": [
+        "scheduling",
+        "partitioning",
+        "consistency",
+        "retries",
+        "observability"
+      ],
       "prompt": "Design a global scheduler for recurring and one-time jobs across multiple regions.",
-      "clarification_questions": ["What scheduling precision is needed?", "How many jobs and executions are expected?", "Can jobs overlap?", "What happens during regional failover?", "How are time zones and daylight-saving changes handled?"],
-      "hidden_constraints": {"jobs": "500M definitions", "precision": "one minute", "failover": "no silent loss; rare duplicate dispatch is acceptable"},
-      "focus": ["Time-indexed storage", "Ownership leases", "Duplicate dispatch", "Clock and timezone semantics"],
+      "clarification_questions": [
+        "What scheduling precision is needed?",
+        "How many jobs and executions are expected?",
+        "Can jobs overlap?",
+        "What happens during regional failover?",
+        "How are time zones and daylight-saving changes handled?"
+      ],
+      "hidden_constraints": {
+        "jobs": "500M definitions",
+        "precision": "one minute",
+        "failover": "no silent loss; rare duplicate dispatch is acceptable"
+      },
+      "focus": [
+        "Time-indexed storage",
+        "Ownership leases",
+        "Duplicate dispatch",
+        "Clock and timezone semantics"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Use the existing OS cron separation as a small-system baseline.",
-      "reference_solution": ["Store canonical schedules separately from materialized upcoming executions.", "Partition time buckets and lease scheduler ownership with fencing tokens.", "Publish due executions durably and make downstream work idempotent.", "Define DST, missed-run, overlap, and catch-up policies explicitly.", "Measure scheduling delay, duplicate rate, missed runs, and partition ownership health."]
+      "reference_solution": [
+        "Store canonical schedules separately from materialized upcoming executions.",
+        "Partition time buckets and lease scheduler ownership with fencing tokens.",
+        "Publish due executions durably and make downstream work idempotent.",
+        "Define DST, missed-run, overlap, and catch-up policies explicitly.",
+        "Measure scheduling delay, duplicate rate, missed runs, and partition ownership health."
+      ]
     },
     {
       "id": "messaging-system",
@@ -1056,14 +1729,41 @@
       "difficulty_level": 4,
       "recommended_order": 6,
       "target_minutes": 45,
-      "topics": ["partitioning", "consistency", "replication", "caching", "fault tolerance"],
+      "topics": [
+        "partitioning",
+        "consistency",
+        "replication",
+        "caching",
+        "fault tolerance"
+      ],
       "prompt": "Design a globally distributed messaging system for one-to-one and group conversations.",
-      "clarification_questions": ["Which messaging features are required?", "What ordering guarantee is expected?", "How large can groups become?", "What offline and multi-device behavior is required?", "What privacy constraints apply?"],
-      "hidden_constraints": {"users": "1B registered, 100M daily active", "groups": "up to 100k members", "latency": "regional p99 under 300 ms"},
-      "focus": ["Conversation partitioning", "Ordering semantics", "Fanout strategy", "Multi-region recovery"],
+      "clarification_questions": [
+        "Which messaging features are required?",
+        "What ordering guarantee is expected?",
+        "How large can groups become?",
+        "What offline and multi-device behavior is required?",
+        "What privacy constraints apply?"
+      ],
+      "hidden_constraints": {
+        "users": "1B registered, 100M daily active",
+        "groups": "up to 100k members",
+        "latency": "regional p99 under 300 ms"
+      },
+      "focus": [
+        "Conversation partitioning",
+        "Ordering semantics",
+        "Fanout strategy",
+        "Multi-region recovery"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Contrast a global service with the current single-user Telegram workflows.",
-      "reference_solution": ["Assign conversation sequence numbers within a partition rather than claim global ordering.", "Persist messages before asynchronous delivery and track per-user cursors.", "Use fanout-on-write for ordinary groups and hybrid fanout for huge groups.", "Place conversation ownership near active users and replicate with explicit failover semantics.", "Separate message durability, delivery, read state, presence, and push notification paths."]
+      "reference_solution": [
+        "Assign conversation sequence numbers within a partition rather than claim global ordering.",
+        "Persist messages before asynchronous delivery and track per-user cursors.",
+        "Use fanout-on-write for ordinary groups and hybrid fanout for huge groups.",
+        "Place conversation ownership near active users and replicate with explicit failover semantics.",
+        "Separate message durability, delivery, read state, presence, and push notification paths."
+      ]
     },
     {
       "id": "recommendation-system",
@@ -1072,14 +1772,41 @@
       "difficulty_level": 2,
       "recommended_order": 7,
       "target_minutes": 45,
-      "topics": ["problem formulation", "data strategy", "ranking", "online evaluation", "monitoring"],
+      "topics": [
+        "problem formulation",
+        "data strategy",
+        "ranking",
+        "online evaluation",
+        "monitoring"
+      ],
       "prompt": "Design the personalized home-page recommendation system for a large video platform.",
-      "clarification_questions": ["What user outcome should be optimized?", "What surfaces and freshness are in scope?", "What traffic and catalog size are expected?", "What safety or diversity constraints matter?", "How quickly must new users and videos be served?"],
-      "hidden_constraints": {"users": "200M daily active", "catalog": "500M videos", "latency": "p99 under 200 ms"},
-      "focus": ["Objective and labels", "Candidate generation and ranking", "Feature freshness", "Experiment guardrails"],
+      "clarification_questions": [
+        "What user outcome should be optimized?",
+        "What surfaces and freshness are in scope?",
+        "What traffic and catalog size are expected?",
+        "What safety or diversity constraints matter?",
+        "How quickly must new users and videos be served?"
+      ],
+      "hidden_constraints": {
+        "users": "200M daily active",
+        "catalog": "500M videos",
+        "latency": "p99 under 200 ms"
+      },
+      "focus": [
+        "Objective and labels",
+        "Candidate generation and ranking",
+        "Feature freshness",
+        "Experiment guardrails"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Relate adaptive study selection to ranking objectives without equating the scales.",
-      "reference_solution": ["Define a multi-objective target with satisfaction and safety guardrails, not watch time alone.", "Generate candidates from retrieval, subscriptions, trends, and exploration, then rank in stages.", "Use point-in-time-correct training data and distinguish batch from real-time features.", "Evaluate offline ranking quality and calibration before guarded online experiments.", "Monitor freshness, drift, subgroup outcomes, feedback loops, and serving degradation."]
+      "reference_solution": [
+        "Define a multi-objective target with satisfaction and safety guardrails, not watch time alone.",
+        "Generate candidates from retrieval, subscriptions, trends, and exploration, then rank in stages.",
+        "Use point-in-time-correct training data and distinguish batch from real-time features.",
+        "Evaluate offline ranking quality and calibration before guarded online experiments.",
+        "Monitor freshness, drift, subgroup outcomes, feedback loops, and serving degradation."
+      ]
     },
     {
       "id": "fraud-detection",
@@ -1088,14 +1815,41 @@
       "difficulty_level": 3,
       "recommended_order": 8,
       "target_minutes": 45,
-      "topics": ["labeling", "features", "online serving", "monitoring", "human-in-the-loop"],
+      "topics": [
+        "labeling",
+        "features",
+        "online serving",
+        "monitoring",
+        "human-in-the-loop"
+      ],
       "prompt": "Design a real-time fraud detection system for card transactions.",
-      "clarification_questions": ["What action can the model take?", "What latency and transaction volume are required?", "How are fraud labels obtained and delayed?", "What false-positive cost is acceptable?", "How should rules and human review interact with the model?"],
-      "hidden_constraints": {"traffic": "100k transactions/second peak", "latency": "decision p99 under 50 ms", "labels": "chargebacks arrive weeks later"},
-      "focus": ["Cost-sensitive objective", "Point-in-time features", "Delayed labels", "Decision and review policy"],
+      "clarification_questions": [
+        "What action can the model take?",
+        "What latency and transaction volume are required?",
+        "How are fraud labels obtained and delayed?",
+        "What false-positive cost is acceptable?",
+        "How should rules and human review interact with the model?"
+      ],
+      "hidden_constraints": {
+        "traffic": "100k transactions/second peak",
+        "latency": "decision p99 under 50 ms",
+        "labels": "chargebacks arrive weeks later"
+      },
+      "focus": [
+        "Cost-sensitive objective",
+        "Point-in-time features",
+        "Delayed labels",
+        "Decision and review policy"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Use explicit evidence and auditability principles from local study tracking.",
-      "reference_solution": ["Separate risk scoring from the approve, decline, and review decision policy.", "Combine low-latency aggregates, identity/device signals, graph features, rules, and a calibrated model.", "Train with point-in-time joins and account for delayed, biased labels.", "Measure expected cost, recall at review capacity, calibration, and subgroup behavior.", "Monitor feature freshness, approval shifts, review outcomes, drift, and adversarial adaptation."]
+      "reference_solution": [
+        "Separate risk scoring from the approve, decline, and review decision policy.",
+        "Combine low-latency aggregates, identity/device signals, graph features, rules, and a calibrated model.",
+        "Train with point-in-time joins and account for delayed, biased labels.",
+        "Measure expected cost, recall at review capacity, calibration, and subgroup behavior.",
+        "Monitor feature freshness, approval shifts, review outcomes, drift, and adversarial adaptation."
+      ]
     },
     {
       "id": "rag-system",
@@ -1104,14 +1858,41 @@
       "difficulty_level": 2,
       "recommended_order": 9,
       "target_minutes": 45,
-      "topics": ["retrieval", "evaluation", "serving", "permissions", "monitoring"],
+      "topics": [
+        "retrieval",
+        "evaluation",
+        "serving",
+        "permissions",
+        "monitoring"
+      ],
       "prompt": "Design an enterprise question-answering system over private documents using retrieval-augmented generation.",
-      "clarification_questions": ["Which sources and content types are in scope?", "How fresh must answers be?", "How are document permissions enforced?", "What answer quality and citation requirements apply?", "What latency and cost targets matter?"],
-      "hidden_constraints": {"documents": "1B chunks across 10k tenants", "security": "strict document ACLs", "latency": "p95 under 3 seconds"},
-      "focus": ["Ingestion and ACLs", "Hybrid retrieval", "Grounded generation", "End-to-end evaluation"],
+      "clarification_questions": [
+        "Which sources and content types are in scope?",
+        "How fresh must answers be?",
+        "How are document permissions enforced?",
+        "What answer quality and citation requirements apply?",
+        "What latency and cost targets matter?"
+      ],
+      "hidden_constraints": {
+        "documents": "1B chunks across 10k tenants",
+        "security": "strict document ACLs",
+        "latency": "p95 under 3 seconds"
+      },
+      "focus": [
+        "Ingestion and ACLs",
+        "Hybrid retrieval",
+        "Grounded generation",
+        "End-to-end evaluation"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Compare with retrieval over local paper and interview history.",
-      "reference_solution": ["Build incremental ingestion with parsing, deduplication, chunking, metadata, embeddings, and ACL propagation.", "Use tenant-aware hybrid retrieval, filtering, reranking, and explicit context budgets.", "Generate answers with citations and abstain when evidence is insufficient.", "Evaluate retrieval and answer quality separately plus end-to-end task success.", "Prevent permission leaks in every retrieval path and monitor freshness, empty retrievals, latency, cost, and groundedness."]
+      "reference_solution": [
+        "Build incremental ingestion with parsing, deduplication, chunking, metadata, embeddings, and ACL propagation.",
+        "Use tenant-aware hybrid retrieval, filtering, reranking, and explicit context budgets.",
+        "Generate answers with citations and abstain when evidence is insufficient.",
+        "Evaluate retrieval and answer quality separately plus end-to-end task success.",
+        "Prevent permission leaks in every retrieval path and monitor freshness, empty retrievals, latency, cost, and groundedness."
+      ]
     },
     {
       "id": "ml-model-serving",
@@ -1120,14 +1901,41 @@
       "difficulty_level": 4,
       "recommended_order": 10,
       "target_minutes": 45,
-      "topics": ["model serving", "scalability", "reliability", "monitoring", "cost latency"],
+      "topics": [
+        "model serving",
+        "scalability",
+        "reliability",
+        "monitoring",
+        "cost latency"
+      ],
       "prompt": "Design a multi-tenant platform that serves thousands of ML models for online inference.",
-      "clarification_questions": ["Which model types and hardware are supported?", "What latency and availability tiers exist?", "How are versions deployed and rolled back?", "How bursty is traffic?", "What tenant isolation is required?"],
-      "hidden_constraints": {"models": "50k versions", "traffic": "1M requests/second", "hardware": "CPU and GPU pools with expensive cold starts"},
-      "focus": ["Control and data planes", "Placement and batching", "Safe rollout", "Resource isolation"],
+      "clarification_questions": [
+        "Which model types and hardware are supported?",
+        "What latency and availability tiers exist?",
+        "How are versions deployed and rolled back?",
+        "How bursty is traffic?",
+        "What tenant isolation is required?"
+      ],
+      "hidden_constraints": {
+        "models": "50k versions",
+        "traffic": "1M requests/second",
+        "hardware": "CPU and GPU pools with expensive cold starts"
+      },
+      "focus": [
+        "Control and data planes",
+        "Placement and batching",
+        "Safe rollout",
+        "Resource isolation"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Relate local vLLM operation to a heterogeneous fleet without assuming identical constraints.",
-      "reference_solution": ["Separate model registry, deployment control plane, routing, and serving data plane.", "Place replicas using resource profiles and SLO tiers; support batching and warm capacity.", "Use immutable versions, canaries, shadowing, automated rollback, and reproducible artifacts.", "Enforce tenant quotas and admission control to prevent noisy neighbors.", "Monitor end-to-end and model-level latency, errors, saturation, quality proxies, skew, and cost."]
+      "reference_solution": [
+        "Separate model registry, deployment control plane, routing, and serving data plane.",
+        "Place replicas using resource profiles and SLO tiers; support batching and warm capacity.",
+        "Use immutable versions, canaries, shadowing, automated rollback, and reproducible artifacts.",
+        "Enforce tenant quotas and admission control to prevent noisy neighbors.",
+        "Monitor end-to-end and model-level latency, errors, saturation, quality proxies, skew, and cost."
+      ]
     },
     {
       "id": "coding-agent",
@@ -1136,14 +1944,41 @@
       "difficulty_level": 2,
       "recommended_order": 11,
       "target_minutes": 45,
-      "topics": ["agent loop", "tool execution", "context management", "sandboxing", "evaluation"],
+      "topics": [
+        "agent loop",
+        "tool execution",
+        "context management",
+        "sandboxing",
+        "evaluation"
+      ],
       "prompt": "Design an AI coding agent that can inspect a repository, edit code, run tests, and propose a patch.",
-      "clarification_questions": ["Which repositories and languages are supported?", "What actions may the agent take without approval?", "How long can a task run?", "What success criteria and test signals are available?", "How should untrusted repository content be handled?"],
-      "hidden_constraints": {"tasks": "minutes to two hours", "security": "repositories and tests are untrusted", "quality": "patches require reproducible evidence"},
-      "focus": ["Plan-act-observe loop", "Repository context", "Sandbox and permissions", "Patch evaluation"],
+      "clarification_questions": [
+        "Which repositories and languages are supported?",
+        "What actions may the agent take without approval?",
+        "How long can a task run?",
+        "What success criteria and test signals are available?",
+        "How should untrusted repository content be handled?"
+      ],
+      "hidden_constraints": {
+        "tasks": "minutes to two hours",
+        "security": "repositories and tests are untrusted",
+        "quality": "patches require reproducible evidence"
+      },
+      "focus": [
+        "Plan-act-observe loop",
+        "Repository context",
+        "Sandbox and permissions",
+        "Patch evaluation"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Use direct experience with a coding agent to make concrete trade-offs.",
-      "reference_solution": ["Represent each task as a durable state machine around model turns and typed tools.", "Build context from repository maps, targeted search, current diffs, test output, and compacted history.", "Run file and shell tools in an isolated workspace with network, secret, path, and resource policies.", "Checkpoint after tool calls; classify failures and retry only idempotent or explicitly safe actions.", "Evaluate patch correctness, test quality, regressions, policy violations, latency, and cost with human review before merge."]
+      "reference_solution": [
+        "Represent each task as a durable state machine around model turns and typed tools.",
+        "Build context from repository maps, targeted search, current diffs, test output, and compacted history.",
+        "Run file and shell tools in an isolated workspace with network, secret, path, and resource policies.",
+        "Checkpoint after tool calls; classify failures and retry only idempotent or explicitly safe actions.",
+        "Evaluate patch correctness, test quality, regressions, policy violations, latency, and cost with human review before merge."
+      ]
     },
     {
       "id": "agent-tool-platform",
@@ -1152,14 +1987,41 @@
       "difficulty_level": 3,
       "recommended_order": 12,
       "target_minutes": 45,
-      "topics": ["tool routing", "permissions", "retries", "observability", "idempotency"],
+      "topics": [
+        "tool routing",
+        "permissions",
+        "retries",
+        "observability",
+        "idempotency"
+      ],
       "prompt": "Design a platform that lets many AI agents discover and safely execute tools owned by different teams.",
-      "clarification_questions": ["What kinds of tools and side effects are allowed?", "How are tools registered and versioned?", "How are user and agent permissions represented?", "What latency and scale are expected?", "How are approvals, retries, and audit logs handled?"],
-      "hidden_constraints": {"tools": "20k tool versions", "security": "delegated user authority and high-impact mutations", "traffic": "100k calls/second"},
-      "focus": ["Typed registry", "Capability authorization", "Execution isolation", "Side-effect-aware retries"],
+      "clarification_questions": [
+        "What kinds of tools and side effects are allowed?",
+        "How are tools registered and versioned?",
+        "How are user and agent permissions represented?",
+        "What latency and scale are expected?",
+        "How are approvals, retries, and audit logs handled?"
+      ],
+      "hidden_constraints": {
+        "tools": "20k tool versions",
+        "security": "delegated user authority and high-impact mutations",
+        "traffic": "100k calls/second"
+      },
+      "focus": [
+        "Typed registry",
+        "Capability authorization",
+        "Execution isolation",
+        "Side-effect-aware retries"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Use current tool-call permission boundaries as a concrete small-scale example.",
-      "reference_solution": ["Maintain a versioned registry with schemas, ownership, risk class, and idempotency metadata.", "Issue short-lived scoped capabilities derived from both user authority and agent policy.", "Route calls through validated gateways to isolated executors and controlled egress.", "Use call IDs, explicit approval states, deadlines, and tool-specific retry policies.", "Capture sanitized inputs, outputs, policy decisions, latency, cost, and side-effect receipts for audit and replay."]
+      "reference_solution": [
+        "Maintain a versioned registry with schemas, ownership, risk class, and idempotency metadata.",
+        "Issue short-lived scoped capabilities derived from both user authority and agent policy.",
+        "Route calls through validated gateways to isolated executors and controlled egress.",
+        "Use call IDs, explicit approval states, deadlines, and tool-specific retry policies.",
+        "Capture sanitized inputs, outputs, policy decisions, latency, cost, and side-effect receipts for audit and replay."
+      ]
     },
     {
       "id": "agent-memory",
@@ -1168,14 +2030,41 @@
       "difficulty_level": 2,
       "recommended_order": 13,
       "target_minutes": 45,
-      "topics": ["memory", "retrieval", "context management", "privacy", "evaluation"],
+      "topics": [
+        "memory",
+        "retrieval",
+        "context management",
+        "privacy",
+        "evaluation"
+      ],
       "prompt": "Design memory for a personal AI agent that works with a user for years across many tasks.",
-      "clarification_questions": ["What should the agent remember and forget?", "Which memory scopes exist?", "How should corrections and conflicts be handled?", "What privacy and deletion controls are required?", "How will memory usefulness be evaluated?"],
-      "hidden_constraints": {"history": "millions of events per user", "privacy": "user-visible deletion and sensitive-memory controls", "quality": "incorrect memories are more costly than missing weak signals"},
-      "focus": ["Memory taxonomy", "Write policy", "Retrieval and context budget", "Correction and deletion"],
+      "clarification_questions": [
+        "What should the agent remember and forget?",
+        "Which memory scopes exist?",
+        "How should corrections and conflicts be handled?",
+        "What privacy and deletion controls are required?",
+        "How will memory usefulness be evaluated?"
+      ],
+      "hidden_constraints": {
+        "history": "millions of events per user",
+        "privacy": "user-visible deletion and sensitive-memory controls",
+        "quality": "incorrect memories are more costly than missing weak signals"
+      },
+      "focus": [
+        "Memory taxonomy",
+        "Write policy",
+        "Retrieval and context budget",
+        "Correction and deletion"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Ground trade-offs in Hermes profile and workflow memory isolation.",
-      "reference_solution": ["Separate immutable event history, task state, user-approved facts, summaries, and ephemeral working memory.", "Gate durable writes by confidence, provenance, sensitivity, and user intent.", "Retrieve by scope, recency, semantic relevance, and task utility within a fixed context budget.", "Keep provenance and versioning so corrections supersede rather than silently erase evidence.", "Provide inspect, edit, export, retention, and deletion controls and evaluate both helpful recall and harmful intrusion."]
+      "reference_solution": [
+        "Separate immutable event history, task state, user-approved facts, summaries, and ephemeral working memory.",
+        "Gate durable writes by confidence, provenance, sensitivity, and user intent.",
+        "Retrieve by scope, recency, semantic relevance, and task utility within a fixed context budget.",
+        "Keep provenance and versioning so corrections supersede rather than silently erase evidence.",
+        "Provide inspect, edit, export, retention, and deletion controls and evaluate both helpful recall and harmful intrusion."
+      ]
     },
     {
       "id": "long-running-agent",
@@ -1184,14 +2073,41 @@
       "difficulty_level": 3,
       "recommended_order": 14,
       "target_minutes": 45,
-      "topics": ["long-running tasks", "state persistence", "retry recovery", "human-in-the-loop", "cost latency"],
+      "topics": [
+        "long-running tasks",
+        "state persistence",
+        "retry recovery",
+        "human-in-the-loop",
+        "cost latency"
+      ],
       "prompt": "Design a research agent that can work for hours, browse many sources, recover from failures, and deliver an evidence-backed report.",
-      "clarification_questions": ["What research tasks and sources are supported?", "What quality and citation bar is required?", "When should the user be consulted?", "What time and cost budgets apply?", "How should interrupted work resume?"],
-      "hidden_constraints": {"duration": "up to eight hours", "recovery": "workers may restart at any time", "quality": "every material claim needs traceable evidence"},
-      "focus": ["Durable task graph", "Checkpointing", "Evidence provenance", "Budget and user checkpoints"],
+      "clarification_questions": [
+        "What research tasks and sources are supported?",
+        "What quality and citation bar is required?",
+        "When should the user be consulted?",
+        "What time and cost budgets apply?",
+        "How should interrupted work resume?"
+      ],
+      "hidden_constraints": {
+        "duration": "up to eight hours",
+        "recovery": "workers may restart at any time",
+        "quality": "every material claim needs traceable evidence"
+      },
+      "focus": [
+        "Durable task graph",
+        "Checkpointing",
+        "Evidence provenance",
+        "Budget and user checkpoints"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Relate the design to persistent Hermes tasks and research digests.",
-      "reference_solution": ["Compile the goal into a durable task graph with explicit budgets and completion criteria.", "Checkpoint normalized observations, citations, artifacts, and task state after each meaningful step.", "Lease work to stateless executors and make retries aware of external side effects.", "Use source-quality and contradiction checks before synthesis, preserving claim-to-source provenance.", "Pause for human input at ambiguous, costly, sensitive, or irreversible decisions and report partial progress cleanly."]
+      "reference_solution": [
+        "Compile the goal into a durable task graph with explicit budgets and completion criteria.",
+        "Checkpoint normalized observations, citations, artifacts, and task state after each meaningful step.",
+        "Lease work to stateless executors and make retries aware of external side effects.",
+        "Use source-quality and contradiction checks before synthesis, preserving claim-to-source provenance.",
+        "Pause for human input at ambiguous, costly, sensitive, or irreversible decisions and report partial progress cleanly."
+      ]
     },
     {
       "id": "secure-code-sandbox",
@@ -1200,14 +2116,41 @@
       "difficulty_level": 4,
       "recommended_order": 15,
       "target_minutes": 45,
-      "topics": ["sandboxing", "permissions", "tool execution", "observability", "fault tolerance"],
+      "topics": [
+        "sandboxing",
+        "permissions",
+        "tool execution",
+        "observability",
+        "fault tolerance"
+      ],
       "prompt": "Design a secure, multi-tenant code execution sandbox for AI agents running untrusted code.",
-      "clarification_questions": ["Which languages and workloads are supported?", "What isolation strength is required?", "Is network access allowed?", "How are files, secrets, and artifacts handled?", "What startup latency and cost targets matter?"],
-      "hidden_constraints": {"tenancy": "hostile code from many tenants", "latency": "interactive startup under two seconds", "resources": "CPU and GPU pools with strict budgets"},
-      "focus": ["Isolation boundary", "Capability-based resources", "Controlled egress", "Abuse detection and cleanup"],
+      "clarification_questions": [
+        "Which languages and workloads are supported?",
+        "What isolation strength is required?",
+        "Is network access allowed?",
+        "How are files, secrets, and artifacts handled?",
+        "What startup latency and cost targets matter?"
+      ],
+      "hidden_constraints": {
+        "tenancy": "hostile code from many tenants",
+        "latency": "interactive startup under two seconds",
+        "resources": "CPU and GPU pools with strict budgets"
+      },
+      "focus": [
+        "Isolation boundary",
+        "Capability-based resources",
+        "Controlled egress",
+        "Abuse detection and cleanup"
+      ],
       "exercise": "Run a 45-minute mock interview without consulting a solution.",
       "hermes_connection": "Contrast strong multi-tenant isolation with local development sandboxing.",
-      "reference_solution": ["Use disposable microVM or equivalent strong isolation per execution rather than process-only isolation.", "Mount an explicit workspace, inject short-lived scoped secrets, and deny ambient host access.", "Default-deny network egress through an audited proxy with destination and protocol policy.", "Enforce CPU, memory, disk, process, syscall, time, and output quotas and destroy the environment after capture.", "Maintain patched warm pools, signed base images, tamper-resistant audit events, abuse signals, and emergency revocation."]
+      "reference_solution": [
+        "Use disposable microVM or equivalent strong isolation per execution rather than process-only isolation.",
+        "Mount an explicit workspace, inject short-lived scoped secrets, and deny ambient host access.",
+        "Default-deny network egress through an audited proxy with destination and protocol policy.",
+        "Enforce CPU, memory, disk, process, syscall, time, and output quotas and destroy the environment after capture.",
+        "Maintain patched warm pools, signed base images, tamper-resistant audit events, abuse signals, and emergency revocation."
+      ]
     }
   ]
 }

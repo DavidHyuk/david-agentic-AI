@@ -320,7 +320,7 @@ def test_design_workbench_does_not_render_coding_only_leetcode_card():
     workbench = (Path(__file__).resolve().parents[1] /
                  'browser/observatory/workbench.js').read_text()
 
-    assert 'const lcSummary = d.room !== "coding" ? "" : codingReviewCard(d)' in workbench
+    assert 'const lcSummary = d.room === "coding" && !a?.blind ? codingReviewCard(d) : ""' in workbench
 
 
 def test_office_randomizes_short_next_action_conversations():
@@ -695,6 +695,25 @@ def test_coding_navigation_api_and_workbench_share_saved_state(study_store):
     original = state_path.read_bytes()
     study_store.workbench('coding')
     assert state_path.read_bytes() == original
+
+
+def test_workbench_blind_api_redacts_problem_details_and_records_english(study_store):
+    original = study_store.study_action({'action': 'plan', 'track': 'coding'})['result']
+    feedback = {'duration': 35, 'confidence': 4, 'independent': True,
+                'solution_viewed': False, 'hint_level': 0, 'lesson': 'Handle duplicates'}
+    def record(assignment, response):
+        return study_store.study_action({'action': 'feedback', 'track': 'coding',
+                                         'assignment': assignment['id'], 'feedback': response})['result']
+    record(original, feedback)
+    ordinary = study_store.study_action({'action': 'plan', 'track': 'coding', 'mode': 'review'})['result']
+    blind = study_store.study_action({'action': 'plan', 'track': 'coding', 'mode': 'blind'})['result']
+    assert blind['id'] != ordinary['id']
+    pending = {row['id']: row for row in study_store.workbench('coding')['pending_reviews']}
+    assert set(pending[blind['id']]['item']) == {'name', 'leetcode_url'}
+    assert 'pattern' in pending[ordinary['id']]['item']
+    completed = record(blind, feedback | {'english_explained': True})
+    assert completed['blind'] and completed['english_explained']
+    assert not study_store.workbench('coding')['pending_reviews']
 
 
 @pytest.mark.parametrize('body', [

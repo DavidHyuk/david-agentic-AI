@@ -59,6 +59,28 @@ def test_mission_shows_skip_only_for_new_problem_and_keeps_topic_controls():
     assert '최신 문제로 돌아가기' in render('coachDesk', data)
 
 
+def test_curricula_and_scheduled_blind_review_hide_revealing_material():
+    item = {'name': 'A specific problem', 'goal': 'A revealing objective',
+            'pattern': 'Specific pattern', 'leetcode_url': 'https://leetcode.com/problems/two-sum/',
+            'neetcode_url': 'https://neetcode.io/problems/two-integer-sum/question'}
+    review = {'id': 'coding:review', 'date': '2026-10-09', 'session_type': 'review',
+              'scheduled': True, 'blind': True, 'item': item}
+    data = {'room': 'coding', 'track': 'coding', 'pending': [], 'pending_reviews': [review],
+            'coding_navigation': {'core_completed': 23, 'core_total': 54, 'variant_completed': 2,
+                                  'topics': [{'name': 'HashMap', 'problems': [], 'completed_count': 6}],
+                                  'optional_topics': [{'name': 'Backtracking', 'problems': [], 'completed_count': 0}],
+                                  'deferred_topics': [{'name': 'Dynamic Programming', 'status': 'disabled'},
+                                                      {'name': 'Practical Coding', 'status': 'separate_track'}]}}
+    tiers = render('codingNavigationCard', data)
+    assert all(tier in tiers for tier in ('Core Curriculum', 'Optional Curriculum', 'Deferred Curriculum'))
+    assert '23 / 54' in tiers and 'Dynamic Programming · 비활성' in tiers
+    assert 'Practical Coding · 별도 실무형 코딩 트랙' in tiers
+    html = render('coachDesk', data)
+    assert 'Blind Review' in html and 'A specific problem' in html and 'leetcode.com' in html
+    assert all(value not in html for value in
+               ('Specific pattern', 'A revealing objective', 'neetcode.io', 'Core Curriculum', '풀이 기록'))
+
+
 def test_hq_connection_card_distinguishes_delivery_failure_and_unverified_recovery():
     html = render('connectionHealthCard', {'checked_at': '2026-10-09', 'last_delivery_ok': False,
         'pending_count': 1, 'services': [{'service': 'chatgpt_sync', 'status': 'failed', 'reason': 'sync_failed'},

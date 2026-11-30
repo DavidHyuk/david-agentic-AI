@@ -43,23 +43,14 @@ recruiter's preparation packet override it.
 
 ## David's sequence for a May-June 2027 target
 
-For the first 8-12 weeks, keep the current three weekly LeetCode sessions and one
-weekly system-design session. Build the main NeetCode patterns toward roughly
-70-100 well-chosen problems rather than maximizing raw problem count. Reviews
-and independent recall count more than first-pass completions.
+Keep three weekly Core LeetCode sessions and the weekly system-design
+interview. Use the 54 representative problems to build the main patterns.
+Assess readiness on timed independent attempts, unfamiliar variants and the
+ability to explain the reasoning without being told the pattern.
 
-Use readiness, not elapsed time alone, to rebalance. Open the Practical Coding
-track when David can usually do all of the following:
-
-- recognize the likely pattern without being told;
-- solve familiar-pattern Easy or Medium problems in 35 minutes;
-- solve at least 7 of the latest 10 attempts without hints;
-- explain complexity, edge cases, and useful tests.
-
-Once ready, replace one of the three weekly LeetCode slots with a **60-minute
-Practical Coding** session. Keep two LeetCode sessions and the Sunday system
-design session. Do not wait for all 70-100 problems if the readiness evidence is
-already strong; do not switch merely because 8-12 weeks passed if it is weak.
+Discuss a separate Practical Coding session when David asks about
+implementation practice or his interview preparation calls for it. Use the
+coach's recorded outcomes to advise on how to allocate his study time.
 
 ## Practical Coding track
 
@@ -96,6 +87,5 @@ When David asks what to study, lead with a concrete allocation for his current
 phase. Explain that LeetCode supplies the DS&A foundation and Practical Coding
 tests whether he can build and evolve reliable code. Mention the official versus
 anecdotal evidence boundary when discussing a company's interview style. Check
-the structured coach history before claiming that he has met the transition
-gate; if attempt data is missing, say the readiness level is unknown and ask for
+the structured coach history before claiming that his current readiness; if attempt data is missing, say the readiness level is unknown and ask for
 recent results rather than guessing.

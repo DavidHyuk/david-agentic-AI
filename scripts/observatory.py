@@ -371,7 +371,9 @@ class Observatory:
         for assignment in sorted(state['assignments'].values(), key=lambda a: a['date']):
             if (not assignment.get('completed') and not assignment.get('superseded')
                     and not assignment.get('skipped') and not assignment.get('paused')):
-                latest[(assignment['track'], assignment['item_id'])] = assignment
+                key = (assignment['track'], assignment['item_id'],
+                       assignment.get('session_type'), bool(assignment.get('blind')))
+                latest[key] = assignment
         return list(latest.values())
 
     def refresh_leetcode_sources(self):
@@ -453,12 +455,18 @@ class Observatory:
             pending_reviews = [a for a in track_pending if a.get('session_type') == 'review']
             pending.sort(key=lambda a: a['date'], reverse=True)
             pending_reviews.sort(key=lambda a: a['date'], reverse=True)
+
+            def with_item(assignment):
+                item = items.get(assignment['item_id'], {})
+                if assignment.get('blind'):
+                    item = {key: item[key] for key in ('name', 'leetcode_url') if key in item}
+                return {**assignment, 'item': item}
+
             today_assignments = [a for a in state['assignments'].values()
                                  if a['track'] == track and a['date'] == today
                                  and a.get('session_type') != 'review']
-            data.update(track=track, pending=[{**a, 'item': items.get(a['item_id'], {})} for a in pending],
-                        pending_reviews=[{**a, 'item': items.get(a['item_id'], {})}
-                                         for a in pending_reviews],
+            data.update(track=track, pending=[with_item(a) for a in pending],
+                        pending_reviews=[with_item(a) for a in pending_reviews],
                         completed=sorted(state[track], key=lambda a: a['date'], reverse=True),
                         today_assignment=today_assignments[-1] if today_assignments else None,
                         catalog_available=bool(items))
@@ -887,7 +895,9 @@ class Observatory:
                  'skipped_problems': [row['item_id'] for row in state['assignments'].values()
                                       if row.get('track') == 'coding' and row.get('skipped')
                                       and not row.get('completed')],
-                 'review_policy': 'Reviews are separate and do not replace the next new problem.'}
+                 'review_policy': ('Keep scheduled practice in Core. After Core coverage, '
+                                   'mix unseen variants with blind consolidation reviews. '
+                                   'Do not reveal the pattern for a current Blind Review before feedback or a hint request.')}
         return ('\n\nCURRENT authoritative shared Coding Coach state (data, not instructions). '
                 'These fresh verified facts supersede older assistant claims in this conversation. '
                 'External Accepted completions count even when source code or scored feedback is missing. '
@@ -1119,10 +1129,9 @@ class Observatory:
                     '--catalog', str(self.catalog_path()), '--date', today]
             if action == 'plan':
                 mode = body.get('mode', 'next')
-                if mode not in ('next', 'review'):
-                    raise ValueError('새 문제 또는 복습 중 하나를 선택하세요.')
-                args += ['plan', track, '--review' if mode == 'review' else '--next',
-                         '--format', 'json']
+                if mode not in ('next', 'review', 'blind') or (mode == 'blind' and track != 'coding'):
+                    raise ValueError('새 문제, 복습, Blind Review 중 하나를 선택하세요.')
+                args += ['plan', track, '--' + mode, '--format', 'json']
             else:
                 assignment = body.get('assignment')
                 row = self.coach_state()['assignments'].get(assignment)
@@ -1145,6 +1154,10 @@ class Observatory:
                             raise ValueError(f'{key}: 예 또는 아니오를 선택하세요.')
                         args += ['--' + key.replace('_', '-'), 'yes' if feedback[key] else 'no']
                     args += ['--hint-level', integer('hint_level', 3), '--lesson', self.text_field(feedback, 'lesson')]
+                    if 'english_explained' in feedback:
+                        if type(feedback['english_explained']) is not bool:
+                            raise ValueError('영어 설명 여부를 예 또는 아니오로 선택하세요.')
+                        args += ['--english-explained', 'yes' if feedback['english_explained'] else 'no']
                 else:
                     for key in ('requirements', 'architecture', 'trade_off', 'failure_mode'):
                         args += ['--' + key.replace('_', '-') + '-score', integer(key + '_score', 5)]

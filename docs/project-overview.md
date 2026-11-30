@@ -456,11 +456,8 @@ feedback/SRS와 profile memory는 공유하되 두 대화 기록과 알림은 �
 
 `interview-prep`은 회사별 코딩 준비 질문에
 `references/company-coding-strategy.md`를 읽습니다. OpenAI/Anthropic의 공식
-채용 안내와 공개 지원자 경험을 서로 다른 근거 수준으로 다루며, 현재
-LeetCode 기초 단계 이후에는 최근 10회 중 7회 독립 풀이 등 준비도 기준을
-확인한 뒤 주 1회 60분 Practical Coding으로 전환하는 계획을 제시합니다.
-Practical Coding 자동 알림은 아직 구현 전이며 현재 cron 일정은 LeetCode와
-시스템 디자인만 실행합니다.
+채용 안내와 공개 지원자 경험을 서로 다른 근거 수준으로 다룹니다. Practical Coding은
+별도의 60분 구현 연습 트랙이며, 기존 코딩 cron은 LeetCode Core를 계속 운영합니다.
 
 논문 수집은 Hermes cron이 아니라 별도 `hermes-papers-ingest.timer`가 매일
 08:00에 수행합니다. 따라서 모델이나 gateway가 일시적으로 내려가도
@@ -1126,22 +1123,24 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
 - 기존 `interview-prep` 스킬 안에서 동작하며, `stage.py`가 standalone helper와
   `references/coach_catalog.json`을 그대로 배포합니다. 모델/엔진 구성은 현재
   Qwen3.8 Flash-Next 4비트 llama.cpp 64K 설정을 공유합니다.
-- 48문제 경로는 HashMap(Two Sum 기초 포함) → Two Pointers → Sliding Window →
-  Stack → Binary Search → Tree/BFS/DFS → Heap → Graph 순서의 8개 블록입니다.
-  기본은 각 블록의 순서대로 풀며, cron과 작업실은 `HashMap 5/6`처럼 실제 완료
-  진척을 표시합니다. **잠시 스킵 · 다음 문제**는 미완료 문제를 스킵 기록에 보관하고
-  다음 미해결 문제로 이동하며, 블록 끝에서는 다음 주제도 열 수 있습니다.
-  **스킵 기록 → 다시 풀기**는 원래 assignment와 힌트·해설 열람 기록을 되살립니다.
-  반복 스킵 날짜와 이후 완료 상태도 보존하며 스킵은 완료·mastery에 포함하지 않습니다.
-  **주제별 문제 목록**은 8개 주제/48문제의 난이도·완료/미시작/스킵/이어풀기 상태를
-  보여주고 주제를 선택하면 해당 주제의 새 문제 또는 보관된 문제를 엽니다.
-  이전 주제 돌아가기와 주제 버튼으로 기존 문제를 다시 이어가며, 전환 시 타이머도
-  일시정지합니다. 날짜가 바뀌어도 정기 코칭은 선택된 문제와 주제를 따릅니다.
-  기존 coding room·David profile·bot·coach_state를 사용하며 CLI의
-  `coding-navigation`, `coding-skip`, `coding-resume`, `coding-topic`으로도 같은
-  기능을 제공합니다. stale tab은 파일 잠금 안의 현재 assignment 검증으로 거부합니다.
-  주 3회 35분 페이스에서
-  완료·힌트·자신감·선행 패턴을 반영하고 각 문제의 canonical URL을 저장합니다.
+- Jun의 **Core Curriculum**은 Array / HashMap / String 6개, Two Pointers 6개,
+  Sliding Window 6개, Stack / Queue 4개, Tree / BST / BFS / DFS 10개,
+  Graph / BFS / DFS 10개, Heap / Priority Queue 6개, Binary Search 6개로
+  대표 문제 54개의 기록을 보여줍니다. **Optional Curriculum**의 Intervals / Sorting,
+  Prefix Sum, Linked List, Backtracking은 각각 2개이며 주제를 직접 선택해 풉니다.
+  **Deferred Curriculum**에서 Dynamic Programming은 비활성으로, Practical Coding은
+  별도 실무형 트랙으로 표시합니다.
+- 적응형 복습의 초기 가중치는 Tree, Graph, Array / HashMap / String 각각 20%,
+  Two Pointers와 Sliding Window 각각 10%, Heap 8%, Binary Search 7%,
+  Stack / Queue 5%입니다. 엔진은 복습 경과 시간, 취약점, 독립 풀이율 및 힌트
+  의존도를 적용합니다. 대표 문제 뒤에는 핵심 변형과 Blind Review를 이어갑니다.
+  주제별 숙련도는 최근 평가에서의 독립 풀이율, 35분 내 독립 풀이 및 변형 풀이로
+  표시합니다. 표현은 코딩하면서 영어로 연습하고 실제 진행 여부를 선택해 기록합니다.
+- **스킵 기록 → 다시 풀기**는 원래 과제, 힌트, 해설 열람 기록을 보존합니다.
+  주제 전환은 진행 중인 과제와 타이머를 일시정지합니다. 기존 coding room,
+  Telegram 목적지와 `coach_state.json`을 공유하며 문제 ID로 진행률을 집계합니다.
+  즉시 복습은 **복습하기**나 **Blind Review**에서 열 수 있습니다.
+
 - 설계 코치는 General 40% / ML 25% / LLM·Agent 35%를 초기 목표로 하며,
   완료 이력·점수·반복 실수와 취약 주제를 반영해 다음 시나리오를
   결정합니다. 기본은 Standard senior이며 최근 4.0 이상이 2회 연속일 때만
@@ -1152,18 +1151,13 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   문제를 만들지 않습니다. 피드백 전에는 reference design을 열 수 없습니다.
 - 새 cron push는 날짜별 assignment일 뿐 완료가 아닙니다. 실제 결과를 받은 후에만
   `~/.hermes/data/interview/coach_state.json`에 기록하고 커리큘럼을 진행합니다.
-  놓친 세션과 취약 복습 때문에 기본 16주 일정이 늘어날 수 있습니다. 이전 curriculum의
-  열린 과제가 현재 패턴을 건너뛰면 완료로 위조하지 않고 `superseded` 이력으로 보존하며
-  활성 작업실에서는 제외합니다.
 - 코딩은 날짜·문제·패턴·시간·독립 해결 여부·최고 힌트·해설 열람·자신감·교훈·복습일을
   기록합니다. 설계는 원본 답변·추가 질문/답변·10개 공통 rubric·ML 6개 또는
   Agent 8개 추가 rubric·강점·취약점·실수·review topic을 1–5 근거 점수와 함께 기록합니다.
 - 해설 열람/자신감 ≤2 → 2일, 힌트 2/3 또는 자신감 3 → 7일, 독립 해결/자신감 ≥4 →
-  21일. 정기 코칭과 Coding 작업실의 **작업 이어가기 · 새 문제**는 항상 최신
-  활성 미완료·미스킵 새 문제를 유지합니다. Jun은 취약 due 복습을 제안만 할 수 있고,
-  완료 문제의 재배정은 별도 **복습하기**에서 생성합니다. 미완료 스킵/보관 문제는
-  **다시 풀기** 또는 주제 선택으로 원래 assignment를 이어갑니다. 설계는 최저 차원 점수/자신감으로 같은 간격을
-  적용하고 일요일에 전달합니다.
+  21일. 대표 문제 진행 중에는 정기 과제와 별도 복습 요청을 운영합니다. 대표
+  문제 이후에는 정기 슬롯에서 핵심 응용과 복습을 함께 운영합니다. 설계는 최저 차원
+  점수/자신감을 기준으로 같은 간격을 적용하고 일요일에 전달합니다.
 - 힌트는 관찰 → 알고리즘/자료구조 → 의사코드 순서로 요청당 하나씩 제공합니다.
   전체 해설은 3단계 이후 다시 명시적으로 요청해야 합니다.
 - Python 표준 라이브러리만 사용하며 runtime scraping/cookies/network 의존성이 없습니다.
@@ -1262,7 +1256,7 @@ ZIP 경로 격리·credential 오류 출력 방지 및 HQ source 상태 검증�
 Jun 사전 풀이 요약의 근거 변경·Accepted 코드 freshness·실패 보존·동시 실행
 잠금·background provider 경계 및 재인증 상태·실제 코드 필수 조건을 포함한
 원격 계정 재연결·CSRF 전달·동일 계정의 서버 cookie 갱신 검증까지 포함한
-현재 전체 테스트는 1,028 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
+현재 전체 테스트는 1,033 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
 현재 질문·근거 보존과 HQ 전체 문맥 검색 지시를 검증합니다.
 작업실 타이머의 시:분:초 표시와
 시간 경계·24시간 이상 누적·일시정지/재개·초기화 검증을 포함합니다.

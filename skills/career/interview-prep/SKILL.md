@@ -1,7 +1,7 @@
 ---
 name: interview-prep
 description: Drive David's Staff/Senior ML Engineer interview prep in Silicon Valley with company-aware drills, NeetCode/LeetCode foundations, practical coding strategy, and adaptive General/ML/Agent system design interviews.
-version: 1.6.0
+version: 1.9.0
 metadata:
   hermes:
     category: career
@@ -139,79 +139,66 @@ or tool output. CAPTCHA, MFA, OAuth and browser verification require direct
 user completion through Jun's existing account settings or session-link fallback.
 This is internal source maintenance; it adds no agent, room, bot or schedule.
 
-For company-specific preparation questions and the planned transition from
-LeetCode foundations to weekly 60-minute implementation exercises, read
-`references/company-coding-strategy.md`. Keep official hiring guidance separate
-from candidate anecdotes. The automated coach currently implements the LeetCode
-foundation phase; do not imply that a scheduled Practical Coding track is active
-until its catalog, progress tracking, and job have actually been added.
+For company-specific preparation questions, read
+`references/company-coding-strategy.md`. Practical Coding is a separate
+implementation track. The scheduled LeetCode coach stays on Core practice.
 
-1. Scheduled Coding Coach runs, the workbench's **작업 이어가기** action, and
-   any explicit request for a new problem use `python3
-   ~/.hermes/scripts/interview_progress.py plan coding --next`.
-   It keeps the active uncompleted, unskipped problem in the selected
-   six-problem pattern block; never substitute
-   an already attempted review. Jun may add one short suggestion when a weak
-   review is due, but must not assign it. **복습하기** is the separate explicit path:
-   `python3 ~/.hermes/scripts/interview_progress.py plan coding --review`.
-   It selects the highest-value completed problem, preferring a due weak one.
-   Each path is retry-safe and returns an already-open same-day assignment on
-   retry; an unfinished active-block problem is also resumed across later dates
-   rather than duplicated by the next cron run. Never propose an untracked replacement problem from memory or the
-   catalog alone.
-   For an explicit skip or topic-change request, first run `coding-navigation`
-   to inspect the active ID, topics, and skip history. Use `coding-skip
-   --assignment ID --expected-assignment CURRENT_ID`, `coding-topic --topic
-   'TOPIC' --expected-assignment CURRENT_ID`, or `coding-resume --assignment ID
-   --expected-assignment CURRENT_ID`. Pass an empty expected ID if no problem is
-   active. Never infer completion from skip/topic switching. Resume the saved
-   assignment, retaining hint and solution exposure. If the returned assignment
-   is null, offer a topic or saved skipped problem; do not invent a replacement.
-2. Send the returned study message as the scheduled Telegram response, preserving
-   the concrete problem, pattern, goal, 35-minute target, **both canonical URLs**,
-   20-minute no-AI rule, and invitation to ask for a hint. It is actual study
-   material, never just “practice coding today.” Do not call a second send tool:
-   cron delivers the final response through the David bot.
-3. Do not include solution code, pseudocode, an algorithm outline, or editorial
-   excerpts in the push. Ask David to open only the statement initially.
-4. An assignment is not proof of study. Record a completed attempt only after
-   David provides results, including unsuccessful attempts. Ask for missing
-   fields rather than guessing completion, duration, confidence, or mistakes.
+### Core Curriculum
 
-The preparation pace is three completed 35-minute problems per week (Tue/Thu/Sat).
-It keeps David at beginner implementation depth while building toward Staff/Senior
-MLE interviews. Complete **six consecutive new problems per pattern block** so
-the trigger, invariant, and implementation template become automatic. Require
-the prerequisite pattern before changing families, use
-feedback to make weak work prominent in **복습하기**, and do not jump to trees,
-heaps, or graphs early merely to increase difficulty.
+The catalog owns 54 representative problems and initial Core review weights.
+The weights guide personal review and are not official company question frequencies.
 
-Nominal progression (three completed study slots per week, two weeks per block):
+| Core topic | Representative problems | Initial review weight |
+|---|---:|---:|
+| Array / HashMap / String | 6 | 20% |
+| Two Pointers | 6 | 10% |
+| Sliding Window | 6 | 10% |
+| Stack / Queue | 4 | 5% |
+| Tree / BST / BFS / DFS | 10 | 20% |
+| Graph / BFS / DFS | 10 | 20% |
+| Heap / Priority Queue | 6 | 8% |
+| Binary Search | 6 | 7% |
 
-| Weeks | Pattern block | Goal |
-|---|---|---|
-| 1–2 | HashMap (Two Sum foundation) | recognize lookup/count/signature templates |
-| 3–4 | Two Pointers | recognize inward/forward pointer invariants |
-| 5–6 | Sliding Window | recognize fixed/variable window state |
-| 7–8 | Stack | recognize LIFO parsing and monotonic state |
-| 9–10 | Binary Search | reproduce boundary invariants |
-| 11–12 | Tree / BFS / DFS | reproduce recursive and level-order traversal |
-| 13–14 | Heap | recognize bounded top-k / priority state |
-| 15–16 | Graph | recognize components, traversal, and dependency graphs |
+Coverage is tracked by problem ID using saved attempts and verified history imports.
+Mastery uses scored evidence. A topic meets the initial mastery criterion at
+80% independent results across its latest scored attempts, at least two distinct
+independent solves within 35 minutes, and at least one such solve on a variant.
+An imported completion with unknown feedback contributes only to coverage.
 
-The scheduled helper and **작업 이어가기** both advance only to a new,
-uncompleted, unskipped problem in the current six-item block while enforcing
-prerequisites that have not been explicitly skipped. A topic selected by David
-starts in that topic without forcing him back to other topics' prerequisites.
-An explicit skip advances to another available problem, including the next block
-when needed; a topic switch preserves the previous unfinished assignment.
-Neither action establishes mastery or completion. A due
-weak review can be suggested by Jun, but only an explicit **복습하기** request
-creates that assignment. Missed sessions do not advance slots and can extend the
-nominal sixteen weeks. **복습하기** chooses the weakest/due previously attempted problem.
-After the seed curriculum, continue concrete consolidation reviews; extend the
-curated catalog in source before introducing a new curriculum. Do not silently
-jump to advanced problems.
+### Optional and deferred curricula
+
+Intervals / Sorting, Prefix Sum, Linked List, and Backtracking each have two
+optional problems. Offer an Optional topic after demonstrated Core mastery or
+when David asks. Start it only on explicit selection via `coding-topic`.
+Optional problems have separate progress and never enter the scheduled pool.
+Dynamic Programming is disabled. Practical Coding remains a separate track.
+
+### Assignment workflow
+
+1. For the Tue/Thu/Sat Telegram slot, run
+   `python3 ~/.hermes/scripts/interview_progress.py plan coding --scheduled`.
+   Send the rendered message with its canonical LeetCode link and NeetCode link
+   when supplied. During representative coverage, resume the current Core
+   assignment or continue the Core block. Keep the returned review suggestion
+   when the helper reports due weak Core work. After 54 representatives, mix unseen Core variants and adaptive
+   Blind Review. Keep consolidating Core when the current variant pool runs out.
+2. Use `plan coding --next` for **작업 이어가기** or an explicit new-problem request.
+   Use `plan coding --review` for a regular Core review and
+   `plan coding --blind` for Blind Review. For a blind session, preserve the
+   returned statement link and withhold the pattern, goal, topic tags, and
+   solution resources before feedback or an explicit hint request.
+3. For skip, resume, or topic changes, first run `coding-navigation`. Use
+   `coding-skip --assignment ID --expected-assignment CURRENT_ID`,
+   `coding-topic --topic 'TOPIC' --expected-assignment CURRENT_ID`, or
+   `coding-resume --assignment ID --expected-assignment CURRENT_ID`.
+   Use the inventory's topic name and pass an empty expected ID if none is
+   active. A topic change preserves paused work. Skip and resume preserve hints,
+   solution exposure and history. If no problem returns, use the inventory or
+   saved skip history to identify available work.
+4. Ask David to try independently for 20 minutes and finish in 35. Ask him to
+   explain his reasoning aloud in English while coding and test edge cases.
+   Give hints only on request. Send the cron response once through its existing
+   delivery and record an attempt only after David reports actual results.
 
 ## Hint ladder and feedback
 
@@ -246,12 +233,14 @@ python3 ~/.hermes/scripts/interview_progress.py log-coding \
   --lesson "Forgot to consider repeated values"
 ```
 
-All fields are required: date (defaults to local today), problem and pattern
+The existing assessment fields are required: date (defaults to local today), problem and pattern
 (from assignment/catalog), minutes, independent yes/no, highest hint 0–3,
 solution viewed yes/no, confidence 1–5, and actual lesson/mistake. The helper
 preserves any higher hint level/solution exposure already recorded and treats
 assisted work as non-independent. Seeing an external editorial counts as viewing
 a solution too; report it honestly even though Hermes did not supply it.
+When David reports whether he explained in English, save it with
+`--english-explained yes|no`; omit the field when unknown.
 
 `coach_state.json` lives under `~/.hermes/data/interview/` (or `$HERMES_HOME`).
 For requested ChatGPT learning imports, prepare a private JSON with `chat_id`
@@ -281,10 +270,11 @@ Scheduling is deterministic from the latest attempt per problem:
 - Independent and confidence ≥4: due in **21 days**.
 - Other assisted attempts: due in **7 days**.
 
-Due dates are eligibility dates; reviews arrive on the next coach slot, with
-weakest due items first. Strong reviews use reserved review/consolidation slots
-so they do not crowd out the initial curriculum. No extra off-schedule Telegram
-reminders are created.
+The Adaptive Review Engine prioritizes due work and combines the initial topic
+weight with elapsed time, latest weakness, independence and hint dependence.
+Early first-pass slots remain focused on new Core work, with separate review
+requests. Consolidation uses the scheduled slots. No extra Telegram reminders
+are created.
 
 ## System Design Coach
 
@@ -303,6 +293,7 @@ with the existing papers review and MLE `progress.md` coverage. Report:
 
 - Coding sessions completed, new vs review problems, average solving/session
   minutes (including unsuccessful attempts), hint levels used and solutions viewed.
+- Blind Reviews, independent solves within 35 minutes, and reported English explanations.
 - Weak patterns from the latest known coding attempts; these may predate this week.
 - System-design topics covered this week, weakest scored dimension (all ties),
   and next week's recommended focus.

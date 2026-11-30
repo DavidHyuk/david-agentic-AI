@@ -926,34 +926,43 @@ lookups are required. Web lookup is only for maintaining links.
 For company-specific questions, the coach reads
 [`company-coding-strategy.md`](skills/career/interview-prep/references/company-coding-strategy.md).
 It distinguishes official OpenAI/Anthropic guidance from anecdotal candidate
-reports and treats company-family differences as planning heuristics. David's
-current phase keeps three weekly LeetCode sessions; after roughly 8-12 weeks and
-an evidence-based readiness check, the intended next phase replaces one of those
-slots with a 60-minute Practical Coding exercise covering incremental features,
-state, concurrency, retries, debugging, and tests. That future scheduled track is
-not active until its catalog, progress tracking, and cron job are implemented.
+reports and treats company-family differences as planning heuristics. Practical
+Coding is a separate implementation track covering features, state, concurrency,
+retries, debugging, and tests.
 
-Coding follows eight six-problem blocks: **HashMap (including the Two Sum
-foundation) → Two Pointers → Sliding Window → Stack → Binary Search → Tree /
-BFS / DFS → Heap → Graph**. At three sessions per week, each block normally lasts
-two weeks. Every push shows progress such as `HashMap · 5/6`. The default path
-stays in that block; you can explicitly skip a problem or choose another topic.
+The scheduled coach assigns eight Core blocks totaling 54 representative
+problems. Array / HashMap / String, Two Pointers, and Sliding Window have six
+each. Stack / Queue has four, Tree / BST / BFS / DFS and Graph / BFS / DFS have
+ten each, and Heap / Priority Queue and Binary Search have six each. Review
+weights are 20% each for Tree, Graph, and Array / HashMap / String, 10% each for
+Two Pointers and Sliding Window, 8% Heap, 7% Binary Search, and 5% Stack / Queue.
+These are initial personal review weights. The review engine adjusts for time
+since practice, weaknesses, independent success, and hint dependence.
+
+After the 54 representatives, scheduled practice mixes fresh Core variants and
+Blind Review. Solve independently within 35 minutes and explain your reasoning
+in English as you code. The eight Optional problems are available by choosing
+their topic in Jun. The Optional and Deferred sections show their own status.
+Dynamic Programming is disabled, and Practical Coding is tracked separately
+from LeetCode. Core coverage uses stable problem IDs. Mastery reflects actual
+scored independence, time, and variant performance.
 
 In **Jun → LeetCode Gym**, **잠시 스킵 · 다음 문제** records the current unfinished
 problem and opens the next available one, continuing to the next topic when
 needed. **스킵 기록 → 다시 풀기** reopens the original assignment with its hints
 and solution exposure intact. Skips never count as completion or mastery; the
 history remains after eventual completion and records repeat skips.
-**주제별 문제 목록** shows all eight topics, problem names, difficulty and status.
+**Core Curriculum** and **Optional Curriculum** show each topic, problem, difficulty and status.
 Choose **이 주제 시작하기 / 이어가기** to switch, and **이전 주제 …로 돌아가기**
 or another topic's button to resume saved work. Topic switches pause the old
 assignment and its browser timer. Scheduled coaching respects the selected
-problem/topic across dates. Completed problems still use **복습하기**.
+Core problem/topic across dates. Use **복습하기** for a regular review or **Blind Review** to hide the pattern and open the LeetCode statement.
 
 The same state is available through the standalone CLI (get the current ID first):
 
 ```bash
 python3 ~/.hermes/scripts/interview_progress.py coding-navigation
+python3 ~/.hermes/scripts/interview_progress.py plan coding --blind
 python3 ~/.hermes/scripts/interview_progress.py coding-skip \
   --assignment coding:2026-10-09 --expected-assignment coding:2026-10-09
 python3 ~/.hermes/scripts/interview_progress.py coding-topic \

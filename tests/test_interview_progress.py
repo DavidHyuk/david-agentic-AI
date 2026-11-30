@@ -43,7 +43,7 @@ def test_skip_advances_without_completion_and_survives_daily_cron(catalog):
     next_problem = navigate(state, catalog, 'skip', assignment=current['id'])
     assert next_problem['item_id'] == 'valid-anagram'  # A skipped prerequisite cannot block it.
     assert current['skipped'] and not current['completed']
-    assert state['coding'] == [] and ip.curriculum_cursor(state, 'coding', '2026-10-09') == 0
+    assert state['coding'] == [] and ip.coding_navigation_snapshot(state, catalog, '2026-10-09')['core_completed'] == 0
     assert ip.plan(state, catalog, 'coding', '2026-10-12', next_assignment=True) == next_problem
     assert ip.plan(state, catalog, 'coding', '2026-10-12') == next_problem
     snapshot = ip.coding_navigation_snapshot(state, catalog, '2026-10-12')
@@ -142,7 +142,7 @@ def test_skip_every_problem_keeps_recoverable_history(catalog):
     assert current is None
     assert state['coding'] == []
     history = ip.coding_navigation_snapshot(state, catalog, '2026-10-09')['skip_history']
-    assert len(history) == len(catalog['problems'])
+    assert len(history) == len(catalog['coding_curriculum'])
     assert navigate(state, catalog, 'resume', assignment=first_id)['id'] == first_id
 
 
@@ -207,8 +207,8 @@ def test_external_learning_advances_catalog_without_fabricated_grades(catalog):
     assert result['imported'] == 2
     assert state['coding'] == graded
     assert pending['completed'] and not review['completed']
-    assert ip.curriculum_cursor(state, 'coding', '2026-10-04') == 7
-    assert ip.curriculum_cursor(state, 'coding', '2026-09-28') == 6
+    assert ip.coding_navigation_snapshot(state, catalog, '2026-10-04')['core_completed'] == 8
+    assert ip.coding_navigation_snapshot(state, catalog, '2026-09-28')['core_completed'] == 6
     next_problem = ip.plan(state, catalog, 'coding', '2026-10-04', next_assignment=True)
     assert next_problem['item_id'] == 'two-sum-ii-input-array-is-sorted'
     before = deepcopy(state)
@@ -232,7 +232,7 @@ def test_external_extra_practice_does_not_change_catalog_cursor(catalog):
     snapshot['recent_accepted'][0]['slug'] = 'extra-practice'
     ip.import_coding_history(state, catalog, '2026-10-04', payload, snapshot, chat, project)
     assert state['external_coding']['extra-practice']['curriculum_slot'] is None
-    assert ip.curriculum_cursor(state, 'coding', '2026-10-04') == 0
+    assert ip.coding_navigation_snapshot(state, catalog, '2026-10-04')['core_completed'] == 0
 
 
 @pytest.mark.parametrize('failure', ['outside_project', 'no_accepted', 'bad_index',
@@ -304,20 +304,37 @@ def test_catalog_is_ordered_and_links_are_problem_specific(catalog):
         assert problem['difficulty'] in ('Easy', 'Medium', 'Hard')
         assert problem['name'] and problem['pattern'] and problem['goal']
         assert isinstance(problem['leetcode_id'], int)
-        for key, domain in [('neetcode_url', 'neetcode.io'), ('leetcode_url', 'leetcode.com')]:
+        urls = [('leetcode_url', 'leetcode.com')]
+        if 'neetcode_url' in problem:
+            urls.append(('neetcode_url', 'neetcode.io'))
+        for key, domain in urls:
             parsed = urlparse(problem[key])
             assert parsed.scheme == 'https' and parsed.netloc == domain
             assert parsed.path.startswith('/problems/') and not parsed.query
-    assert len(catalog['coding_curriculum']) == 48
-    blocks = {}
-    for slot in catalog['coding_curriculum']:
-        blocks.setdefault(slot['pattern_block'], []).append(slot)
-    assert list(blocks) == ['HashMap', 'Two Pointers', 'Sliding Window', 'Stack',
-                            'Binary Search', 'Tree / BFS / DFS', 'Heap', 'Graph']
-    assert all(len(slots) == 6 for slots in blocks.values())
-    assert all([slot['block_index'] for slot in slots] == list(range(1, 7))
-               and all(slot['block_size'] == 6 for slot in slots)
-               for slots in blocks.values())
+    expected_counts = {'HashMap': 6, 'Two Pointers': 6, 'Sliding Window': 6, 'Stack': 4,
+                       'Binary Search': 6, 'Tree / BFS / DFS': 10, 'Heap': 6, 'Graph': 10}
+    assert len(catalog['coding_curriculum']) == 54
+    assert len(catalog['coding_optional']) == 8
+    for key, counts in [('coding_curriculum', expected_counts),
+                        ('coding_optional', dict.fromkeys(
+                            ['Intervals / Sorting', 'Prefix Sum', 'Linked List', 'Backtracking'], 2))]:
+        blocks = {}
+        for slot in catalog[key]:
+            blocks.setdefault(slot['pattern_block'], []).append(slot)
+        assert {topic: len(slots) for topic, slots in blocks.items()} == counts
+        for slots in blocks.values():
+            assert [slot['block_index'] for slot in slots] == list(range(1, len(slots) + 1))
+            assert all(slot['block_size'] == len(slots) for slot in slots)
+    assert catalog['coding_policy']['core_review_weights'] == {
+        'Tree / BFS / DFS': 20, 'Graph': 20, 'HashMap': 20, 'Two Pointers': 10,
+        'Sliding Window': 10, 'Heap': 8, 'Binary Search': 7, 'Stack': 5,
+    }
+    core = {slot['problem'] for slot in catalog['coding_curriculum']}
+    optional = {slot['problem'] for slot in catalog['coding_optional']}
+    assert len(core) == 54 and len(optional) == 8
+    assert not optional & ip.core_practice_ids(catalog)
+    assert set(catalog['coding_variants'].values()) == set(expected_counts)
+    assert seen == core | optional | catalog['coding_variants'].keys()
     design = catalog['system_design']
     assert Counter(item['track'] for item in design) == {
         'general': 6, 'ml': 4, 'agent': 5,
@@ -452,19 +469,95 @@ def test_due_weak_items_beat_older_strong_due_items(catalog):
     assert ip.select_item(state, catalog, 'coding', '2026-10-01')['item_id'] == 'valid-anagram'
 
 
-def test_seed_sequence_and_reserved_reviews(catalog):
+def test_scheduled_core_continues_with_variants_and_blind_review(catalog):
     state = ip.empty_state()
-    # Dense dates isolate curriculum ordering from the separately tested due intervals.
+    start = date(2026, 9, 1)
     for i, slot in enumerate(catalog['coding_curriculum']):
-        day = (date(2026, 9, 1) + timedelta(days=i)).isoformat()
-        row = complete(state, catalog, day)
+        day = (start + timedelta(days=i)).isoformat()
+        assignment = ip.plan(state, catalog, 'coding', day, scheduled=True)
+        assert assignment['item_id'] == slot['problem']
+        row = ip.record_session(state, catalog, assignment['id'], day, feedback())
         assert row['curriculum_slot'] == i
-        if slot.get('review'):
-            assert row['session_type'] == 'review'
-        else:
-            assert row['item_id'] == slot['problem']
-    assert ip.select_item(state, catalog, 'coding', '2026-10-20')['reason'] in {
-        'due review', 'consolidation review'}
+        assert ip.plan(state, catalog, 'coding', day, scheduled=True) == assignment
+
+    day = (start + timedelta(days=54)).isoformat()
+    progress = ip.coding_navigation_snapshot(state, catalog, day)
+    assert progress['core_completed'] == 54
+    assert not progress['optional_ready']
+    variant = ip.plan(state, catalog, 'coding', day, scheduled=True)
+    assert variant['variant'] and variant['item_id'] in catalog['coding_variants']
+    assert variant['curriculum_slot'] is None
+    ip.record_session(state, catalog, variant['id'], day, feedback(english_explained=True))
+    day = (start + timedelta(days=55)).isoformat()
+    review = ip.plan(state, catalog, 'coding', day, scheduled=True)
+    assert review['blind'] and review['session_type'] == 'review'
+    assert review['item_id'] in ip.core_practice_ids(catalog)
+    message = ip.render_message(review, catalog)
+    assert 'Blind Review' in message and 'LeetCode:' in message
+    assert all(part not in message for part in ('Pattern', 'Goal', 'NeetCode:'))
+    assert 'English' in message and '35 minutes' in message
+    assert ip.plan(state, catalog, 'coding', day, scheduled=True) is review
+    ip.record_session(state, catalog, review['id'], day, feedback())
+    next_day = (start + timedelta(days=56)).isoformat()
+    assert ip.plan(state, catalog, 'coding', next_day, scheduled=True)['variant']
+    progress = ip.coding_navigation_snapshot(state, catalog, next_day)
+    assert progress['core_completed'] == 54 and progress['variant_completed'] == 1
+    assert ip.weekly_report(state, catalog, variant['date'])['english_explanations'] == 1
+
+
+def test_optional_assignment_is_manual_and_preserved_by_scheduled_core(catalog):
+    state = ip.empty_state()
+    optional = navigate(state, catalog, 'topic', topic='Backtracking')
+    assert optional['item_id'] == 'subsets'
+    ip.record_hint(state, optional['id'])
+    scheduled = ip.plan(state, catalog, 'coding', '2026-10-09', scheduled=True)
+    assert scheduled['item_id'] == 'contains-duplicate'
+    assert optional['paused'] and optional['hint_level'] == 1
+    resumed = navigate(state, catalog, 'topic', topic='Backtracking')
+    assert resumed is optional
+    ip.record_session(state, catalog, optional['id'], '2026-10-09', feedback())
+    progress = ip.coding_navigation_snapshot(state, catalog, '2026-10-09')
+    assert progress['core_completed'] == 0
+    assert progress['optional_topics'][-1]['completed_count'] == 1
+    assert not progress['review_available']
+    assert ip.plan(state, catalog, 'coding', '2026-10-09', next_assignment=True)['item_id'] == 'contains-duplicate'
+    assert navigate(state, catalog, 'topic', topic='Backtracking')['item_id'] == 'generate-parentheses'
+
+
+def test_legacy_slots_are_preserved_and_only_problem_ids_drive_progress(catalog):
+    day = '2026-10-09'
+    state = ip.empty_state()
+    # Old slots 21 and 24 used to be Generate Parentheses and Binary Search.
+    state['external_coding'] = {
+        'generate-parentheses': dict(date=day, item_id='generate-parentheses', curriculum_slot=21),
+        'binary-search': dict(date=day, item_id='binary-search', curriculum_slot=24),
+    }
+    before = deepcopy(state)
+    progress = ip.coding_navigation_snapshot(state, catalog, day)
+    assert state == before
+    assert progress['core_completed'] == 1
+    assert next(topic for topic in progress['topics'] if topic['name'] == 'Binary Search')['completed_count'] == 1
+    assert progress['optional_topics'][-1]['completed_count'] == 1
+    assert not any(topic['mastery']['assessed_count'] for topic in progress['topics'])
+    assert ip.select_new_coding(state, catalog, day, 'Stack')['item_id'] == 'valid-parentheses'
+    assert ip.select_new_coding(state, catalog, day, 'Binary Search')['item_id'] == 'search-a-2d-matrix'
+
+
+def test_adaptive_review_uses_initial_weight_and_evidence(catalog):
+    day = '2026-10-09'
+    current = '2026-10-17'
+    state = ip.empty_state()
+    for topic in ('Graph', 'Stack'):
+        assignment = navigate(state, catalog, 'topic', topic=topic, today=day)
+        ip.record_session(state, catalog, assignment['id'], day, feedback(confidence=3))
+    assert ip.select_core_review(state, catalog, current)['item_id'] == 'number-of-islands'
+    state['coding'][1].update(independent=False, hint_level=3, confidence=1,
+                              next_review_date='2026-10-11')
+    assert ip.select_core_review(state, catalog, current)['item_id'] == 'valid-parentheses'
+    mastery = ip.core_mastery(state, catalog, current)
+    assert mastery['Stack']['independent_rate'] == 0
+    assert mastery['Stack']['mean_hint_level'] == 3
+    assert not mastery['Graph']['mastered']
 
 
 def test_scheduled_first_six_weeks_complete_three_pattern_blocks(catalog):
@@ -476,7 +569,7 @@ def test_scheduled_first_six_weeks_complete_three_pattern_blocks(catalog):
         if day.weekday() in (1, 3, 5):
             items.append(complete(state, catalog, day.isoformat())['item_id'])
     assert 'longest-substring-without-repeating-characters' in items
-    assert ip.curriculum_cursor(state, 'coding', '2026-10-20') == 18
+    assert ip.coding_navigation_snapshot(state, catalog, '2026-10-20')['core_completed'] == 18
     assert items[-1] == 'sliding-window-maximum'
 
 
@@ -496,7 +589,7 @@ def test_prerequisite_recovery(catalog):
     state = ip.empty_state()
     complete(state, catalog, '2026-09-08')
     altered = deepcopy(catalog)
-    altered['coding_curriculum'][1] = {'problem': 'min-stack'}
+    altered['coding_curriculum'][1]['problem'] = 'min-stack'
     chosen = ip.select_item(state, altered, 'coding', '2026-09-09')
     assert chosen['item_id'] == 'valid-parentheses'
     assert chosen['reason'] == 'prerequisite practice'

@@ -20,7 +20,8 @@ A rotating syllabus. The skill picks ONE item per session, preferring weak/stale
 - Evaluation: benchmarks vs task metrics, eval leakage, LLM-as-judge caveats.
 
 ## Pillar 3 — Coding
-- DS&A staples (arrays, graphs, DP) time-boxed to 25–35 min.
+- DS&A Core patterns in the Coding Coach catalog, time-boxed to 35 minutes.
+- Dynamic Programming is deferred. Practical Coding uses its own implementation track.
 - ML implementations: attention from scratch, softmax/top-k/nucleus sampling,
   a minimal data loader, k-means, logistic regression with SGD, beam search.
 - Numerical care: stability, vectorization, complexity.

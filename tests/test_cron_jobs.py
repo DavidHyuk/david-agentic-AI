@@ -127,13 +127,14 @@ def test_papers_digest_requires_valid_dedicated_chat_id():
         )
 
 
-def test_scheduled_coding_assigns_new_work_and_only_suggests_review():
+def test_scheduled_coding_stays_in_core_and_consolidates_after_coverage():
     jobs = {job["name"]: job for job in rc.load_jobs(JOBS)}
     prompt = jobs["coding-coach"]["prompt"]
 
-    assert "plan coding --next" in prompt
-    assert "never create a review assignment" in prompt
-    assert "suggest the separate workbench Review button" in prompt
+    assert "plan coding --scheduled" in prompt
+    assert "Core variants and Blind Review" in prompt
+    assert "via the separate workbench Review button" in prompt
+    assert "assign Optional or Deferred" in prompt
 
 
 def test_reward_digest_is_staggered_and_never_claims_real_money_or_offers():
@@ -387,7 +388,7 @@ def test_coach_cron_requires_material_canonical_links_and_real_feedback():
     assert 'leetcode_sync.py sync' in coding
     assert 'history snapshot' in coding
     assert 'python3 ~/.hermes/scripts/interview_progress.py plan coding' in coding
-    assert 'canonical NeetCode and LeetCode URLs' in coding
+    assert 'canonical LeetCode link, with NeetCode when provided' in coding
     assert '35-minute' in coding and '20 minutes without AI' in coding
     assert 'never a solution first' in coding
     assert 'until I report results' in coding

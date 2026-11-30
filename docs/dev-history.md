@@ -3,6 +3,20 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.57.0 — 2026-11-29 (minor: focus the coding coach on Core mastery)
+
+- Organize Jun's LeetCode curriculum into 54 Core representatives, eight Optional
+  problems, and a Deferred section for Dynamic Programming and the separate
+  Practical Coding track. Display each curriculum separately in the existing
+  Observatory room and keep the scheduled coding job on Core.
+- Use initial topic weights, elapsed review time, and recorded independence and
+  hints to rank Core review. After representative coverage, mix 18 curated
+  variants with Blind Review and keep consolidating when the current bank is
+  exhausted. Collect timed independent and English explanation evidence.
+- Count coverage by problem ID so earlier attempts, imported Accepted records,
+  hints, skips, and assignment IDs carry forward when slots move. Keep the
+  existing 2/7/21-day review intervals.
+
 ## v1.56.0 — 2026-11-24 (minor: serve Flash-Next FP4-Local on the shared Spark)
 
 - Deploy NVIDIA FP4-Local with Strata CUDA on the existing DGX Spark service.
