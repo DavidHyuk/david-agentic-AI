@@ -370,7 +370,7 @@ def test_main_can_register_one_named_job(monkeypatch, capsys):
 
 def test_interview_coaches_fill_noon_without_replacing_mle_drills():
     jobs = {j['name']: j for j in rc.load_jobs(JOBS)}
-    for name, schedule in {'interview-prep': '15 9 * * *',
+    for name, schedule in {'interview-prep': '0 7 * * *',
                            'coding-coach': '10 12 * * 2,4,6',
                            'system-design-coach': '15 12 * * 0'}.items():
         assert jobs[name]['schedule'] == schedule

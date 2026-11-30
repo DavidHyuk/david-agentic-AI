@@ -5,7 +5,7 @@ A personalized, always-on AI partner for **David Choi**, built on the
 (Nous Research). It learns David's life and goals over time and proactively helps
 with the Silicon Valley Staff/Senior MLE job search and related research.
 
-1. **Daily job-search preparation** — a three-hour plan at 09:15 Pacific in the existing Interview group and Interview Lab.
+1. **Daily job-search preparation** — a three-hour plan at 07:00 Pacific in the existing Interview group and Interview Lab.
 2. **Interview coaching** — Core coding, unseen timed diagnostics, MLE drills, and weekly adaptive system design. Spoken English is part of the interview practice.
 3. **LLM/LVM research** — daily arXiv and Hugging Face ingestion and a personalized twice-weekly digest.
 
@@ -896,7 +896,7 @@ coding, and system-design progress.
 |---|---|---|
 | `papers-digest` | 08:50 Tue/Fri | Dedicated paper group: three hottest LLM/LVM papers after 08:00 ingestion |
 | `chatgpt-project-sync` | Daily 03:17 LA | Local script only: refresh Silicon Valley Career 2027 observations and RAG; no notification |
-| `interview-prep` | 09:15 daily | Interview group: 180-minute job-search plan, with a focused MLE drill on Mon/Wed/Fri |
+| `interview-prep` | 07:00 daily | Interview group: 180-minute job-search plan, with a focused MLE drill on Mon/Wed/Fri |
 | `coding-coach` | 12:10 Tue/Thu/Sat | LeetCode group: 35-minute Core practice and an unseen Medium diagnostic every other Saturday when eligible |
 | `system-design-coach` | 12:15 Sunday | System-design group: one adaptive 45-minute interview |
 | `career-rewards-daily` | 21:25 daily | Main David bot: newly earned Career Cash and weekly progress |
@@ -906,7 +906,7 @@ coding, and system-design progress.
 
 Open **Interview Lab** for the daily **75-minute coding, 65-minute MLE, and
 40-minute application or networking** plan. The Interview Telegram group gets
-the same time blocks at 09:15 Pacific. Reply with the block you want to start or
+the same time blocks at 07:00 Pacific. Reply with the block you want to start or
 paste an interview answer, résumé bullet, or draft for feedback. Ask for shorter
 blocks when needed. Use the Interview Lab note for actual applications, recruiter
 steps and practice results that you want reflected in the weekly review.

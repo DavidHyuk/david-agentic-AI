@@ -438,7 +438,7 @@ Calendar 연동을 재개할 때까지 `morning-brief`는 등록하지 않습니
 |----|------|------|
 | `papers-digest` | 08:50 화/금 | 전용 Telegram 논문 그룹: 가장 핫한 LLM/LVM 논문 3편 |
 | `chatgpt-project-sync` | 매일 03:17 LA | 전송 없음: Silicon Valley Career 2027 대화 관찰·로컬 RAG 갱신 |
-| `interview-prep` | 매일 09:15 LA | Interview 그룹과 Interview Lab: 180분 이직 계획. 월/수/금 Staff MLE 드릴 포함 |
+| `interview-prep` | 매일 07:00 LA | Interview 그룹과 Interview Lab: 180분 이직 계획. 월/수/금 Staff MLE 드릴 포함 |
 | `coding-coach` | 12:10 화/목/토 | 전용 LeetCode 그룹: 35분 Core 과제와 가능한 경우 격주 토요일 처음 보는 Medium 진단 |
 | `leetcode-history-sync` | 매일 06:35 | 전송 없음: 연결된 LeetCode 세션의 읽기 전용 풀이 이력 snapshot 갱신 |
 | `system-design-coach` | 12:15 일요일 | 전용 System Design 그룹: 주 1회 45분 General/ML/Agent 인터뷰 |

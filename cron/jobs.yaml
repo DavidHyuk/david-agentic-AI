@@ -55,7 +55,7 @@ jobs:
       unavailable. Keep it skimmable.
 
   - name: interview-prep
-    schedule: "15 9 * * *"         # 09:15 LA daily
+    schedule: "0 7 * * *"          # 07:00 LA daily
     skills: [interview-prep]
     deliver_chat_id_env: INTERVIEW_TELEGRAM_CHAT_ID
     prompt: >

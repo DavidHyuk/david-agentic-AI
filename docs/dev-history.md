@@ -3,6 +3,10 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.58.1 — 2026-11-29 (patch: send the career plan at 07:00 Pacific)
+
+- Move the existing Interview Telegram briefing to the start of David's morning.
+
 ## v1.58.0 — 2026-11-29 (minor: focus daily coaching on the MLE job search)
 
 - Reuse the David profile, Interview Telegram group and Interview Lab for a
