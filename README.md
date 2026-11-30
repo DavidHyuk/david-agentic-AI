@@ -940,7 +940,9 @@ Coding is a separate implementation track covering features, state, concurrency,
 retries, debugging, and tests.
 
 The scheduled coach assigns eight Core blocks totaling 54 representative
-problems. Array / HashMap / String, Two Pointers, and Sliding Window have six
+problems with 14 Easy introductions and 40 Medium problems. Core, Optional,
+and variant practice use Easy and Medium. Archived problems retain their
+historical records. Array / HashMap / String, Two Pointers, and Sliding Window have six
 each. Stack / Queue has four, Tree / BST / BFS / DFS and Graph / BFS / DFS have
 ten each, and Heap / Priority Queue and Binary Search have six each. Review
 weights are 20% each for Tree, Graph, and Array / HashMap / String, 10% each for

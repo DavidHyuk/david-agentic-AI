@@ -369,8 +369,19 @@ class Observatory:
 
     def pending_assignments(self):
         state = self.coach_state()
+        today = datetime.now(TZ).date().isoformat()
+        catalog = read_json(self.catalog_path(), {}) or {}
+        archived = {row['id'] for row in catalog.get('coding_archive', [])}
+        completed = {row['item_id'] for row in state.get('coding', [])
+                     if row.get('item_id') and row['date'] <= today}
+        completed.update(row.get('item_id', slug) for slug, row in state.get('external_coding', {}).items()
+                         if row['date'] <= today)
         latest = {}
         for assignment in sorted(state['assignments'].values(), key=lambda a: a['date']):
+            if assignment['track'] == 'coding' and (
+                    assignment['item_id'] in archived
+                    or assignment.get('session_type') != 'review' and assignment['item_id'] in completed):
+                continue
             if (not assignment.get('completed') and not assignment.get('superseded')
                     and not assignment.get('skipped') and not assignment.get('paused')):
                 key = (assignment['track'], assignment['item_id'],
@@ -871,7 +882,7 @@ class Observatory:
         """Supply current shared completion facts rather than an old chat summary."""
         state = self.coach_state()
         catalog = read_json(self.catalog_path(), {}) or {}
-        items = {row['id']: row for row in catalog.get('problems', [])}
+        items = {row['id']: row for row in catalog.get('problems', []) + catalog.get('coding_archive', [])}
         today = datetime.now(TZ).date().isoformat()
         completed = {}
         for row in state.get('coding', []) + list(state.get('external_coding', {}).values()):

@@ -1633,3 +1633,19 @@ def test_interview_workbench_exposes_daily_plan_without_upload_or_assignment(stu
     assert plan['minutes'] == 180 and plan['date'] == study_store.workbench('interview')['today']
     assert [block['minutes'] for block in plan['blocks']] == [75, 65, 40]
     assert not (study_store.home / 'data/interview/coach_state.json').exists()
+
+
+def test_workbench_hides_archived_hard_pending_and_preserves_skip_history(study_store):
+    today = observatory_module.datetime.now(observatory_module.TZ).date().isoformat()
+    row = {'id': f'coding:{today}', 'track': 'coding', 'date': today, 'completed': False,
+           'item_id': 'trapping-rain-water', 'session_type': 'new', 'skip_dates': [today],
+           'solution_viewed': False, 'hint_level': 2}
+    state = {'version': 1, 'assignments': {row['id']: row}, 'coding': [], 'system_design': []}
+    path = study_store.home / 'data/interview/coach_state.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state))
+    original = path.read_bytes()
+    data = study_store.workbench('coding')
+    assert not data['pending'] and data['coding_navigation']['active_assignment'] is None
+    assert data['coding_navigation']['skip_history'][0]['status'] == 'archived'
+    assert path.read_bytes() == original

@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "links_checked": "2026-09-16",
   "curriculum_sources": [
     "https://neetcode.io/roadmap",
@@ -71,7 +71,7 @@
       "prerequisites": [
         "valid-palindrome"
       ],
-      "recommended_order": 8,
+      "recommended_order": 9,
       "goal": "Use sorted input to find a target pair and justify why each move can discard candidates."
     },
     {
@@ -113,7 +113,7 @@
       "prerequisites": [
         "valid-parentheses"
       ],
-      "recommended_order": 20,
+      "recommended_order": 21,
       "goal": "Design push, pop, top, and minimum queries with constant time per operation, including duplicate minima."
     },
     {
@@ -206,7 +206,7 @@
       "neetcode_url": "https://neetcode.io/problems/count-number-of-islands/question",
       "leetcode_url": "https://leetcode.com/problems/number-of-islands/",
       "prerequisites": [],
-      "recommended_order": 33,
+      "recommended_order": 34,
       "goal": "Model a grid as a graph, mark a component once, and compare iterative BFS with recursive DFS for large inputs."
     },
     {
@@ -248,7 +248,7 @@
       "prerequisites": [
         "two-sum-ii-input-array-is-sorted"
       ],
-      "recommended_order": 9,
+      "recommended_order": 10,
       "goal": "Solve 3Sum by recognizing and reproducing the Two Pointers invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -262,7 +262,7 @@
       "prerequisites": [
         "two-sum-ii-input-array-is-sorted"
       ],
-      "recommended_order": 10,
+      "recommended_order": 11,
       "goal": "Solve Container With Most Water by recognizing and reproducing the Two Pointers invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -276,22 +276,8 @@
       "prerequisites": [
         "valid-palindrome"
       ],
-      "recommended_order": 11,
+      "recommended_order": 8,
       "goal": "Solve Move Zeroes by recognizing and reproducing the Two Pointers invariant; explain boundary cases and time/space complexity."
-    },
-    {
-      "id": "trapping-rain-water",
-      "leetcode_id": 42,
-      "name": "Trapping Rain Water",
-      "pattern": "Two Pointers",
-      "difficulty": "Hard",
-      "neetcode_url": "https://neetcode.io/problems/trapping-rain-water/question",
-      "leetcode_url": "https://leetcode.com/problems/trapping-rain-water/",
-      "prerequisites": [
-        "two-sum-ii-input-array-is-sorted"
-      ],
-      "recommended_order": 12,
-      "goal": "Solve Trapping Rain Water by recognizing and reproducing the Two Pointers invariant; explain boundary cases and time/space complexity."
     },
     {
       "id": "longest-repeating-character-replacement",
@@ -320,34 +306,6 @@
       ],
       "recommended_order": 16,
       "goal": "Solve Permutation in String by recognizing and reproducing the Sliding Window invariant; explain boundary cases and time/space complexity."
-    },
-    {
-      "id": "minimum-window-substring",
-      "leetcode_id": 76,
-      "name": "Minimum Window Substring",
-      "pattern": "Sliding Window",
-      "difficulty": "Hard",
-      "neetcode_url": "https://neetcode.io/problems/minimum-window-with-characters/question",
-      "leetcode_url": "https://leetcode.com/problems/minimum-window-substring/",
-      "prerequisites": [
-        "longest-substring-without-repeating-characters"
-      ],
-      "recommended_order": 17,
-      "goal": "Solve Minimum Window Substring by recognizing and reproducing the Sliding Window invariant; explain boundary cases and time/space complexity."
-    },
-    {
-      "id": "sliding-window-maximum",
-      "leetcode_id": 239,
-      "name": "Sliding Window Maximum",
-      "pattern": "Sliding Window",
-      "difficulty": "Hard",
-      "neetcode_url": "https://neetcode.io/problems/sliding-window-maximum/question",
-      "leetcode_url": "https://leetcode.com/problems/sliding-window-maximum/",
-      "prerequisites": [
-        "longest-substring-without-repeating-characters"
-      ],
-      "recommended_order": 18,
-      "goal": "Solve Sliding Window Maximum by recognizing and reproducing the Sliding Window invariant; explain boundary cases and time/space complexity."
     },
     {
       "id": "evaluate-reverse-polish-notation",
@@ -476,62 +434,6 @@
       "goal": "Solve Time Based Key Value Store by recognizing and reproducing the Binary Search invariant; explain boundary cases and time/space complexity."
     },
     {
-      "id": "diameter-of-binary-tree",
-      "leetcode_id": 543,
-      "name": "Diameter of Binary Tree",
-      "pattern": "Tree / BFS / DFS",
-      "difficulty": "Easy",
-      "neetcode_url": "https://neetcode.io/problems/diameter-of-binary-tree/question",
-      "leetcode_url": "https://leetcode.com/problems/diameter-of-binary-tree/",
-      "prerequisites": [
-        "maximum-depth-of-binary-tree"
-      ],
-      "recommended_order": 25,
-      "goal": "Solve Diameter of Binary Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
-    },
-    {
-      "id": "balanced-binary-tree",
-      "leetcode_id": 110,
-      "name": "Balanced Binary Tree",
-      "pattern": "Tree / BFS / DFS",
-      "difficulty": "Easy",
-      "neetcode_url": "https://neetcode.io/problems/balanced-binary-tree/question",
-      "leetcode_url": "https://leetcode.com/problems/balanced-binary-tree/",
-      "prerequisites": [
-        "maximum-depth-of-binary-tree"
-      ],
-      "recommended_order": 26,
-      "goal": "Solve Balanced Binary Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
-    },
-    {
-      "id": "same-tree",
-      "leetcode_id": 100,
-      "name": "Same Tree",
-      "pattern": "Tree / BFS / DFS",
-      "difficulty": "Easy",
-      "neetcode_url": "https://neetcode.io/problems/same-binary-tree/question",
-      "leetcode_url": "https://leetcode.com/problems/same-tree/",
-      "prerequisites": [
-        "invert-binary-tree"
-      ],
-      "recommended_order": 27,
-      "goal": "Solve Same Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
-    },
-    {
-      "id": "subtree-of-another-tree",
-      "leetcode_id": 572,
-      "name": "Subtree of Another Tree",
-      "pattern": "Tree / BFS / DFS",
-      "difficulty": "Easy",
-      "neetcode_url": "https://neetcode.io/problems/subtree-of-a-binary-tree/question",
-      "leetcode_url": "https://leetcode.com/problems/subtree-of-another-tree/",
-      "prerequisites": [
-        "same-tree"
-      ],
-      "recommended_order": 28,
-      "goal": "Solve Subtree of Another Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
-    },
-    {
       "id": "last-stone-weight",
       "leetcode_id": 1046,
       "name": "Last Stone Weight",
@@ -602,20 +504,6 @@
       "goal": "Solve Design Twitter by recognizing and reproducing the Heap invariant; explain boundary cases and time/space complexity."
     },
     {
-      "id": "max-area-of-island",
-      "leetcode_id": 695,
-      "name": "Max Area of Island",
-      "pattern": "Graph / BFS / DFS",
-      "difficulty": "Medium",
-      "neetcode_url": "https://neetcode.io/problems/max-area-of-island/question",
-      "leetcode_url": "https://leetcode.com/problems/max-area-of-island/",
-      "prerequisites": [
-        "number-of-islands"
-      ],
-      "recommended_order": 34,
-      "goal": "Solve Max Area of Island by recognizing and reproducing the Graph / BFS / DFS invariant; explain boundary cases and time/space complexity."
-    },
-    {
       "id": "clone-graph",
       "leetcode_id": 133,
       "name": "Clone Graph",
@@ -679,10 +567,10 @@
       "difficulty": "Easy",
       "leetcode_url": "https://leetcode.com/problems/implement-queue-using-stacks/",
       "prerequisites": [
-        "min-stack"
+        "valid-parentheses"
       ],
       "goal": "Implement a FIFO queue using stacks and explain amortized operation cost.",
-      "recommended_order": 21
+      "recommended_order": 20
     },
     {
       "id": "binary-tree-level-order-traversal",
@@ -695,7 +583,7 @@
         "maximum-depth-of-binary-tree"
       ],
       "goal": "Collect nodes by depth and explain how to detect the end of a level.",
-      "recommended_order": 29
+      "recommended_order": 25
     },
     {
       "id": "validate-binary-search-tree",
@@ -708,7 +596,7 @@
         "maximum-depth-of-binary-tree"
       ],
       "goal": "Check the ordering constraint for every node, including duplicate values.",
-      "recommended_order": 30
+      "recommended_order": 29
     },
     {
       "id": "kth-smallest-element-in-a-bst",
@@ -721,7 +609,7 @@
         "validate-binary-search-tree"
       ],
       "goal": "Return the kth smallest key and explain when the traversal can stop.",
-      "recommended_order": 31
+      "recommended_order": 30
     },
     {
       "id": "lowest-common-ancestor-of-a-binary-tree",
@@ -1028,19 +916,6 @@
       "recommended_order": 76
     },
     {
-      "id": "find-median-from-data-stream",
-      "leetcode_id": 295,
-      "name": "Find Median from Data Stream",
-      "pattern": "Heap / Priority Queue",
-      "difficulty": "Hard",
-      "leetcode_url": "https://leetcode.com/problems/find-median-from-data-stream/",
-      "prerequisites": [
-        "kth-largest-element-in-a-stream"
-      ],
-      "goal": "Maintain the median over insertions and discuss the cost of each operation.",
-      "recommended_order": 77
-    },
-    {
       "id": "reorganize-string",
       "leetcode_id": 767,
       "name": "Reorganize String",
@@ -1078,6 +953,121 @@
       ],
       "goal": "Find the smallest capacity that meets an ordered shipping deadline.",
       "recommended_order": 80
+    },
+    {
+      "id": "boats-to-save-people",
+      "leetcode_id": 881,
+      "name": "Boats to Save People",
+      "pattern": "Two Pointers",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/boats-to-save-people/",
+      "prerequisites": [
+        "two-sum-ii-input-array-is-sorted"
+      ],
+      "recommended_order": 12,
+      "goal": "Minimize how many two-person boats are needed under a weight limit. Explain when someone has to ride alone."
+    },
+    {
+      "id": "maximum-number-of-vowels-in-a-substring-of-given-length",
+      "leetcode_id": 1456,
+      "name": "Maximum Number of Vowels in a Substring of Given Length",
+      "pattern": "Sliding Window",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/",
+      "prerequisites": [
+        "best-time-to-buy-and-sell-stock"
+      ],
+      "recommended_order": 17,
+      "goal": "Count the most vowels in any substring of length k. Try k equal to 1 and to the full length."
+    },
+    {
+      "id": "max-consecutive-ones-iii",
+      "leetcode_id": 1004,
+      "name": "Max Consecutive Ones III",
+      "pattern": "Sliding Window",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/max-consecutive-ones-iii/",
+      "prerequisites": [
+        "longest-substring-without-repeating-characters"
+      ],
+      "recommended_order": 18,
+      "goal": "Find the longest run that can become all ones after at most k flips. Handle a zero flip budget."
+    },
+    {
+      "id": "top-k-frequent-words",
+      "leetcode_id": 692,
+      "name": "Top K Frequent Words",
+      "pattern": "Heap",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/top-k-frequent-words/",
+      "prerequisites": [
+        "kth-largest-element-in-a-stream"
+      ],
+      "recommended_order": 77,
+      "goal": "Return the k most frequent words, breaking frequency ties alphabetically."
+    },
+    {
+      "id": "count-good-nodes-in-binary-tree",
+      "leetcode_id": 1448,
+      "name": "Count Good Nodes in Binary Tree",
+      "pattern": "Tree / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/count-good-nodes-in-binary-tree/",
+      "prerequisites": [
+        "maximum-depth-of-binary-tree"
+      ],
+      "recommended_order": 26,
+      "goal": "Count the nodes that match or exceed every ancestor on their path from the root."
+    },
+    {
+      "id": "path-sum-ii",
+      "leetcode_id": 113,
+      "name": "Path Sum II",
+      "pattern": "Tree / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/path-sum-ii/",
+      "prerequisites": [
+        "maximum-depth-of-binary-tree"
+      ],
+      "recommended_order": 27,
+      "goal": "Collect the root-to-leaf paths whose values sum to a target. Test paths with negative values."
+    },
+    {
+      "id": "construct-binary-tree-from-preorder-and-inorder-traversal",
+      "leetcode_id": 105,
+      "name": "Construct Binary Tree from Preorder and Inorder Traversal",
+      "pattern": "Tree / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
+      "prerequisites": [
+        "maximum-depth-of-binary-tree"
+      ],
+      "recommended_order": 28,
+      "goal": "Rebuild a tree from two traversal orders. Keep the subtrees aligned when splitting the inputs."
+    },
+    {
+      "id": "binary-search-tree-iterator",
+      "leetcode_id": 173,
+      "name": "Binary Search Tree Iterator",
+      "pattern": "Tree / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/binary-search-tree-iterator/",
+      "prerequisites": [
+        "kth-smallest-element-in-a-bst"
+      ],
+      "recommended_order": 31,
+      "goal": "Implement an iterator that visits keys in sorted order and advances without materializing the full traversal."
+    },
+    {
+      "id": "find-if-path-exists-in-graph",
+      "leetcode_id": 1971,
+      "name": "Find if Path Exists in Graph",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/find-if-path-exists-in-graph/",
+      "prerequisites": [],
+      "recommended_order": 33,
+      "goal": "Check whether two vertices are connected in an undirected graph. Include a cycle and a disconnected case."
     }
   ],
   "coding_curriculum": [
@@ -1124,31 +1114,31 @@
       "block_size": 6
     },
     {
-      "problem": "two-sum-ii-input-array-is-sorted",
+      "problem": "move-zeroes",
       "pattern_block": "Two Pointers",
       "block_index": 2,
       "block_size": 6
     },
     {
-      "problem": "3sum",
+      "problem": "two-sum-ii-input-array-is-sorted",
       "pattern_block": "Two Pointers",
       "block_index": 3,
       "block_size": 6
     },
     {
-      "problem": "container-with-most-water",
+      "problem": "3sum",
       "pattern_block": "Two Pointers",
       "block_index": 4,
       "block_size": 6
     },
     {
-      "problem": "move-zeroes",
+      "problem": "container-with-most-water",
       "pattern_block": "Two Pointers",
       "block_index": 5,
       "block_size": 6
     },
     {
-      "problem": "trapping-rain-water",
+      "problem": "boats-to-save-people",
       "pattern_block": "Two Pointers",
       "block_index": 6,
       "block_size": 6
@@ -1178,13 +1168,13 @@
       "block_size": 6
     },
     {
-      "problem": "minimum-window-substring",
+      "problem": "maximum-number-of-vowels-in-a-substring-of-given-length",
       "pattern_block": "Sliding Window",
       "block_index": 5,
       "block_size": 6
     },
     {
-      "problem": "sliding-window-maximum",
+      "problem": "max-consecutive-ones-iii",
       "pattern_block": "Sliding Window",
       "block_index": 6,
       "block_size": 6
@@ -1196,13 +1186,13 @@
       "block_size": 4
     },
     {
-      "problem": "min-stack",
+      "problem": "implement-queue-using-stacks",
       "pattern_block": "Stack",
       "block_index": 2,
       "block_size": 4
     },
     {
-      "problem": "implement-queue-using-stacks",
+      "problem": "min-stack",
       "pattern_block": "Stack",
       "block_index": 3,
       "block_size": 4
@@ -1226,43 +1216,43 @@
       "block_size": 10
     },
     {
-      "problem": "diameter-of-binary-tree",
+      "problem": "binary-tree-level-order-traversal",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 3,
       "block_size": 10
     },
     {
-      "problem": "balanced-binary-tree",
+      "problem": "count-good-nodes-in-binary-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 4,
       "block_size": 10
     },
     {
-      "problem": "same-tree",
+      "problem": "path-sum-ii",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 5,
       "block_size": 10
     },
     {
-      "problem": "subtree-of-another-tree",
+      "problem": "construct-binary-tree-from-preorder-and-inorder-traversal",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 6,
       "block_size": 10
     },
     {
-      "problem": "binary-tree-level-order-traversal",
+      "problem": "validate-binary-search-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 7,
       "block_size": 10
     },
     {
-      "problem": "validate-binary-search-tree",
+      "problem": "kth-smallest-element-in-a-bst",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 8,
       "block_size": 10
     },
     {
-      "problem": "kth-smallest-element-in-a-bst",
+      "problem": "binary-search-tree-iterator",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 9,
       "block_size": 10
@@ -1274,13 +1264,13 @@
       "block_size": 10
     },
     {
-      "problem": "number-of-islands",
+      "problem": "find-if-path-exists-in-graph",
       "pattern_block": "Graph",
       "block_index": 1,
       "block_size": 10
     },
     {
-      "problem": "max-area-of-island",
+      "problem": "number-of-islands",
       "pattern_block": "Graph",
       "block_index": 2,
       "block_size": 10
@@ -1503,11 +1493,138 @@
     "binary-tree-zigzag-level-order-traversal": "Tree / BFS / DFS",
     "01-matrix": "Graph",
     "surrounded-regions": "Graph",
-    "find-median-from-data-stream": "Heap",
+    "top-k-frequent-words": "Heap",
     "reorganize-string": "Heap",
     "find-first-and-last-position-of-element-in-sorted-array": "Binary Search",
     "capacity-to-ship-packages-within-d-days": "Binary Search"
   },
+  "coding_archive": [
+    {
+      "id": "trapping-rain-water",
+      "leetcode_id": 42,
+      "name": "Trapping Rain Water",
+      "pattern": "Two Pointers",
+      "difficulty": "Hard",
+      "neetcode_url": "https://neetcode.io/problems/trapping-rain-water/question",
+      "leetcode_url": "https://leetcode.com/problems/trapping-rain-water/",
+      "prerequisites": [
+        "two-sum-ii-input-array-is-sorted"
+      ],
+      "recommended_order": 12,
+      "goal": "Solve Trapping Rain Water by recognizing and reproducing the Two Pointers invariant; explain boundary cases and time/space complexity."
+    },
+    {
+      "id": "minimum-window-substring",
+      "leetcode_id": 76,
+      "name": "Minimum Window Substring",
+      "pattern": "Sliding Window",
+      "difficulty": "Hard",
+      "neetcode_url": "https://neetcode.io/problems/minimum-window-with-characters/question",
+      "leetcode_url": "https://leetcode.com/problems/minimum-window-substring/",
+      "prerequisites": [
+        "longest-substring-without-repeating-characters"
+      ],
+      "recommended_order": 17,
+      "goal": "Solve Minimum Window Substring by recognizing and reproducing the Sliding Window invariant; explain boundary cases and time/space complexity."
+    },
+    {
+      "id": "sliding-window-maximum",
+      "leetcode_id": 239,
+      "name": "Sliding Window Maximum",
+      "pattern": "Sliding Window",
+      "difficulty": "Hard",
+      "neetcode_url": "https://neetcode.io/problems/sliding-window-maximum/question",
+      "leetcode_url": "https://leetcode.com/problems/sliding-window-maximum/",
+      "prerequisites": [
+        "longest-substring-without-repeating-characters"
+      ],
+      "recommended_order": 18,
+      "goal": "Solve Sliding Window Maximum by recognizing and reproducing the Sliding Window invariant; explain boundary cases and time/space complexity."
+    },
+    {
+      "id": "find-median-from-data-stream",
+      "leetcode_id": 295,
+      "name": "Find Median from Data Stream",
+      "pattern": "Heap / Priority Queue",
+      "difficulty": "Hard",
+      "leetcode_url": "https://leetcode.com/problems/find-median-from-data-stream/",
+      "prerequisites": [
+        "kth-largest-element-in-a-stream"
+      ],
+      "goal": "Maintain the median over insertions and discuss the cost of each operation.",
+      "recommended_order": 77
+    },
+    {
+      "id": "diameter-of-binary-tree",
+      "leetcode_id": 543,
+      "name": "Diameter of Binary Tree",
+      "pattern": "Tree / BFS / DFS",
+      "difficulty": "Easy",
+      "neetcode_url": "https://neetcode.io/problems/diameter-of-binary-tree/question",
+      "leetcode_url": "https://leetcode.com/problems/diameter-of-binary-tree/",
+      "prerequisites": [
+        "maximum-depth-of-binary-tree"
+      ],
+      "recommended_order": 25,
+      "goal": "Solve Diameter of Binary Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
+    },
+    {
+      "id": "balanced-binary-tree",
+      "leetcode_id": 110,
+      "name": "Balanced Binary Tree",
+      "pattern": "Tree / BFS / DFS",
+      "difficulty": "Easy",
+      "neetcode_url": "https://neetcode.io/problems/balanced-binary-tree/question",
+      "leetcode_url": "https://leetcode.com/problems/balanced-binary-tree/",
+      "prerequisites": [
+        "maximum-depth-of-binary-tree"
+      ],
+      "recommended_order": 26,
+      "goal": "Solve Balanced Binary Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
+    },
+    {
+      "id": "same-tree",
+      "leetcode_id": 100,
+      "name": "Same Tree",
+      "pattern": "Tree / BFS / DFS",
+      "difficulty": "Easy",
+      "neetcode_url": "https://neetcode.io/problems/same-binary-tree/question",
+      "leetcode_url": "https://leetcode.com/problems/same-tree/",
+      "prerequisites": [
+        "invert-binary-tree"
+      ],
+      "recommended_order": 27,
+      "goal": "Solve Same Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
+    },
+    {
+      "id": "subtree-of-another-tree",
+      "leetcode_id": 572,
+      "name": "Subtree of Another Tree",
+      "pattern": "Tree / BFS / DFS",
+      "difficulty": "Easy",
+      "neetcode_url": "https://neetcode.io/problems/subtree-of-a-binary-tree/question",
+      "leetcode_url": "https://leetcode.com/problems/subtree-of-another-tree/",
+      "prerequisites": [
+        "same-tree"
+      ],
+      "recommended_order": 28,
+      "goal": "Solve Subtree of Another Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
+    },
+    {
+      "id": "max-area-of-island",
+      "leetcode_id": 695,
+      "name": "Max Area of Island",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Medium",
+      "neetcode_url": "https://neetcode.io/problems/max-area-of-island/question",
+      "leetcode_url": "https://leetcode.com/problems/max-area-of-island/",
+      "prerequisites": [
+        "number-of-islands"
+      ],
+      "recommended_order": 34,
+      "goal": "Solve Max Area of Island by recognizing and reproducing the Graph / BFS / DFS invariant; explain boundary cases and time/space complexity."
+    }
+  ],
   "system_design": [
     {
       "id": "notification-system",

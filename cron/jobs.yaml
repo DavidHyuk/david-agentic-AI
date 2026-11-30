@@ -84,6 +84,8 @@ jobs:
       when it exists, then run python3 ~/.hermes/scripts/interview_progress.py plan coding --scheduled
       and send the actual study message it returns. Use its concrete problem,
       35-minute target, and canonical LeetCode link, with NeetCode when provided.
+      Use Easy for introductions and Medium for main practice. Keep archived
+      problems out of assignments, diagnostics and review.
       During representative coverage, stay in the current Core block. Preserve
       any weak-due suggestion via the separate workbench Review button. After the 54
       representatives, keep scheduling Core variants and Blind Review. Never

@@ -1,7 +1,7 @@
 ---
 name: interview-prep
 description: Drive David's Staff/Senior ML Engineer interview prep in Silicon Valley with company-aware drills, NeetCode/LeetCode foundations, practical coding strategy, and adaptive General/ML/Agent system design interviews.
-version: 1.10.0
+version: 1.10.1
 metadata:
   hermes:
     category: career
@@ -171,6 +171,9 @@ implementation track. The scheduled LeetCode coach stays on Core practice.
 
 The catalog owns 54 representative problems and initial Core review weights.
 The weights guide personal review and are not official company question frequencies.
+Use Easy for introductions and Medium for main practice. The representative
+set has 14 Easy and 40 Medium problems. Keep archived problems out of new
+assignments, reviews and diagnostics. Archived metadata is kept for history.
 
 | Core topic | Representative problems | Initial review weight |
 |---|---:|---:|

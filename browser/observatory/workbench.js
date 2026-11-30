@@ -300,7 +300,7 @@ function codingReviewCard(d) {
 function codingNavigationCard(d) {
   const navigation = d.coding_navigation;
   if (!navigation?.topics?.length) return "";
-  const labels = {completed: "완료", skipped: "스킵", paused: "이어풀기", active: "현재 문제", upcoming: "미시작"};
+  const labels = {completed: "완료", skipped: "스킵", paused: "이어풀기", active: "현재 문제", upcoming: "미시작", archived: "보관"};
   const renderTopics = (topics) => topics.map(topic => {
     const selected = topic.name === navigation.selected_topic;
     const saved = topic.problems.some(problem => ["active", "paused"].includes(problem.status));

@@ -30,7 +30,7 @@ def feedback(**overrides):
 
 
 def navigate(state, catalog, action, *, assignment=None, topic=None, today='2026-10-09'):
-    active = ip.active_coding_assignment(state, today)
+    active = ip.active_coding_assignment(state, catalog, today)
     return ip.coding_navigation_action(state, catalog, today, action,
                                       active['id'] if active else None,
                                       assignment_id=assignment, topic=topic)['assignment']
@@ -82,7 +82,7 @@ def test_topic_switch_resumes_exact_problem_and_bypasses_other_topic_prerequisit
     assert original['paused'] and not original.get('superseded')
     ip.record_session(state, catalog, selected['id'], '2026-10-09', feedback())
     following = ip.plan(state, catalog, 'coding', '2026-10-10', next_assignment=True)
-    assert following['item_id'] == 'two-sum-ii-input-array-is-sorted'
+    assert following['item_id'] == 'move-zeroes'
     returned = navigate(state, catalog, 'topic', topic='HashMap', today='2026-10-10')
     assert returned is original and original['hint_level'] == 1
     assert following['paused']
@@ -90,13 +90,13 @@ def test_topic_switch_resumes_exact_problem_and_bypasses_other_topic_prerequisit
     assert navigate(state, catalog, 'topic', topic='Two Pointers', today='2026-10-10') is following
 
 
-def test_skip_last_hard_problem_advances_to_next_topic(catalog):
+def test_skip_last_problem_advances_to_next_topic(catalog):
     state = ip.empty_state()
     current = navigate(state, catalog, 'topic', topic='Two Pointers')
     for _ in range(5):
         ip.record_session(state, catalog, current['id'], '2026-10-09', feedback())
         current = ip.plan(state, catalog, 'coding', '2026-10-09', next_assignment=True)
-    assert current['item_id'] == 'trapping-rain-water'
+    assert current['item_id'] == 'boats-to-save-people'
     following = navigate(state, catalog, 'skip', assignment=current['id'])
     assert following['pattern_block'] == 'Sliding Window'
     assert navigate(state, catalog, 'topic', topic='Two Pointers') is None
@@ -301,7 +301,7 @@ def test_catalog_is_ordered_and_links_are_problem_specific(catalog):
         assert set(problem['prerequisites']) <= seen
         seen.add(problem['id'])
         assert problem['recommended_order'] == order
-        assert problem['difficulty'] in ('Easy', 'Medium', 'Hard')
+        assert problem['difficulty'] in ('Easy', 'Medium')
         assert problem['name'] and problem['pattern'] and problem['goal']
         assert isinstance(problem['leetcode_id'], int)
         urls = [('leetcode_url', 'leetcode.com')]
@@ -332,6 +332,14 @@ def test_catalog_is_ordered_and_links_are_problem_specific(catalog):
     core = {slot['problem'] for slot in catalog['coding_curriculum']}
     optional = {slot['problem'] for slot in catalog['coding_optional']}
     assert len(core) == 54 and len(optional) == 8
+    core_difficulty = Counter(item['difficulty'] for item in catalog['problems'] if item['id'] in core)
+    assert core_difficulty == {'Easy': 14, 'Medium': 40}
+    assert not ip.archived_coding_ids(catalog) & seen
+    difficulty = {item['id']: item['difficulty'] for item in catalog['problems']}
+    for topic in expected_counts:
+        levels = [difficulty[slot['problem']] for slot in catalog['coding_curriculum']
+                  if slot['pattern_block'] == topic]
+        assert levels == sorted(levels)
     assert not optional & ip.core_practice_ids(catalog)
     assert set(catalog['coding_variants'].values()) == set(expected_counts)
     assert seen == core | optional | catalog['coding_variants'].keys()
@@ -550,7 +558,7 @@ def test_adaptive_review_uses_initial_weight_and_evidence(catalog):
     for topic in ('Graph', 'Stack'):
         assignment = navigate(state, catalog, 'topic', topic=topic, today=day)
         ip.record_session(state, catalog, assignment['id'], day, feedback(confidence=3))
-    assert ip.select_core_review(state, catalog, current)['item_id'] == 'number-of-islands'
+    assert ip.select_core_review(state, catalog, current)['item_id'] == 'find-if-path-exists-in-graph'
     state['coding'][1].update(independent=False, hint_level=3, confidence=1,
                               next_review_date='2026-10-11')
     assert ip.select_core_review(state, catalog, current)['item_id'] == 'valid-parentheses'
@@ -570,19 +578,19 @@ def test_scheduled_first_six_weeks_complete_three_pattern_blocks(catalog):
             items.append(complete(state, catalog, day.isoformat())['item_id'])
     assert 'longest-substring-without-repeating-characters' in items
     assert ip.coding_navigation_snapshot(state, catalog, '2026-10-20')['core_completed'] == 18
-    assert items[-1] == 'sliding-window-maximum'
+    assert items[-1] == 'max-consecutive-ones-iii'
 
 
 def test_due_weak_review_does_not_interrupt_explicit_pattern_block(catalog):
     state = ip.empty_state()
-    for i in range(8):
+    for i in range(9):
         complete(state, catalog, f'2026-09-{i+1:02}')
-    state['coding'][-1].update(confidence=2, next_review_date='2026-09-09')
-    chosen = ip.plan(state, catalog, 'coding', '2026-09-09', next_assignment=True)
+    state['coding'][-1].update(confidence=2, next_review_date='2026-09-10')
+    chosen = ip.plan(state, catalog, 'coding', '2026-09-10', next_assignment=True)
     assert chosen['item_id'] == '3sum'
     assert chosen['session_type'] == 'new'
     assert chosen['pattern_block'] == 'Two Pointers'
-    assert chosen['block_index'] == 3
+    assert chosen['block_index'] == 4
 
 
 def test_prerequisite_recovery(catalog):
@@ -874,3 +882,31 @@ def test_diagnostic_rejects_known_accepted_and_can_skip_without_scoring(catalog)
     assert ip.coding_navigation_snapshot(state, catalog, '2026-12-02')['skip_history'][0]['diagnostic']
     with pytest.raises(ip.NoCodingProblems):
         ip.plan_diagnostic(state, catalog, '2026-12-03')
+
+
+def test_archived_hard_assignment_stays_in_history_and_is_replaced(catalog):
+    day = '2026-11-30'
+    state = ip.empty_state()
+    archived = {'id': f'coding:{day}', 'track': 'coding', 'date': day,
+                'item_id': 'minimum-window-substring', 'session_type': 'new', 'completed': False,
+                'hint_level': 2, 'solution_viewed': False, 'curriculum_slot': 16,
+                'pattern_block': 'Sliding Window', 'scheduled': True, 'scheduled_date': day,
+                'skip_dates': ['2026-11-29']}
+    state['assignments'][archived['id']] = archived
+    state['coding_navigation'] = {'topic': 'Sliding Window'}
+    state['external_coding'] = {slot['problem']: {'date': '2026-11-29'}
+                                for slot in catalog['coding_curriculum'][12:16]}
+    original = deepcopy(archived)
+    navigation = ip.coding_navigation_snapshot(state, catalog, day)
+    assert navigation['active_assignment'] is None
+    assert navigation['skip_history'][0]['status'] == 'archived'
+    assert navigation['skip_history'][0]['name'] == 'Minimum Window Substring'
+    with pytest.raises(ValueError):
+        navigate(state, catalog, 'resume', assignment=archived['id'], today=day)
+    replacement = ip.plan(state, catalog, 'coding', day, scheduled=True)
+    assert replacement['item_id'] == 'maximum-number-of-vowels-in-a-substring-of-given-length'
+    assert archived == original and navigation['core_completed'] == 4
+    row = ip.record_session(state, catalog, archived['id'], day, feedback())
+    assert row['problem'] == 'Minimum Window Substring' and row['hint_level'] == 2
+    assert ip.select_core_review(state, catalog, day)['item_id'] != archived['item_id']
+    assert ip.coding_navigation_snapshot(state, catalog, day)['core_completed'] == 4

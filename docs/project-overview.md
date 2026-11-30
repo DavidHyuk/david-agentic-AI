@@ -1127,7 +1127,9 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
 - Jun의 **Core Curriculum**은 Array / HashMap / String 6개, Two Pointers 6개,
   Sliding Window 6개, Stack / Queue 4개, Tree / BST / BFS / DFS 10개,
   Graph / BFS / DFS 10개, Heap / Priority Queue 6개, Binary Search 6개로
-  대표 문제 54개의 기록을 보여줍니다. **Optional Curriculum**의 Intervals / Sorting,
+  대표 문제 54개의 기록을 보여줍니다. 입문용 Easy 14개와 주력 Medium 40개로
+  구성합니다. 선택·변형·복습도 Easy와 Medium으로 운영하며 기존 Hard는 기록에
+  보존합니다. **Optional Curriculum**의 Intervals / Sorting,
   Prefix Sum, Linked List, Backtracking은 각각 2개이며 주제를 직접 선택해 풉니다.
   **Deferred Curriculum**에서 Dynamic Programming은 비활성으로, Practical Coding은
   별도 실무형 트랙으로 표시합니다.
@@ -1257,7 +1259,7 @@ ZIP 경로 격리·credential 오류 출력 방지 및 HQ source 상태 검증�
 Jun 사전 풀이 요약의 근거 변경·Accepted 코드 freshness·실패 보존·동시 실행
 잠금·background provider 경계 및 재인증 상태·실제 코드 필수 조건을 포함한
 원격 계정 재연결·CSRF 전달·동일 계정의 서버 cookie 갱신 검증까지 포함한
-현재 전체 테스트는 1,040 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
+현재 전체 테스트는 1,042 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
 현재 질문·근거 보존과 HQ 전체 문맥 검색 지시를 검증합니다.
 작업실 타이머의 시:분:초 표시와
 시간 경계·24시간 이상 누적·일시정지/재개·초기화 검증을 포함합니다.

@@ -3,6 +3,14 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.58.2 — 2026-11-30 (patch: focus Jun on Easy and Medium)
+
+- Keep 54 Core representatives with 14 Easy introductions and 40 Medium
+  exercises. Add fixed- and variable-window Medium practice and replace the
+  remaining Hard problems in Two Pointers and the heap variant bank.
+- Keep retired metadata and past attempts readable. Exclude retired
+  assignments from scheduling, review, diagnostics, and the active workbench.
+
 ## v1.58.1 — 2026-11-29 (patch: send the career plan at 07:00 Pacific)
 
 - Move the existing Interview Telegram briefing to the start of David's morning.
