@@ -370,7 +370,7 @@ def test_main_can_register_one_named_job(monkeypatch, capsys):
 
 def test_interview_coaches_fill_noon_without_replacing_mle_drills():
     jobs = {j['name']: j for j in rc.load_jobs(JOBS)}
-    for name, schedule in {'interview-prep': '5 12 * * 1,3,5',
+    for name, schedule in {'interview-prep': '15 9 * * *',
                            'coding-coach': '10 12 * * 2,4,6',
                            'system-design-coach': '15 12 * * 0'}.items():
         assert jobs[name]['schedule'] == schedule
@@ -378,6 +378,7 @@ def test_interview_coaches_fill_noon_without_replacing_mle_drills():
         assert not jobs[name].get('profile')
         assert jobs[name]['deliver'] == 'telegram'
     assert 'interview_trends.py' in jobs['interview-prep']['prompt']
+    assert 'career-plan' in jobs['interview-prep']['prompt'] and '180 minutes' in jobs['interview-prep']['prompt']
     assert jobs['papers-digest']['schedule'] == '50 8 * * 2,5'
     assert jobs['english-drill']['schedule'] == '10 21 * * *'
 
@@ -389,7 +390,7 @@ def test_coach_cron_requires_material_canonical_links_and_real_feedback():
     assert 'history snapshot' in coding
     assert 'python3 ~/.hermes/scripts/interview_progress.py plan coding' in coding
     assert 'canonical LeetCode link, with NeetCode when provided' in coding
-    assert '35-minute' in coding and '20 minutes without AI' in coding
+    assert '35-minute' in coding and 'follow the returned independence rule' in coding
     assert 'never a solution first' in coding
     assert 'until I report results' in coding
     design = jobs['system-design-coach']['prompt']
@@ -404,7 +405,29 @@ def test_sunday_weekly_review_keeps_papers_and_adds_coach_metrics():
     job = jobs['weekly-review']
     assert job['schedule'] == '5 18 * * 0'
     assert job['skills'] == ['papers-digest', 'interview-prep']
-    for phrase in ('papers', 'interview_progress.py weekly', 'new vs review',
-                   'weak patterns', 'solving time', 'hint usage', 'topics covered',
-                   'weakest design dimension', "next week's recommended focus"):
+    for phrase in ('LLM/LVM paper', 'interview_progress.py weekly', 'new vs review',
+                   'independence and hints', 'unseen Medium', 'weakest scored area',
+                   'applications', 'job-search next step'):
         assert phrase in job['prompt']
+
+
+
+def test_disabled_english_crons_pause_in_place_and_do_not_create(tmp_path, monkeypatch, capsys):
+    import json
+    from types import SimpleNamespace
+
+    jobs = [job for job in rc.load_jobs(JOBS) if job.get('profile') == 'english']
+    assert len(jobs) == 5 and all(job['enabled'] is False for job in jobs)
+    store = tmp_path / 'profiles/english/cron/jobs.json'
+    store.parent.mkdir(parents=True)
+    store.write_text(json.dumps({'jobs': [
+        {'id': 'active', 'name': 'english-intake', 'enabled': True},
+        {'id': 'paused', 'name': 'english-drill', 'enabled': False},
+    ]}))
+    commands = []
+    monkeypatch.setattr(rc.shutil, 'which', lambda name: name)
+    monkeypatch.setattr(rc.subprocess, 'run',
+                        lambda command, **kw: commands.append(command) or SimpleNamespace(returncode=0))
+    rc.register(jobs, environment={}, hermes_home=tmp_path)
+    assert commands == [['hermes', '-p', 'english', 'cron', 'pause', 'active']]
+    assert 'english-podcast-daily: disabled' in capsys.readouterr().out

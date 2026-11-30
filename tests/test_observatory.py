@@ -1626,3 +1626,10 @@ def test_private_kakao_setup_value_is_only_available_via_explicit_english_action
     result = store.study_action({'action': 'kakao_setup_url', 'room': 'english'})
     assert result['result']['url'].endswith('/private-setup')
     assert calls == [('account_login.py', ['kakao-url'])]
+
+
+def test_interview_workbench_exposes_daily_plan_without_upload_or_assignment(study_store):
+    plan = study_store.workbench('interview')['career_plan']
+    assert plan['minutes'] == 180 and plan['date'] == study_store.workbench('interview')['today']
+    assert [block['minutes'] for block in plan['blocks']] == [75, 65, 40]
+    assert not (study_store.home / 'data/interview/coach_state.json').exists()

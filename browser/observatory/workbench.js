@@ -110,8 +110,8 @@ async function deskAction(body, success = "저장했습니다.") {
         const timer = localRead(key, {elapsed: 0, started: null});
         if (timer.started) localWrite(key, {elapsed: timer.elapsed + Date.now() - timer.started, started: null});
       }
-      bench.focusAssignment = null;
-      if (!result.result?.assignment)
+      bench.focusAssignment = previous?.diagnostic ? "" : null;
+      if (!result.result?.assignment && !previous?.diagnostic)
         success += " 이어갈 새 문제가 없습니다. 주제 목록이나 스킵 기록에서 선택하세요.";
     }
     if (result.reward?.earned)
@@ -153,9 +153,11 @@ function telegramComposer(d, suggested = "") {
   return `<article class="desk-card telegram-chat"><span class="tag">DASHBOARD ↔ TELEGRAM</span><h2>Hermes에게 바로 질문하기</h2><p class="muted">여기서 질문하면 Hermes가 이 작업실 기록을 이어서 답하고, 질문과 답변이 해당 Telegram 그룹에도 표시됩니다.</p><div class="chat-history">${history || '<p class="muted">대시보드에서 시작한 대화가 아직 없습니다.</p>'}</div><form id="telegram-chat-form"><label class="desk-field">질문<textarea id="telegram-chat-message" rows="5" maxlength="4000" required placeholder="Hermes에게 물어볼 내용을 입력하세요.">${esc(draft || "")}</textarea></label><button class="primary">Hermes에게 보내기</button></form></article>`;
 }
 function activeCoachAssignment(d) {
-  const assignments = [...(d.pending || []), ...(d.pending_reviews || [])];
+  const diagnostics = d.pending_diagnostics || [];
+  const assignments = [...(d.pending || []), ...(d.pending_reviews || []), ...diagnostics];
   return (
     assignments.find((assignment) => assignment.id === bench.focusAssignment) ||
+    (bench.focusAssignment !== "" ? diagnostics.find((a) => a.scheduled_date === d.today) : null) ||
     (bench.focusAssignment !== "" ? d.pending_reviews?.find((a) => a.scheduled) : null) ||
     d.pending?.[0]
   );
@@ -319,11 +321,13 @@ function codingNavigationCard(d) {
   ${optional.length ? `<section class="curriculum-tier"><h2>Optional Curriculum</h2><p><b>${optionalDone} / ${optionalTotal}</b> 완료</p><p class="muted">주제를 직접 선택해 시작할 수 있습니다.${navigation.optional_ready ? " 핵심 유형의 숙련 기준을 충족했습니다." : ""}</p><div class="coding-topics">${renderTopics(optional)}</div></section>` : ""}
   ${deferred.length ? `<section class="curriculum-tier"><h2>Deferred Curriculum</h2><ul>${deferred.map(topic => `<li>${esc(topic.name)} · ${topic.status === "disabled" ? "비활성" : "별도 실무형 코딩 트랙"}</li>`).join("")}</ul></section>` : ""}
   ${navigation.paused_variants?.length ? `<details class="coding-skip-history"><summary>보관된 핵심 변형 문제</summary>${navigation.paused_variants.map(row => `<div class="coding-problem"><b>${esc(row.name)}</b><button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button></div>`).join("")}</details>` : ""}
-  <details class="coding-skip-history" ${!d.pending?.length && history.some(row => row.status === "skipped") ? "open" : ""}><summary><b>스킵 기록 · ${history.length}문제</b><span>나중에 다시 풀기</span></summary><p class="muted">스킵은 학습 완료로 계산되지 않습니다. 다시 풀 때도 기존 힌트와 해설 열람 기록을 이어갑니다.</p>${history.map(row => `<div class="coding-problem"><div><b>${esc(row.name)}</b><small>${esc(row.topic || "")} · ${esc(row.difficulty)} · ${labels[row.status]}<br>최근 스킵 ${esc(row.skip_dates.at(-1))} · ${row.skip_dates.length}회</small></div>${["skipped", "paused"].includes(row.status) ? `<button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button>` : ""}</div>`).join("") || '<p class="muted">스킵한 문제가 아직 없습니다.</p>'}</details></article>`;
+  <details class="coding-skip-history" ${!d.pending?.length && history.some(row => row.status === "skipped") ? "open" : ""}><summary><b>스킵 기록 · ${history.length}문제</b><span>나중에 다시 풀기</span></summary><p class="muted">스킵은 학습 완료로 계산되지 않습니다. 다시 풀 때도 기존 힌트와 해설 열람 기록을 이어갑니다.</p>${history.map(row => `<div class="coding-problem"><div><b>${esc(row.name)}</b><small>${esc(row.topic || "")} · ${esc(row.difficulty)} · ${labels[row.status]}<br>최근 스킵 ${esc(row.skip_dates.at(-1))} · ${row.skip_dates.length}회</small></div>${!row.diagnostic && ["skipped", "paused"].includes(row.status) ? `<button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button>` : ""}</div>`).join("") || '<p class="muted">스킵한 문제가 아직 없습니다.</p>'}</details></article>`;
 }
 function codingReviewButtons(d) {
-  if (!(d.coding_navigation?.review_available ?? Boolean(d.completed?.length))) return "";
-  return '<button id="desk-review" class="outline">복습하기</button><button id="desk-blind" class="outline">Blind Review</button>';
+  const review = d.coding_navigation?.review_available ?? Boolean(d.completed?.length);
+  const diagnostic = d.coding_navigation?.diagnostic_available;
+  return (review ? '<button id="desk-review" class="outline">복습하기</button><button id="desk-blind" class="outline">Blind Review</button>' : "")
+    + (diagnostic ? '<button id="desk-diagnostic" class="outline">처음 보는 문제 진단</button>' : "");
 }
 function coachDesk(d) {
   const a = activeCoachAssignment(d);
@@ -335,9 +339,9 @@ function coachDesk(d) {
   const item = a.item,
     coding = d.track === "coding",
     blind = coding && a.blind;
-  return `<article class="desk-card mission"><span class="tag">이어하기 · ${esc(a.date)} 배정 · ${coding ? (blind ? "Blind Review" : a.variant ? "핵심 변형" : a.session_type === "review" ? "복습" : "새 과제") : esc(a.phase || "problem")}</span><h2>${esc(item.name || a.item_id)}</h2>${blind ? "" : `<p>${esc(coding ? item.goal : item.prompt)}</p>`}<div class="desk-tags">${blind ? "" : `<span>${esc(item.pattern || item.track || "System design")}</span>`}<span>목표 ${coding ? 35 : item.target_minutes}분</span><span>결과 미입력</span>${coding ? `<span>기록된 힌트 ${a.hint_level} / 3</span>` : `<span>난이도 ${Number(a.difficulty_level || 2)} / 4</span>`}</div>
-    <div class="desk-actions">${coding ? safeLink(item.leetcode_url, "LeetCode 문제") + (!blind && item.neetcode_url ? safeLink(item.neetcode_url, "NeetCode 문제") : "") : ""}${coding && a.session_type !== "review" ? '<button id="desk-skip" class="outline">잠시 스킵 · 다음 문제</button>' : ""}${coding && a.session_type === "review" ? '<button id="desk-current" class="primary">최신 문제로 돌아가기</button>' : coding ? codingReviewButtons(d) : ""}</div>
-    ${coding ? '<p class="muted">처음 20분은 스스로 풀고 35분 안에 마쳐 보세요. 코딩하면서 접근법과 경계 조건, 시간·공간 복잡도를 영어로 설명해 보세요.</p>' : `<h3>먼저 생각할 명확화 질문</h3><ul class="desk-focus">${(item.clarification_questions || []).map((q) => `<li>${esc(q)}</li>`).join("")}</ul><p class="muted">솔루션은 피드백 저장 후에만 열립니다.</p>`}
+  return `<article class="desk-card mission"><span class="tag">이어하기 · ${esc(a.date)} 배정 · ${coding ? (a.diagnostic ? "처음 보는 Medium 진단" : blind ? "Blind Review" : a.variant ? "핵심 변형" : a.session_type === "review" ? "복습" : "새 과제") : esc(a.phase || "problem")}</span><h2>${esc(item.name || a.item_id)}</h2>${blind ? "" : `<p>${esc(coding ? item.goal : item.prompt)}</p>`}<div class="desk-tags">${blind ? "" : `<span>${esc(item.pattern || item.track || "System design")}</span>`}<span>목표 ${coding ? 35 : item.target_minutes}분</span><span>결과 미입력</span>${coding ? `<span>기록된 힌트 ${a.hint_level} / 3</span>` : `<span>난이도 ${Number(a.difficulty_level || 2)} / 4</span>`}</div>
+    <div class="desk-actions">${coding ? safeLink(item.leetcode_url, "LeetCode 문제") + (!blind && item.neetcode_url ? safeLink(item.neetcode_url, "NeetCode 문제") : "") : ""} ${a.diagnostic ? '<button id="desk-skip" class="outline">이미 본 문제 · 제외</button>' : coding && a.session_type !== "review" ? '<button id="desk-skip" class="outline">잠시 스킵 · 다음 문제</button>' : ""}${coding && (a.session_type === "review" || a.diagnostic) ? '<button id="desk-current" class="primary">최신 문제로 돌아가기</button>' : coding ? codingReviewButtons(d) : ""}</div>
+     ${a.diagnostic ? '<p class="muted">35분 동안 힌트와 AI 없이 풀어 보세요. 접근법, 테스트와 복잡도를 영어로 설명해 보세요.</p>' : coding ? '<p class="muted">처음 20분은 스스로 풀고 35분 안에 마쳐 보세요. 코딩하면서 접근법과 경계 조건, 시간·공간 복잡도를 영어로 설명해 보세요.</p>' : `<h3>먼저 생각할 명확화 질문</h3><ul class="desk-focus">${(item.clarification_questions || []).map((q) => `<li>${esc(q)}</li>`).join("")}</ul><p class="muted">솔루션은 피드백 저장 후에만 열립니다.</p>`}
     <div class="study-timer"><span id="study-time">00:00:00</span><div><button class="outline" id="timer-toggle">타이머 시작</button><button class="text-button" id="timer-reset">초기화</button></div><small>이 브라우저에서 이어집니다 · 타이머 종료는 완료 처리되지 않습니다</small></div>
   </article>${d.room === "coding" ? "" : telegramComposer(d, `현재 ${item.name || a.item_id} 과제를 공부 중이야. 과제 ID는 ${a.id}야. ${coding ? "내 접근 방법을 먼저 물어보고, 요청하면 현재 힌트 단계 다음의 힌트 하나만 줘. 정답부터 보여주지 마." : "명확화 질문부터 시작할게. 내 설계를 /answer로 보내면 면접관 추가 질문을 하나씩 줘. /feedback 전에는 솔루션을 보여주지 마."}`)}
   ${coding && !blind ? codingNavigationCard(d) : ""}
@@ -346,7 +350,7 @@ function coachDesk(d) {
       "자신감",
       "confidence",
       [1, 2, 3, 4, 5].map((n) => [n, n + " / 5"]),
-    )}${selectField("독립적으로 풀었나요?", "independent", yesNo)}${selectField("정답·해설을 봤나요?", "solution_viewed", yesNo)}${selectField(
+    )}${selectField(a.diagnostic ? "힌트·AI 없이 풀었나요?" : "독립적으로 풀었나요?", "independent", yesNo)}${selectField("정답·해설을 봤나요?", "solution_viewed", yesNo)}${selectField(
       "가장 높은 힌트 단계",
       "hint_level",
       [0, 1, 2, 3].map((n) => [n, String(n)]),
@@ -374,7 +378,7 @@ function podcastDesk(d) {
   const currentPractice = practice && practice === d.long_sentence_practice;
   const longQuotes = new Set((practice?.sentences || []).map(item => item.source_quote));
   const shortSentences = (practice?.weakness_candidates || []).filter(item => !longQuotes.has(item.source_quote)).slice(0, 4);
-  const practiceCard = practice ? `<article class="desk-card podcast-practice"><h2>${currentPractice ? "오늘의 문장 연습" : "최신 저장 문장 연습"} · ${esc(practice.lesson_date)}</h2><p>${esc(practice.title || "")}</p>${!currentPractice ? '<p class="muted">오늘 자료가 준비되기 전에도 이 문장으로 연습할 수 있습니다. 아래 문장은 표시된 날짜에 저장된 자료입니다.</p>' : ""}${practice.status === "ready" ? `${practice.caption_kind === "automatic" ? '<p class="muted">자동 자막 기반 · 인식 오류가 있을 수 있습니다.</p>' : ""}${practice.sentences?.length ? `<h3>긴 문장 연습 · 대본 원문</h3>${podcastSentenceCards(practice.sentences)}` : ""}${shortSentences.length ? `<h3>짧은 문장·표현 연습 · 대본 원문</h3>${podcastSentenceCards(shortSentences)}` : ""}<p class="muted">한국어 뜻과 개인 약점에 맞춘 응용 과제는 18시 Telegram 메시지에도 제공됩니다.</p>` : `<p>${esc(practice.reason || "선택한 영상의 대본을 확인하지 못했습니다.")}</p>`}</article>` : '<article class="desk-card podcast-practice"><h2>문장 연습</h2><p class="muted">저장된 대본 연습 문장이 아직 없습니다. 평일 18시 시청 영상의 자막에서 자료를 준비합니다.</p></article>';
+  const practiceCard = practice ? `<article class="desk-card podcast-practice"><h2>${currentPractice ? "오늘의 문장 연습" : "최신 저장 문장 연습"} · ${esc(practice.lesson_date)}</h2><p>${esc(practice.title || "")}</p>${!currentPractice ? '<p class="muted">오늘 자료가 준비되기 전에도 이 문장으로 연습할 수 있습니다. 아래 문장은 표시된 날짜에 저장된 자료입니다.</p>' : ""}${practice.status === "ready" ? `${practice.caption_kind === "automatic" ? '<p class="muted">자동 자막 기반 · 인식 오류가 있을 수 있습니다.</p>' : ""}${practice.sentences?.length ? `<h3>긴 문장 연습 · 대본 원문</h3>${podcastSentenceCards(practice.sentences)}` : ""}${shortSentences.length ? `<h3>짧은 문장·표현 연습 · 대본 원문</h3>${podcastSentenceCards(shortSentences)}` : ""}<p class="muted">저장된 문장과 작업실 회고를 함께 확인할 수 있습니다.</p>` : `<p>${esc(practice.reason || "선택한 영상의 대본을 확인하지 못했습니다.")}</p>`}</article>` : '<article class="desk-card podcast-practice"><h2>문장 연습</h2><p class="muted">저장된 대본 연습 문장이 아직 없습니다.</p></article>';
   return `<article class="desk-card"><span class="tag">WATCHED ECHO · 18:00</span><h2>${esc(state)}</h2><p class="muted">${esc(history.date || "")} · ${esc(history.channel_filter || "English Goal Podcast, Daily English Podcast")}</p>${history.title_keyword ? `<p class="muted">위 채널 또는 제목에 ${esc(history.title_keyword)} 포함</p>` : ""}${videos.length ? videos.map(item => `<div class="reading-row"><div><strong>${esc(item.title)}</strong></div><div>${safeLink(item.url, "다시 보기")}</div></div>`).join("") : '<p>확인된 시청 영상이 없습니다. 계정을 연결하면 가장 최근에 본 팟캐스트 링크를 이곳에서 확인할 수 있습니다.</p>'}<p class="muted">${esc(connection)}${history.synced_at ? " · 마지막 수집: " + esc(history.synced_at) : ""}</p></article>${practiceCard}${reviewCard}`;
 }
 function papersDesk(d) {
@@ -410,7 +414,7 @@ function missionCard(task) {
 function connectionHealthCard(health) {
   const labels = {chatgpt_sync: "ChatGPT 채팅룸 동기화", chatgpt_account: "ChatGPT 계정 연결", youtube: "YouTube 계정·시청 기록", leetcode: "LeetCode 계정·제출 코드", kakao: "카카오톡 영어 피드백 수신"};
   const reasons = {sync_failed: "자료 갱신 실패", reauth_required: "재인증 필요", login_failed: "로그인 검증 실패", collector_down: "수신 서비스 중단", public_unreachable: "공개 수신 경로 확인 실패", probe_failed: "공개 연결 검사 실패", state_unreadable: "상태 조회 실패", sync_stalled: "갱신 지연"};
-  return `<article class="desk-card connection-health"><span class="tag">HERMES · CONNECTIONS</span><h2>외부 연결 상태와 알림</h2><p class="muted">5분마다 확인해 장애와 복구를 Hermes Telegram 채팅룸으로 알립니다. 같은 장애는 반복 알리지 않습니다.</p>${health?.checked_at ? `<small>최근 확인 ${esc(health.checked_at)}</small>` : '<p class="muted">첫 연결 검사 대기 중입니다.</p>'}${health?.last_delivery_ok === false || health?.pending_count ? '<p role="status">전송 대기 알림이 있습니다. 다음 검사에서 다시 전송합니다.</p>' : ""}${(health?.services || []).map(row => `<div class="reading-row"><div><strong>${esc(row.label || labels[row.service] || "외부 연동 작업")}</strong><small>${row.status === "healthy" ? "✅ 최근 검사 정상" : row.status === "failed" ? "⚠️ " + esc(reasons[row.reason] || "연결 확인 필요") : row.incident_open ? "기존 장애 · 복구 미확인" : "확인된 연결 근거 없음"}</small></div></div>`).join("")}<details class="desk-help"><summary>최근 장애·복구 기록 ${(health?.events || []).length}건</summary>${(health?.events || []).map(event => `<p><b>${event.kind === "recovered" ? "✅ 복구" : "⚠️ 장애"} · ${esc(event.label || labels[event.service] || "외부 연동 작업")}</b><br><small>${esc(event.time)}${event.reason ? " · " + esc(reasons[event.reason] || "연결 확인 필요") : ""}</small></p>`).join("") || '<p class="muted">감지된 장애 기록이 없습니다.</p>'}</details><p class="muted">카카오는 공개 수신 경로 기준입니다. 관리자센터 배포와 실제 메시지 전달 상태는 별도 확인이 필요합니다.</p></article>`;
+  return `<article class="desk-card connection-health"><span class="tag">HERMES · CONNECTIONS</span><h2>외부 연결 상태와 알림</h2><p class="muted">5분마다 확인해 장애와 복구를 Hermes Telegram 채팅룸으로 알립니다. 같은 장애는 반복 알리지 않습니다.</p>${health?.checked_at ? `<small>최근 확인 ${esc(health.checked_at)}</small>` : '<p class="muted">첫 연결 검사 대기 중입니다.</p>'}${health?.last_delivery_ok === false || health?.pending_count ? '<p role="status">전송 대기 알림이 있습니다. 다음 검사에서 다시 전송합니다.</p>' : ""}${(health?.services || []).map(row => `<div class="reading-row"><div><strong>${esc(row.label || labels[row.service] || "외부 연동 작업")}</strong><small>${row.status === "paused" ? "일시 중지" : row.status === "healthy" ? "✅ 최근 검사 정상" : row.status === "failed" ? "⚠️ " + esc(reasons[row.reason] || "연결 확인 필요") : row.incident_open ? "기존 장애 · 복구 미확인" : "확인된 연결 근거 없음"}</small></div></div>`).join("")}<details class="desk-help"><summary>최근 장애·복구 기록 ${(health?.events || []).length}건</summary>${(health?.events || []).map(event => `<p><b>${event.kind === "recovered" ? "✅ 복구" : "⚠️ 장애"} · ${esc(event.label || labels[event.service] || "외부 연동 작업")}</b><br><small>${esc(event.time)}${event.reason ? " · " + esc(reasons[event.reason] || "연결 확인 필요") : ""}</small></p>`).join("") || '<p class="muted">감지된 장애 기록이 없습니다.</p>'}</details><p class="muted">카카오는 공개 수신 경로 기준입니다. 관리자센터 배포와 실제 메시지 전달 상태는 별도 확인이 필요합니다.</p></article>`;
 }
 function hqDesk(d) {
   const o = d.orchestration;
@@ -469,6 +473,14 @@ function learningHistory(d) {
   records.sort((a, b) => b.date.localeCompare(a.date));
   return `<article class="desk-card"><h2>학습 완료 기록 ${records.length}개</h2>${records.map((r) => `<details class="desk-help"><summary>${esc(r.problem || r.topic)} · ${esc(r.date)}</summary><p class="completion-lesson">${esc(r.lesson || r.next_improvement)}</p>${r.imported_lesson && r.imported_lesson !== r.lesson ? `<p class="completion-lesson">${esc(r.imported_lesson)}</p>` : ""}${r.hint_notes ? `<h3>힌트와 배운 점</h3><p class="completion-lesson">${esc(r.hint_notes)}</p>` : ""}${r.duration != null ? `<p>${Number(r.duration)}분 · 자신감 ${Number(r.confidence)}/5 · 다음 복습 ${esc(r.next_review_date)}</p>` : '<p class="muted">LeetCode Accepted로 완료 확인 · 시간과 자신감은 기록 없음</p>'}${r.source ? safeLink(r.source.url, r.source.title || "대화 원문") + `<details><summary>근거 대화 보기</summary>${(r.source.messages || []).map((m) => `<p class="completion-lesson"><b>${m.role === "user" ? "내 질문" : "받은 힌트"}</b><br>${esc(m.text)}</p>`).join("")}</details>` : ""}</details>`).join("") || '<p class="muted">완료한 문제의 배움이 여기에 쌓입니다.</p>'}</article>`;
 }
+function careerPlanCard(plan) {
+  if (!plan) return "";
+  const diagnostic = plan.diagnostic_results;
+  return `<article class="desk-card"><h2>오늘의 이직 준비 · ${Number(plan.minutes)}분</h2>
+    <p class="muted">${esc(plan.date)} · Core ${Number(plan.core_completed)}/${Number(plan.core_total)} · 최근 10회 이내 처음 보는 Medium 35분 내 독립 풀이 ${Number(diagnostic.timed_independent)}/${Number(diagnostic.attempted)}</p>
+    ${plan.blocks.map(block => `<section class="curriculum-tier"><h3>${Number(block.minutes)}분 · ${esc(block.title)}</h3><p>${esc(block.task)}</p>${block.room === "coding" || block.room === "design" ? `<button class="outline" data-open-desk="${esc(block.room)}">${block.room === "coding" ? "Jun 열기" : "Design Studio 열기"}</button>` : ""}</section>`).join("")}
+  </article>`;
+}
 function renderWorkbench(d) {
   window.sharedOffice?.learningPace(d.learning_pace);
   window.sharedOffice?.leetcodeStats(d.leetcode_history);
@@ -479,10 +491,12 @@ function renderWorkbench(d) {
   else if (d.room === "papers") body = papersDesk(d);
   else if (d.room === "hq") body = hqDesk(d);
   else if (d.room === "interview")
-    body = `<article class="desk-card"><span class="tag">최근 저장된 드릴${d.drill_session ? " · " + when(d.drill_session.started_at) : ""}</span><h2>내 답변으로 연습하기</h2><p class="muted">이전에 생성된 드릴을 바탕으로 답변과 개선할 점을 노트에 기록하세요. 자동 평가 점수는 생성하지 않습니다.</p><div class="drill-body">${linkedText(d.drill || "아직 드릴 기록이 없습니다. 다음 알림이 도착하면 이곳에 표시됩니다.")}</div></article>`;
+    body = careerPlanCard(d.career_plan) + `<article class="desk-card"><span class="tag">최근 저장된 드릴${d.drill_session ? " · " + when(d.drill_session.started_at) : ""}</span><h2>최근 면접 자료</h2><p class="muted">답변이나 지원 준비 결과를 메모에 남기거나 이 작업실 채팅에서 피드백을 요청하세요.</p><div class="drill-body">${linkedText(d.drill || "아직 드릴 기록이 없습니다. 다음 알림이 도착하면 이곳에 표시됩니다.")}</div></article>`;
   else
     body =
       '<article class="desk-card"><h2>프로필 활동</h2><p>이 독립 프로필의 대화·작업 기록을 확인할 수 있습니다.</p></article>';
+  if (d.automation_paused)
+    body = '<article class="desk-card"><h2>정기 알림 일시 중지</h2><p>저장된 학습 자료를 여기에서 볼 수 있습니다.</p></article>' + body;
   if (!["coding", "design"].includes(d.room) && d.telegram_chat?.available)
     body += telegramComposer(d);
   const accountSettings = ["coding", "hq", "podcast", "english"].includes(d.room)
@@ -587,6 +601,9 @@ function renderWorkbench(d) {
         { action: "plan", track: "coding", mode: "blind" },
         "Blind Review를 열었습니다.",
       );
+  if ($("desk-diagnostic"))
+    $("desk-diagnostic").onclick = () =>
+      deskAction({ action: "plan", track: "coding", mode: "diagnostic" }, "처음 보는 문제 진단을 열었습니다.");
   if ($("desk-current"))
     $("desk-current").onclick = () => {
       bench.focusAssignment = "";

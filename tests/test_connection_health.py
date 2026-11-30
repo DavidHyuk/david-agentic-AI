@@ -323,3 +323,23 @@ def test_read_only_cli_and_notification_failure_are_fail_open(tmp_path, monkeypa
     monkeypatch.setattr(health, 'check_and_notify', lambda *a, **k: (_ for _ in ()).throw(OSError('SECRET')))
     assert health.main(['--home', str(tmp_path), '--notify']) == 0
     assert 'SECRET' not in capsys.readouterr().err
+
+
+def test_paused_english_automation_skips_probes_and_keeps_notice_history(tmp_path):
+    jobs = set().union(*health.ENGLISH_CONNECTION_JOBS.values())
+    write(tmp_path, 'profiles/english/cron/jobs.json', {
+        'jobs': [{'name': name, 'enabled': False} for name in sorted(jobs)]})
+    write(tmp_path, 'data/youtube-history/sync-status.json', {'status': 'failed'})
+    path = tmp_path / 'data/english/kakao-skill-url.txt'
+    path.parent.mkdir(parents=True)
+    path.write_text('unused')
+    state = {}
+    health.update_incidents(state, [observed('youtube'), observed('kakao', reason='collector_down')], NOW)
+    original_events = list(state['events'])
+
+    def runner(*args, **kwargs):
+        pytest.fail('A paused English workflow must not probe its connection.')
+    rows = health.collect_connections(tmp_path, runner=runner, now=NOW)
+    assert {row['service'] for row in rows if row['status'] == 'paused'} == {'youtube', 'kakao'}
+    assert health.update_incidents(state, rows, NOW) == []
+    assert state['events'] == original_events

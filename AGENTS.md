@@ -6,18 +6,14 @@ synced into `~/.hermes` (HERMES_HOME) by `bootstrap/stage.py`.
 
 ## What this agent is for
 A proactive, always-on partner that helps David land a **Staff/Senior ML Engineer**
-role in Silicon Valley, stay current on **LLM/LVM research**, and practice
-**English** — with regular notifications through a dedicated **English Telegram
-bot**. Calendar support is
-retained in source but intentionally deferred and disabled. English
-tutor feedback enters through the KakaoTalk Channel chatbot and is processed
-locally before the review and SRS drill are delivered through Telegram.
-The existing English profile sends the latest watched YouTube podcast link at
-18:00 Monday-Friday (English Goal Podcast / Daily English Podcast channels or Podcast in the title) to the dedicated podcast Telegram group,
-with long-sentence and evidenced weak-pattern practice from that video’s captions.
-Weekend 18:00 messages review the current week’s weekday source material only.
-The former new-video assignment is retained for a later explicit opt-in; automatic morning recommendations
-and transcript prefetch are disabled.
+role in Silicon Valley. David can spend about three hours a day on coding,
+MLE interviews, and the job search. Interview Lab and the existing interview
+Telegram group share the daily plan. Spoken English is practiced in technical
+and behavioral interviews. Relevant LLM/LVM research stays in the paper digest.
+
+Standalone English tutor, SRS, and YouTube podcast notifications are paused.
+Saved lessons, captions, and SRS history are retained. The Kakao tutor
+collector is paused. Calendar support remains deferred.
 
 ## Layout
 - `config/soul/SOUL.md` — agent personality (staged to `$HERMES_HOME/SOUL.md`).

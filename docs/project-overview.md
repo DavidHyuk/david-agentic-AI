@@ -125,7 +125,7 @@ DGX Spark (128GB 통합 메모리)
                 │
                 └── English Hermes gateway ── English Telegram bot
                       ├── tutor feedback / SRS
-                      └── Morning Echo group: weekday 18:00 watched practice / weekend 18:00 review
+                      └── Morning Echo group: saved watch history and captions; automation paused
 
 arXiv / Hugging Face
         │
@@ -384,9 +384,9 @@ David를 아는 장기 파트너로서 선제적이고(proactive), 고밀도 정
 | 스킬 | 카테고리 | 핵심 기능 |
 |------|----------|-----------|
 | `papers-digest` | research | 새 논문 카탈로그에서 LLM/LVM 후보를 뽑아 인터뷰 관련성과 항목별 원문 링크 제공 |
-| `interview-prep` | career | 월/수/금 Staff MLE 드릴 + 화/목/토 NeetCode/LeetCode 입문 코딩 + 일요일 적응형 General/ML/Agent 설계 인터뷰 |
-| `english-practice` | English profile / learning | 레슨 녹음/교정 파일 → SRS 카드 생성 + 전용 Telegram bot 매일 리뷰 |
-| `english-podcast-coach` | English profile / learning | YouTube 시청 기록의 가장 최근 팟캐스트 한 편 (두 채널 또는 제목 Podcast) → 평일 18:00 대본 긴 문장·약점 연습 / 주말 복습 |
+| `interview-prep` | career | 매일 180분 이직 준비 + 월/수/금 Staff MLE 드릴 + 화/목/토 Core 코딩 + 일요일 설계 인터뷰 |
+| `english-practice` | English profile / learning | 저장된 레슨 녹음·교정 파일·SRS 카드. 자동 코칭 일시 중지 |
+| `english-podcast-coach` | English profile / learning | 저장된 YouTube 시청 기록과 대본 연습. 정기 알림 일시 중지 |
 | `calendar-assistant` | productivity | **비활성/보존** — 추후 Google Calendar 브리핑 |
 
 새 agent형 기능은 audience·credential·privacy·identity/memory·model/tool
@@ -431,28 +431,29 @@ history/search·알림 제어의 이점이 있으면 같은 bot을 별도 Telegr
 | `wait_for_vllm.py` | 지정한 served model이 `/v1/models`에 나타날 때까지 gateway 시작 대기 |
 
 ### 5. `cron/jobs.yaml` — 선언형 스케줄
-10개의 Telegram 알림 잡과 무전송 LeetCode 동기화 잡이 YAML로 선언되어 있습니다.
+Telegram 알림과 로컬 동기화를 YAML에서 설정합니다. 영어 알림 5개는 일시 중지 상태입니다.
 Calendar 연동을 재개할 때까지 `morning-brief`는 등록하지 않습니다.
 
 | 잡 | 시간 | 내용 |
 |----|------|------|
 | `papers-digest` | 08:50 화/금 | 전용 Telegram 논문 그룹: 가장 핫한 LLM/LVM 논문 3편 |
 | `chatgpt-project-sync` | 매일 03:17 LA | 전송 없음: Silicon Valley Career 2027 대화 관찰·로컬 RAG 갱신 |
-| `interview-prep` | 12:05 월/수/금 | 전용 Interview 그룹: 실시간 트렌드 기반 Staff 레벨 드릴 1개 |
-| `coding-coach` | 12:10 화/목/토 | 전용 LeetCode 그룹: 같은 패턴 6문제 블록의 다음 35분 문제 |
+| `interview-prep` | 매일 09:15 LA | Interview 그룹과 Interview Lab: 180분 이직 계획. 월/수/금 Staff MLE 드릴 포함 |
+| `coding-coach` | 12:10 화/목/토 | 전용 LeetCode 그룹: 35분 Core 과제와 가능한 경우 격주 토요일 처음 보는 Medium 진단 |
 | `leetcode-history-sync` | 매일 06:35 | 전송 없음: 연결된 LeetCode 세션의 읽기 전용 풀이 이력 snapshot 갱신 |
 | `system-design-coach` | 12:15 일요일 | 전용 System Design 그룹: 주 1회 45분 General/ML/Agent 인터뷰 |
-| `english-podcast-daily` | 18:00 월–금 | 기존 English bot의 `🎧 Morning Echo` 전용 그룹: 가장 최근 팟캐스트 한 편 + 대본 긴 문장 연습 |
-| `english-podcast-weekend-review` | 18:00 토·일 | 같은 podcast 그룹: 이번 주 평일 원문으로 복습, 새 영상 없음 |
-| `english-intake` | 월–토 20:05 | English bot: 새 피드백 분석 또는 취약 패턴 코칭 |
-| `english-drill` | 21:10 매일 | English bot: SRS 드릴 전달 |
-| `english-weekly-review` | 일요일 20:15 | English bot: tutor feedback + 취약 SRS 누적 복습 |
 | `career-rewards-daily` | 매일 21:25 | David bot: 새 Career Cash가 있을 때만 잔액·연속 달성·주간 진척 요약 |
-| `weekly-review` | 18:05 일요일 | David bot: 논문 + MLE coverage + 코딩/설계 실측 진도·다음 주 집중 영역 |
+| `weekly-review` | 18:05 일요일 | David bot: 코딩 진단과 설계 피드백, 다음 주 연습 및 지원 단계 |
 
-Podcast 알림은 daily content feed이므로 기존 English bot을 유지하면서 Podcast
-전용 Telegram group으로만 destination을 분리하는 것이 권장 구조입니다. Tutor
-feedback/SRS와 profile memory는 공유하되 두 대화 기록과 알림은 섞지 않습니다.
+영어 팟캐스트 평일·주말 알림과 튜터 intake·SRS·주간 복습을 일시 중지했습니다.
+기존 English profile과 Telegram 목적지, 학습 기록은 보존합니다. 카카오 수신
+서비스는 중지 상태이며 watchdog은 정지된 카카오·YouTube 연동의 장애 알림을 생략합니다.
+
+매일 코딩 75분, MLE 면접 65분, 지원·네트워킹 40분을 배정합니다. Interview Lab
+계획은 기존 David 프로필의 `interview-prep` 일정과 방문 기록에 연결됩니다. Jun의
+처음 보는 Medium은 12월 5일부터 격주 토요일에 진행 가능한 문제가 있을 때 배정합니다.
+유형을 숨기고 35분 독립 풀이와 영어 설명을 연습합니다. 최근 10회 결과가 Interview Lab과
+일요일 운영 요약에 표시되며 과제 생성은 학습 완료로 집계하지 않습니다.
 
 `interview-prep`은 회사별 코딩 준비 질문에
 `references/company-coding-strategy.md`를 읽습니다. OpenAI/Anthropic의 공식
@@ -930,8 +931,8 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   함께 표시합니다. 설명을 보충해도 정답·카드 ID·박스·복습 횟수·다음 일정은 보존합니다.
 
 ### YouTube 시청 기록 기반 Podcast English
-- David이 유튜브 앱에서 직접 고른 영상 중 가장 최근에 본 팟캐스트를 월~금 18:00 America/Los_Angeles에 기존 English bot과 podcast 그룹으로
-  보냅니다. 기존 job 이름을 유지해 중복 일정을 만들지 않습니다.
+- 정기 전달은 일시 중지입니다. 이 섹션은 기존 18:00 시청 기반 연습을
+  재개할 때의 운영 방식입니다. Morning Echo에서 저장 자료를 볼 수 있습니다.
 - DGX Spark는 SSH 접속 서버이며 GUI가 없습니다. 개인 컴퓨터에서 휴대폰과 같은
   계정/채널로 로그인하고 `export_youtube_cookies.py`로 YouTube 쿠키만
   내보낸 뒤, SSH stdin으로 `youtube_history.py connect --cookies-stdin`에
@@ -1256,7 +1257,7 @@ ZIP 경로 격리·credential 오류 출력 방지 및 HQ source 상태 검증�
 Jun 사전 풀이 요약의 근거 변경·Accepted 코드 freshness·실패 보존·동시 실행
 잠금·background provider 경계 및 재인증 상태·실제 코드 필수 조건을 포함한
 원격 계정 재연결·CSRF 전달·동일 계정의 서버 cookie 갱신 검증까지 포함한
-현재 전체 테스트는 1,033 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
+현재 전체 테스트는 1,040 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
 현재 질문·근거 보존과 HQ 전체 문맥 검색 지시를 검증합니다.
 작업실 타이머의 시:분:초 표시와
 시간 경계·24시간 이상 누적·일시정지/재개·초기화 검증을 포함합니다.

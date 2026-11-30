@@ -37,7 +37,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo('America/Los_Angeles')
 ROOMS = [
     ('papers', 'Frontier Radar', '논문 연구', '🔭', '#a8d8ac'),
-    ('interview', 'Interview Lab', 'Staff / MLE 인터뷰', '🎯', '#b6b4eb'),
+    ('interview', 'Interview Lab', 'Staff/Senior MLE · 이직 준비', '🎯', '#b6b4eb'),
     ('coding', 'LeetCode Gym', '코딩 훈련', '⌨', '#efc783'),
     ('design', 'Design Studio', '시스템 디자인', '🏗', '#9bcad8'),
     ('english', 'English Lab', '영어 코칭 · SRS', '💬', '#e7b3c7'),
@@ -87,7 +87,9 @@ class AgentAPIUnavailable(OSError):
 ROOM_CHAT_INSTRUCTIONS = {
     'papers': ('Use the papers-digest skill and answer as the Frontier Radar research specialist. '
                'Do not send messages; the observatory delivers your final answer.'),
-    'interview': ('Use the interview-prep skill and coach at Staff/Senior MLE interview depth. '
+    'interview': ('Use the interview-prep skill and its daily career-plan. When David picks a block, '
+                  'guide the attempt step by step and practice technical answers in English. '
+                  'Draft application materials for David to review. '
                   'Do not send messages; the observatory delivers your final answer.'),
     'coding': ('Use the interview-prep Coding Coach procedure and its persisted assignment state. '
                'Follow the hint ladder and never reveal a solution before an explicit request after hint 3. '
@@ -451,8 +453,9 @@ class Observatory:
                     for item_id, item in items.items()
                 }
             track_pending = [a for a in self.pending_assignments() if a['track'] == track]
-            pending = [a for a in track_pending if a.get('session_type') != 'review']
+            pending = [a for a in track_pending if a.get('session_type') != 'review' and not a.get('diagnostic')]
             pending_reviews = [a for a in track_pending if a.get('session_type') == 'review']
+            pending_diagnostics = [a for a in track_pending if a.get('diagnostic')]
             pending.sort(key=lambda a: a['date'], reverse=True)
             pending_reviews.sort(key=lambda a: a['date'], reverse=True)
 
@@ -464,9 +467,10 @@ class Observatory:
 
             today_assignments = [a for a in state['assignments'].values()
                                  if a['track'] == track and a['date'] == today
-                                 and a.get('session_type') != 'review']
+                                 and a.get('session_type') != 'review' and not a.get('diagnostic')]
             data.update(track=track, pending=[with_item(a) for a in pending],
                         pending_reviews=[with_item(a) for a in pending_reviews],
+                        pending_diagnostics=[with_item(a) for a in pending_diagnostics],
                         completed=sorted(state[track], key=lambda a: a['date'], reverse=True),
                         today_assignment=today_assignments[-1] if today_assignments else None,
                         catalog_available=bool(items))
@@ -603,6 +607,9 @@ class Observatory:
             data['orchestration'] = self.orchestration()
             data['rewards'] = self.reward_status()
         elif room == 'interview':
+            if self.catalog_path().is_file():
+                data['career_plan'] = self.helper('interview_progress.py', [
+                    '--date', today, 'career-plan', '--format', 'json'])
             data['drill'] = ''
             for session in history['items']:
                 conn = self.connect(session['profile'])
@@ -614,6 +621,10 @@ class Observatory:
                     data['drill'] = found['content']
                     data['drill_session'] = session
                     break
+        if room in ('english', 'podcast'):
+            stored = read_json(self.home / 'profiles/english/cron/jobs.json', {})
+            jobs = [job for job in stored.get('jobs', []) if JOB_ROOMS.get(job.get('name')) == room]
+            data['automation_paused'] = bool(jobs and not any(job.get('enabled', True) for job in jobs))
         if room in TELEGRAM_CHAT_ROOMS:
             data['telegram_chat'] = {
                 'available': bool(self.agent_api_key and self.telegram_target(room)),
@@ -710,6 +721,13 @@ class Observatory:
                     'For tools, older history, or a search of private sources, ask the user '
                     'to choose the full-context mode.'
                 )
+            if room == 'interview' and self.catalog_path().is_file():
+                agenda = self.helper('interview_progress.py', [
+                    '--date', datetime.now(TZ).date().isoformat(), 'career-plan', '--format', 'json'])
+                instructions += (
+                    ' Use this plan for guidance when David asks what to start. Practice one question '
+                    'at a time, and give feedback after his answer. Draft application materials for review. '
+                    + json.dumps(agenda, ensure_ascii=False))
             if room == 'coding':
                 if response_mode == 'deep':
                     instructions = '[jun-dialogue-mode:deep]\n' + instructions
@@ -1129,8 +1147,9 @@ class Observatory:
                     '--catalog', str(self.catalog_path()), '--date', today]
             if action == 'plan':
                 mode = body.get('mode', 'next')
-                if mode not in ('next', 'review', 'blind') or (mode == 'blind' and track != 'coding'):
-                    raise ValueError('새 문제, 복습, Blind Review 중 하나를 선택하세요.')
+                if (mode not in ('next', 'review', 'blind', 'diagnostic')
+                        or (mode in ('blind', 'diagnostic') and track != 'coding')):
+                    raise ValueError('새 문제, 복습, Blind Review, 처음 보는 문제 진단 중 하나를 선택하세요.')
                 args += ['plan', track, '--' + mode, '--format', 'json']
             else:
                 assignment = body.get('assignment')
@@ -1489,30 +1508,23 @@ class Observatory:
 
     def office_actions(self):
         """Return small, evidence-backed next actions for the office floor."""
-        today = datetime.now(TZ).date().isoformat()
         pending = self.pending_assignments()
         notebook = self.notebook()
         reading = sum(not item.get('read') for item in notebook['papers'].values())
-        cards = list(read_json(self.home / 'data/english/srs_deck.json', {'cards': {}})['cards'].values())
-        due = sum(card.get('due', '') <= today for card in cards)
         coding = next((item for item in pending if item.get('track') == 'coding'), None)
         design = next((item for item in pending if item.get('track') == 'system_design'), None)
-        history = read_json(self.home / 'data/youtube-history/snapshot.json', {})
-        watched = history.get('videos', []) if history.get('date') == today else []
         return {
             'hq': {'title': '오늘의 우선순위',
                    'detail': f'미완료 학습 {len(pending)}개' if pending else '팀의 다음 흐름 확인'},
             'papers': {'title': '읽기 목록',
                        'detail': f'읽기 대기 {reading}편' if reading else '관심 논문 고르기'},
-            'interview': {'title': '답변 연습', 'detail': '최근 드릴을 소리 내어 답하기'},
+            'interview': {'title': '오늘의 이직 준비', 'detail': '코딩 · MLE 면접 · 지원 준비 180분'},
             'coding': {'title': '코딩 과제',
                        'detail': coding.get('item_id', '다음 과제 준비') if coding else '다음 과제 준비'},
             'design': {'title': '설계 과제',
                        'detail': design.get('item_id', '다음 과제 준비') if design else '다음 과제 준비'},
-            'english': {'title': '영어 복습',
-                        'detail': f'오늘 복습 {due}개' if due else '새 표현 한 문장'},
-            'podcast': {'title': '최근 본 팟캐스트',
-                        'detail': f'시청 기록 {len(watched)}편' if history.get('date') == today else '18:00 시청 기록 확인'},
+            'english': {'title': '영어 복습', 'detail': '저장된 튜터 피드백과 복습 카드'},
+            'podcast': {'title': '팟캐스트', 'detail': '저장된 시청 기록과 대본 연습'},
         }
 
     def overview(self):

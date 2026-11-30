@@ -3,16 +3,14 @@
 A personalized, always-on AI partner for **David Choi**, built on the
 [**Hermes Agent**](https://github.com/NousResearch/hermes-agent) framework
 (Nous Research). It learns David's life and goals over time and proactively helps
-with research and interview preparation delivered to the David **Telegram**
-bot, plus English feedback delivered to a dedicated English **Telegram** bot:
+with the Silicon Valley Staff/Senior MLE job search and related research.
 
-1. **LLM/LVM research** — daily arXiv + Hugging Face ingestion and a personalized twice-weekly digest.
-2. **Staff/Senior MLE interview prep** — MLE drills, beginner coding, and a weekly adaptive system-design interview on a noon schedule.
-3. **English practice** — turns tutor recordings + corrections into spaced-repetition drills.
-4. **Daily podcast English** — sends the latest watched podcast
-   link plus long-sentence and weak-pattern practice at 18:00 Monday–Friday,
-   with weekday-material review on weekends, through
-   the existing English Telegram bot.
+1. **Daily job-search preparation** — a three-hour plan at 09:15 Pacific in the existing Interview group and Interview Lab.
+2. **Interview coaching** — Core coding, unseen timed diagnostics, MLE drills, and weekly adaptive system design. Spoken English is part of the interview practice.
+3. **LLM/LVM research** — daily arXiv and Hugging Face ingestion and a personalized twice-weekly digest.
+
+Standalone English tutor, SRS, and podcast alerts are paused. English Lab and
+Morning Echo retain the saved lessons, watch history, transcripts and reviews.
 
 Google Calendar support is retained for a later phase, but its skill, MCP
 connection, and scheduled brief are currently disabled.
@@ -109,8 +107,8 @@ Local DGX Spark (Strata behind :8003, Qwen3.8 Flash-Next FP4-Local, 2 × 128K sl
 
    English Hermes profile ─────────────────────────────────────► English Telegram bot
         │ isolated SOUL / memory / sessions / Telegram token
-        ├─ english-practice ─ Kakao webhook → intake + SRS review/drill
-        └─ english-podcast-coach ─ YouTube app watch history → 18:00 links + long-sentence practice
+        ├─ english-practice ─ saved lessons and SRS · automation paused
+        └─ english-podcast-coach ─ saved watch history and captions · alerts paused
 
  arXiv + Hugging Face ── papers_ingest.py ── SQLite paper catalog
                               ▲
@@ -213,16 +211,14 @@ Then complete the **interactive, one-time** steps `install.sh` prints:
   ```
 
   The English token is stored only in `~/.hermes/profiles/english/.env`. The same
-  installer disables the old morning transcript timer and registers the 18:00
-  watch-history digest in this existing bot; no second token is needed.
+  installer follows the job states in `cron/jobs.yaml`. English alerts are paused.
 - `bash bootstrap/install_cron_watchdog.sh` → recover automatically from a
   permanently stuck cron worker.
 - Create Telegram groups for papers, MLE interviews, system design, and LeetCode
   practice; add the David bot and set their IDs in `~/.hermes/.env` (details
   below).
 - `python3 bootstrap/register_cron.py` → schedule the Telegram briefs.
-- Follow [Kakao Channel setup](docs/kakao-channel-setup.md) to receive tutor feedback
-  through the Channel chatbot, then turn it into Telegram drills.
+- [Kakao Channel setup](docs/kakao-channel-setup.md) documents the paused tutor intake workflow.
 
 ### Always-on model service
 
@@ -796,7 +792,7 @@ Open Builder에서 다음 순서로 설정합니다.
 영어 수집 서버로 전달되지 않으므로, 채널 홈의 **챗봇 채팅**에서 원문을
 다시 보내야 합니다.
 
-수집된 원문은 `~/english-lessons/YYYY-MM-DD/` 아래에 저장됩니다. 월–토
+수집된 원문은 `~/english-lessons/YYYY-MM-DD/` 아래에 보관됩니다. 아래 일정은 튜터 연동을 재개할 때 사용합니다. 월–토
 20:05 `english-intake`가 새 피드백을 분석합니다. 새 피드백이 없는 날에는
 누적 SRS 카드에서 취약 패턴을 골라 짧은 코칭을 보냅니다. 일요일 20:15
 `english-weekly-review`는 그 주의 전체 피드백과 누적 취약 카드를 전용
@@ -900,18 +896,31 @@ coding, and system-design progress.
 |---|---|---|
 | `papers-digest` | 08:50 Tue/Fri | Dedicated paper group: three hottest LLM/LVM papers after 08:00 ingestion |
 | `chatgpt-project-sync` | Daily 03:17 LA | Local script only: refresh Silicon Valley Career 2027 observations and RAG; no notification |
-| `interview-prep` | 12:05 Mon/Wed/Fri | Interview group: one focused Staff/Senior MLE drill |
-| `coding-coach` | 12:10 Tue/Thu/Sat | LeetCode group: 35-minute beginner problem with canonical links |
+| `interview-prep` | 09:15 daily | Interview group: 180-minute job-search plan, with a focused MLE drill on Mon/Wed/Fri |
+| `coding-coach` | 12:10 Tue/Thu/Sat | LeetCode group: 35-minute Core practice and an unseen Medium diagnostic every other Saturday when eligible |
 | `system-design-coach` | 12:15 Sunday | System-design group: one adaptive 45-minute interview |
-| `english-podcast-daily` | 18:00 Mon–Fri | `🎧 Morning Echo` group on the existing English bot: latest watched podcast link + transcript-backed long-sentence practice |
-| `english-podcast-weekend-review` | 18:00 Sat/Sun | Same podcast group: review this week’s weekday sources, no new video |
-| `english-intake` | 20:05 Mon–Sat | Dedicated English bot: feedback analysis or weakness coaching |
-| `english-drill` | 21:10 daily | Dedicated English bot: tonight's spaced-repetition drill |
-| `english-weekly-review` | 20:15 Sunday | Dedicated English bot: tutor feedback + weak SRS cumulative review |
 | `career-rewards-daily` | 21:25 daily | Main David bot: newly earned Career Cash and weekly progress |
-| `weekly-review` | 18:05 Sunday | Main David bot: papers + MLE coverage + coding/design progress and next focus |
+| `weekly-review` | 18:05 Sunday | Main David bot: recorded interview readiness and a concrete next job-search action |
 
 ### Interview study coach
+
+Open **Interview Lab** for the daily **75-minute coding, 65-minute MLE, and
+40-minute application or networking** plan. The Interview Telegram group gets
+the same time blocks at 09:15 Pacific. Reply with the block you want to start or
+paste an interview answer, résumé bullet, or draft for feedback. Ask for shorter
+blocks when needed. Use the Interview Lab note for actual applications, recruiter
+steps and practice results that you want reflected in the weekly review.
+
+In Jun, choose **처음 보는 문제 진단** to try a fresh Medium from covered Core
+topics with the pattern hidden. From Dec 5, the scheduled Saturday slot offers
+this every other week while a suitable variant is available. After 35 minutes
+without hints or AI, record the actual result. Use **이미 본 문제 · 제외** if
+you recognize the prompt. Interview Lab and the weekly review show the last
+ten diagnostic results. You can preview today's plan on the command line.
+
+```bash
+python3 ~/.hermes/scripts/interview_progress.py career-plan
+```
 
 The existing `interview-prep` skill owns all interview coaching. The catalog at
 [`coach_catalog.json`](skills/career/interview-prep/references/coach_catalog.json)
@@ -1048,13 +1057,12 @@ python3 bootstrap/register_cron.py
 progress in `~/.hermes/data/interview/coach_state.json`; `HERMES_HOME` also works.
 The older MLE `progress.md` and `trends.json` remain separate. Cron uses the host's
 local timezone, which should be America/Los_Angeles. The full registration command
-syncs all declared jobs, including existing English jobs; for an interview-only
-update, use the existing registrar with just these three jobs:
+syncs all declared jobs. Jobs with `enabled: false` are paused in place. To apply the interview changes only, use the named jobs:
 
 ```bash
 python3 - <<'PYCOACH'
 from bootstrap.register_cron import DEFAULT_JOBS, load_jobs, register
-names = {"coding-coach", "system-design-coach", "weekly-review"}
+names = {"interview-prep", "coding-coach", "system-design-coach", "weekly-review"}
 register([job for job in load_jobs(DEFAULT_JOBS) if job["name"] in names])
 PYCOACH
 ```
@@ -1219,8 +1227,7 @@ practice and up to four additional short sentence/expression prompts, with
 source timestamps and listening links. Before today's source is prepared, the
 latest saved practice remains visible under **최신 저장 문장 연습** with its actual
 date. It also displays the sentences in weekend review sources. The dashboard
-reads existing caption records; the 18:00 schedule and source selection remain
-in the existing podcast workflow.
+reads saved caption records. The podcast delivery jobs are paused.
 
 ### LeetCode account history (optional, read-only)
 
@@ -1414,9 +1421,10 @@ bash bootstrap/install_english_bot.sh
 
 The first command stages the main and English profiles, removes the main profile's
 former English skill, and tells you to configure the bot when its token is absent.
-Re-running after setup installs the profile gateway and re-syncs the four English
-cron jobs with `--profile english`. Papers, interview prep, and the weekly review
-remain on the original bot.
+The English profile retains its previous jobs and records. The installed registrar
+keeps all five English jobs paused. To resume one in the future, set its YAML
+entry to `enabled: true` and register that job explicitly. Tutor intake also
+uses the Kakao webhook installation documented above.
 
 The English profile's skill library is repository-owned: staging removes unmanaged
 runtime-created skills, while background skill creation and curator maintenance are

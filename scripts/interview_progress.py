@@ -46,6 +46,7 @@ DESIGN_DIFFICULTIES = {
     3: 'Senior deep dive', 4: 'Staff-level trade-offs',
 }
 CODING_TARGET_MINUTES = 35
+DIAGNOSTIC_ANCHOR = date(2026, 12, 5)
 
 
 def empty_state() -> dict:
@@ -137,7 +138,7 @@ def coding_assignments(state: dict, today: str) -> list:
     return [row for row in state['assignments'].values()
             if row['track'] == 'coding' and row['date'] <= today
             and not row.get('completed') and not row.get('superseded')
-            and row.get('session_type') != 'review']
+            and row.get('session_type') != 'review' and not row.get('diagnostic')]
 
 
 def active_coding_assignment(state: dict, today: str) -> dict | None:
@@ -191,7 +192,8 @@ def core_mastery(state: dict, catalog: dict, today: str) -> dict:
     return mastery
 
 
-def coding_navigation_snapshot(state: dict, catalog: dict, today: str) -> dict:
+def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
+                               seen: frozenset = frozenset()) -> dict:
     """Build a read-only topic inventory and permanent skip history."""
     completed = coding_completed_ids(state, today)
     assignments = coding_assignments(state, today)
@@ -243,6 +245,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str) -> dict:
                         'name': items.get(row['item_id'], {}).get('name', row['item_id']),
                         'difficulty': items.get(row['item_id'], {}).get('difficulty', ''),
                         'topic': row.get('pattern_block'), 'skip_dates': row['skip_dates'],
+                        'diagnostic': bool(row.get('diagnostic')),
                         'status': ('completed' if row['item_id'] in completed else
                                    'skipped' if row.get('skipped') else
                                    'paused' if row.get('paused') else 'active')})
@@ -256,6 +259,9 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str) -> dict:
             'paused_variants': paused_variants,
             'review_available': bool(completed & core_practice_ids(catalog)),
             'weak_review_due': has_weak_core_review(state, catalog, today),
+            'diagnostic_available': bool(pending_diagnostic(state, today)
+                                         or diagnostic_candidates(state, catalog, today, seen)),
+            'diagnostic_results': diagnostic_results(state, today),
             'skip_history': sorted(history, key=lambda row: row['skip_dates'][-1], reverse=True),
             'selected_topic': (coding_topic_by_item(catalog).get(active['item_id']) if active
                                else navigation.get('topic')),
@@ -299,6 +305,11 @@ def coding_navigation_action(state: dict, catalog: dict, today: str, action: str
         raise ValueError('Unknown coding navigation action.')
     target = None
     if action == 'skip':
+        diagnostic = pending_diagnostic(state, today)
+        if diagnostic and diagnostic['id'] == assignment_id:
+            diagnostic['skipped'] = True
+            diagnostic.setdefault('skip_dates', []).append(today)
+            return {'assignment': active}
         if not active or assignment_id != active['id']:
             raise ValueError('현재 미완료 새 문제만 스킵할 수 있습니다.')
     elif action == 'resume':
@@ -740,11 +751,15 @@ def select_core_review(state: dict, catalog: dict, today: str, *,
             'session_type': 'review', **({'blind': True} if blind else {})}
 
 
-def select_core_variant(state: dict, catalog: dict, today: str) -> dict:
+def select_core_variant(state: dict, catalog: dict, today: str, *,
+                        diagnostic: list | None = None) -> dict:
     variants = catalog.get('coding_variants', {})
     completed = coding_completed_ids(state, today)
-    skipped = {row['item_id'] for row in coding_assignments(state, today) if row.get('skipped')}
-    candidates = [item_id for item_id in variants if item_id not in completed | skipped]
+    unavailable = {row['item_id'] for row in state['assignments'].values()
+                   if row['track'] == 'coding' and row['date'] <= today
+                   and (row.get('skipped') or row.get('diagnostic') and not row.get('completed'))}
+    candidates = ([item_id for item_id in variants if item_id not in completed | unavailable]
+                  if diagnostic is None else diagnostic)
     if not candidates:
         raise NoCodingProblems('새 핵심 변형 문제를 모두 확인했습니다.')
     mastery = core_mastery(state, catalog, today)
@@ -761,6 +776,68 @@ def select_core_variant(state: dict, catalog: dict, today: str) -> dict:
 
     return {'item_id': max(candidates, key=priority), 'reason': 'new core variant',
             'curriculum_slot': None, 'session_type': 'new', 'variant': True}
+
+
+def diagnostic_day(day: date) -> bool:
+    return day >= DIAGNOSTIC_ANCHOR and (day - DIAGNOSTIC_ANCHOR).days % 14 == 0
+
+
+def pending_diagnostic(state: dict, today: str) -> dict | None:
+    return next((row for row in reversed(state['assignments'].values())
+                 if row.get('diagnostic') and row['date'] <= today and not row['completed']
+                 and not row.get('skipped')), None)
+
+
+def diagnostic_candidates(state: dict, catalog: dict, today: str,
+                          seen: frozenset = frozenset()) -> list:
+    completed = coding_completed_ids(state, today)
+    presented = {row['item_id'] for row in state['assignments'].values()
+                 if row['track'] == 'coding' and row['date'] <= today}
+    topics = {slot['pattern_block'] for slot in catalog['coding_curriculum']
+              if slot.get('problem') in completed}
+    variants = catalog.get('coding_variants', {})
+    return [item['id'] for item in catalog['problems']
+            if variants.get(item['id']) in topics and item['difficulty'] == 'Medium'
+            and item['id'] not in completed | presented | seen
+            and set(item['prerequisites']) <= completed]
+
+
+def diagnostic_results(state: dict, today: str) -> dict:
+    rows = [row for row in state['coding'] if row.get('diagnostic') and row['date'] <= today][-10:]
+    return {'attempted': len(rows), 'timed_independent': sum(timed_independent(row) for row in rows)}
+
+
+def seen_leetcode_problems(path: Path) -> frozenset:
+    try:
+        saved = json.loads(path.read_text())
+        return frozenset(row['slug'] for row in saved.get('recent_accepted', []) if row.get('slug'))
+    except (OSError, ValueError, AttributeError, TypeError):
+        return frozenset()
+
+
+def daily_assignment_id(state: dict, track: str, today: str) -> str:
+    assignment_id = daily_id = f'{track}:{today}'
+    sequence = 2
+    while assignment_id in state['assignments']:
+        assignment_id = f'{daily_id}:{sequence}'
+        sequence += 1
+    return assignment_id
+
+
+def plan_diagnostic(state: dict, catalog: dict, today: str,
+                    seen: frozenset = frozenset()) -> dict:
+    active = pending_diagnostic(state, today)
+    if active:
+        return active
+    candidates = diagnostic_candidates(state, catalog, today, seen)
+    if not candidates:
+        raise NoCodingProblems('학습한 Core 유형에서 처음 보는 Medium 변형이 아직 없습니다.')
+    selection = select_core_variant(state, catalog, today, diagnostic=candidates)
+    assignment_id = daily_assignment_id(state, 'coding', today)
+    active = dict(id=assignment_id, track='coding', date=today, completed=False,
+                  hint_level=0, solution_viewed=False, diagnostic=True, blind=True, **selection)
+    state['assignments'][assignment_id] = active
+    return active
 
 
 def select_item(state: dict, catalog: dict, track: str, today: str,
@@ -826,7 +903,7 @@ def select_review_item(state: dict, catalog: dict, track: str, today: str, *,
 def plan(state: dict, catalog: dict, track: str, today: str,
          next_assignment: bool = False, review_assignment: bool = False,
          coding_selection: dict | None = None, *, scheduled: bool = False,
-         blind: bool = False) -> dict:
+         blind: bool = False, seen: frozenset = frozenset()) -> dict:
     """Return the daily assignment or an explicit new/review follow-up.
 
     Normal scheduled planning stays idempotent for the whole day.  An explicit
@@ -839,12 +916,25 @@ def plan(state: dict, catalog: dict, track: str, today: str,
         raise ValueError('Scheduled Core practice and Blind Review require the coding track.')
     if track == 'system_design' and not review_assignment:
         return plan_design(state, catalog, today)
-    date.fromisoformat(today)
+    day = date.fromisoformat(today)
     navigation_active = track == 'coding' and 'coding_navigation' in state
     if scheduled:
+        same_day = next((row for row in reversed(state['assignments'].values())
+                         if row.get('scheduled_date') == today and not row.get('paused')
+                         and not row.get('skipped') and not row.get('superseded')), None)
+        if same_day:
+            return same_day
+        if diagnostic_day(day):
+            try:
+                evaluation = plan_diagnostic(state, catalog, today, seen)
+            except NoCodingProblems:
+                pass
+            else:
+                evaluation.update(scheduled=True, scheduled_date=today)
+                return evaluation
         core_ids = core_practice_ids(catalog)
         assigned = [row for row in state['assignments'].values()
-                    if row.get('scheduled') and row['item_id'] in core_ids
+                    if row.get('scheduled') and not row.get('diagnostic') and row['item_id'] in core_ids
                     and not row.get('paused') and not row.get('skipped')
                     and not row.get('superseded') and row['date'] <= today
                     and (not row['completed'] or row.get('scheduled_date') == today)]
@@ -864,7 +954,8 @@ def plan(state: dict, catalog: dict, track: str, today: str,
             return active
         next_assignment = True
     daily_id = f'{track}:{today}'
-    if not scheduled and not next_assignment and not review_assignment and daily_id in state['assignments']:
+    if (not scheduled and not next_assignment and not review_assignment
+            and daily_id in state['assignments'] and not state['assignments'][daily_id].get('diagnostic')):
         return state['assignments'][daily_id]
     track_assignments = [assignment for assignment in state['assignments'].values()
                          if assignment['track'] == track and assignment['date'] <= today]
@@ -873,6 +964,7 @@ def plan(state: dict, catalog: dict, track: str, today: str,
                       if not assignment['completed'] and
                       not assignment.get('superseded') and
                       not assignment.get('skipped') and not assignment.get('paused') and
+                      not assignment.get('diagnostic') and
                       (assignment.get('session_type') == 'review') == review_assignment
                       and (not review_assignment or bool(assignment.get('blind')) == blind)
                       and (track != 'coding' or not review_assignment
@@ -893,11 +985,7 @@ def plan(state: dict, catalog: dict, track: str, today: str,
                     current['paused'] = True
                 else:
                     current['superseded'] = True
-    assignment_id = daily_id
-    sequence = 2
-    while assignment_id in state['assignments']:
-        assignment_id = f'{daily_id}:{sequence}'
-        sequence += 1
+    assignment_id = daily_assignment_id(state, track, today)
     selection = (coding_selection if coding_selection is not None else
                  select_review_item(state, catalog, track, today, blind=blind) if review_assignment
                  else select_item(state, catalog, track, today, prefer_new=next_assignment))
@@ -944,17 +1032,21 @@ def render_message(assignment: dict, catalog: dict) -> str:
         slot = next((slot for slot in catalog['coding_curriculum'] + catalog.get('coding_optional', [])
                      if slot.get('problem') == item['id']), {})
         blind = assignment.get('blind')
-        drill = ('Blind Review' if blind else 'Core variant' if assignment.get('variant')
+        drill = ('Unseen Core Diagnostic' if assignment.get('diagnostic')
+                 else 'Blind Review' if blind else 'Core variant' if assignment.get('variant')
                  else assignment['session_type'])
         block = (f"Pattern block: {slot['pattern_block']} · {slot['block_index']}/{slot['block_size']}\n"
                  if slot.get('pattern_block') and assignment['session_type'] == 'new' else '')
         guidance = '' if blind else f"{block}Pattern: {item['pattern']}\n"
         goal = '' if blind else f"🎯 Goal\n{item['goal']}\n\n"
         neetcode = f"NeetCode:\n{item['neetcode_url']}\n\n" if not blind and item.get('neetcode_url') else ''
+        rule = ("Keep all 35 minutes free of hints and AI for an independent score. "
+                "If the problem is familiar, skip it in Jun.\n" if assignment.get('diagnostic') else
+                "Rule: Try for 20 minutes without AI first.\nIf stuck, ask me for a hint.\n")
         return (f"💻 Coding Interview — {CODING_TARGET_MINUTES} min\n{guidance}"
                 f"Today: {item['name']} ({drill})\n\n{goal}{neetcode}"
                 f"LeetCode:\n{item['leetcode_url']}\n\n"
-                "Rule: Try for 20 minutes without AI first.\nIf stuck, ask me for a hint.\n"
+                f"{rule}"
                 "Finish within 35 minutes. Explain your approach aloud in English as you code, "
                 "then test edge cases and explain time and space complexity.\n"
                 "Open the problem statement and keep topic tags, editorials and videos closed.\n\n"
@@ -1053,6 +1145,8 @@ def record_session(state: dict, catalog: dict, assignment_id: str,
                            or any(s['item_id'] == row['item_id'] for s in prior) else 'new')
     if assignment.get('blind'):
         row['blind'] = True
+    if assignment.get('diagnostic'):
+        row['diagnostic'] = True
     if assignment.get('variant'):
         row['variant'] = True
     existing = next((s for s in state[track] if s['id'] == assignment_id), None)
@@ -1113,7 +1207,8 @@ def weekly_report(state: dict, catalog: dict, today: str) -> dict:
     return {'week_start': start, 'through': today, 'coding_sessions_completed': len(coding),
             'new_problems': sum(s['session_type'] == 'new' for s in coding),
             'review_problems': sum(s['session_type'] == 'review' for s in coding),
-            'blind_reviews': sum(bool(s.get('blind')) for s in coding),
+            'blind_reviews': sum(bool(s.get('blind')) and s['session_type'] == 'review' for s in coding),
+            'unseen_medium_diagnostic': diagnostic_results(state, today),
             'timed_independent': sum(timed_independent(s) for s in coding),
             'english_explanations': sum(s.get('english_explained') is True for s in coding),
             'weak_patterns': dict(weak_patterns),
@@ -1124,6 +1219,65 @@ def weekly_report(state: dict, catalog: dict, today: str) -> dict:
             'design_dimension_averages': averages, 'weakest_design_dimensions': weakest,
             'design_progress': design_progress(state, catalog, today),
             'next_week_recommended_focus': focus}
+
+
+CAREER_FOCUS = (
+    ('ML 설계', '목표 지표와 데이터 흐름을 잡고, 오프라인 지표와 온라인 지표가 어긋나는 경우를 검토하세요.',
+     '맞는 Staff/Senior MLE 공고를 골라 요구 역량 3개와 내 증거를 매칭하세요.'),
+    ('ML 코딩', 'ML 구현이나 디버깅을 직접 연습하세요. 작은 입력으로 검증하고 실패 테스트를 추가하세요.',
+     '우선 공고 1개에 맞춰 이력서 bullet을 다듬고 지원 여부를 결정하세요.'),
+    ('ML 심층 질문', '이론 질문 하나에 가정, 실패 사례, 대안을 영어로 설명하세요.',
+     '네트워킹 메시지나 리크루터 답장 초안 한 건을 작성하세요.'),
+    ('실무형 코딩', '기존 코드에 작은 요구사항을 추가하고, 오류 처리와 회귀 테스트를 작성하세요.',
+     '프로젝트 한 건을 골라 기술적 결정과 측정 결과를 이력서 또는 포트폴리오에 연결하세요.'),
+    ('Staff 행동 면접', '프로젝트 한 건의 모호함, 팀 간 조율, 본인 결정과 결과를 영어로 답하고 추가 질문을 연습하세요.',
+     '이번 주 지원과 연락을 확인하고, 다음 후속 조치 하나를 일정에 넣으세요.'),
+    ('ML 시스템 비교', '한 가지 설계 문제에서 합리적인 두 접근의 품질·비용·운영 차이를 말해 보세요.',
+     '관심 팀 하나를 정하고 리크루터에게 확인할 면접 형식과 질문을 정리하세요.'),
+    ('시스템 디자인 모의면접', 'Design Studio의 주간 인터뷰를 45분간 풀고, 영어로 후속 질문에 답한 뒤 피드백을 정리하세요.',
+     '지원 현황과 실제 면접/학습 결과를 훑고, 다음 주 지원 목표와 보강할 병목을 하나씩 정하세요.'),
+)
+
+
+def career_plan(state: dict, catalog: dict, today: str, seen: frozenset = frozenset()) -> dict:
+    """Plan a three-hour day using saved work and the existing specialist cadence."""
+    day = date.fromisoformat(today)
+    weekday = day.weekday()
+    focus, mletask, searchtask = CAREER_FOCUS[weekday]
+    diagnostic = diagnostic_day(day) and (pending_diagnostic(state, today)
+                                          or diagnostic_candidates(state, catalog, today, seen))
+    representative = {slot['problem'] for slot in catalog['coding_curriculum'] if slot.get('problem')}
+    practiced = bool(coding_completed_ids(state, today) & core_practice_ids(catalog))
+    if diagnostic:
+        coding_task = 'Jun에서 처음 보는 혼합 Medium을 35분 동안 힌트 없이 풀고 영어로 설명하세요.'
+    elif weekday in (1, 3, 5) or not practiced:
+        coding_task = 'Jun의 현재 Core 과제를 35분 동안 풀고 접근법과 복잡도를 영어로 설명하세요.'
+    else:
+        coding_task = 'Jun에서 취약 Core 문제를 복습하고 35분 내 독립 풀이를 시도하세요.'
+    diagnosed = diagnostic_results(state, today)
+    return {
+        'date': today, 'minutes': 180,
+        'blocks': [
+            {'room': 'coding', 'minutes': 75, 'title': '코딩 면접',
+             'task': coding_task + ' 나머지 시간에는 테스트, 실수 분석, 해당 부분의 재구현을 하세요.'},
+            {'room': 'design' if weekday == 6 else 'interview', 'minutes': 65,
+             'title': focus, 'task': mletask},
+            {'room': 'interview', 'minutes': 40, 'title': '지원·네트워킹', 'task': searchtask},
+        ],
+        'core_completed': len(coding_completed_ids(state, today) & representative),
+        'core_total': len(representative), 'diagnostic_results': diagnosed,
+    }
+
+
+def render_career_plan(agenda: dict) -> str:
+    lines = [f"🎯 Staff/Senior MLE 이직 준비 · {agenda['date']} · {agenda['minutes']}분"]
+    lines.extend(f"{block['minutes']}분 · {block['title']}\n{block['task']}"
+                 for block in agenda['blocks'])
+    diagnostic = agenda['diagnostic_results']
+    lines.append(f"Core {agenda['core_completed']}/{agenda['core_total']} · "
+                 f"최근 미공개 Medium 35분 내 독립 풀이 {diagnostic['timed_independent']}/{diagnostic['attempted']}")
+    lines.append('오늘 만든 결과물이나 막힌 지점을 이 채팅에 보내면 다음 연습을 같이 정리합니다.')
+    return '\n\n'.join(lines)
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -1146,8 +1300,11 @@ def parse_args(argv=None) -> argparse.Namespace:
                            help='open the highest-value completed problem for review')
     follow_up.add_argument('--blind', action='store_true', help='open a review with its pattern hidden')
     follow_up.add_argument('--scheduled', action='store_true', help='open the scheduled Core practice')
+    follow_up.add_argument('--diagnostic', action='store_true', help='open an unseen Core Medium diagnostic')
     select.add_argument('--format', choices=('text', 'json'), default='text')
     sub.add_parser('coding-navigation')
+    daily = sub.add_parser('career-plan')
+    daily.add_argument('--format', choices=('text', 'json'), default='text')
     for command in ('coding-skip', 'coding-resume', 'coding-topic'):
         navigation = sub.add_parser(command)
         navigation.add_argument('--expected-assignment', required=True,
@@ -1220,16 +1377,27 @@ def main(argv=None) -> int:
                     json.loads((root / 'browser-project.json').read_text()))
                 output = json.dumps(result, indent=2, ensure_ascii=False)
             elif args.command == 'plan':
-                result = plan(state, catalog, args.track, args.date, args.next_assignment,
-                              args.review_assignment or args.blind,
-                              scheduled=args.scheduled, blind=args.blind)
+                seen = seen_leetcode_problems(path.with_name('leetcode_history.json'))
+                if args.diagnostic:
+                    if args.track != 'coding':
+                        raise ValueError('Unseen diagnostics require the coding track.')
+                    result = plan_diagnostic(state, catalog, args.date, seen)
+                else:
+                    result = plan(state, catalog, args.track, args.date, args.next_assignment,
+                                  args.review_assignment or args.blind,
+                                  scheduled=args.scheduled, blind=args.blind, seen=seen)
                 output = render_message(result, catalog) if args.format == 'text' else json.dumps(result, indent=2)
                 if (args.format == 'text' and args.scheduled and 'block_index' in result
                         and has_weak_core_review(state, catalog, args.date)):
                     output += '\n\nA weak Core problem is due. Use 복습하기 in Jun for a separate review.'
             elif args.command == 'coding-navigation':
-                output = json.dumps(coding_navigation_snapshot(state, catalog, args.date),
+                seen = seen_leetcode_problems(path.with_name('leetcode_history.json'))
+                output = json.dumps(coding_navigation_snapshot(state, catalog, args.date, seen),
                                     indent=2, ensure_ascii=False)
+            elif args.command == 'career-plan':
+                agenda = career_plan(state, catalog, args.date,
+                                     seen_leetcode_problems(path.with_name('leetcode_history.json')))
+                output = render_career_plan(agenda) if args.format == 'text' else json.dumps(agenda, ensure_ascii=False)
             elif args.command in ('coding-skip', 'coding-resume', 'coding-topic'):
                 result = coding_navigation_action(
                     state, catalog, args.date, args.command.removeprefix('coding-'),

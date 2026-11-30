@@ -6,10 +6,10 @@ Interests: frontier LLMs & LVMs, multimodal systems, agentic AI. Reads new arXiv
 §
 Communication: concise, high-signal, skimmable. Bullets over prose. Lead with the takeaway, then link sources.
 §
-Preferred notification channel is WhatsApp. Timezone is America/Los_Angeles; schedule briefs in local time.
+Preferred notification channel is Telegram. Timezone is America/Los_Angeles; schedule briefs in local time.
 §
 Runs the latest open models locally on a DGX Spark via llama.cpp (his Subscribe-Papers project).
 §
-Takes online English lessons 4x/week; tutor sends recordings + written sentence corrections to turn into practice.
+About three hours daily for the job search. Tutor and YouTube notifications are paused. Practice English inside interviews.
 §
 Plans his day in Google Calendar; wants reminders, conflict warnings, and schedule-aware suggestions.

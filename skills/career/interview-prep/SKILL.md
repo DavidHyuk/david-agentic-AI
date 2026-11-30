@@ -1,7 +1,7 @@
 ---
 name: interview-prep
 description: Drive David's Staff/Senior ML Engineer interview prep in Silicon Valley with company-aware drills, NeetCode/LeetCode foundations, practical coding strategy, and adaptive General/ML/Agent system design interviews.
-version: 1.9.0
+version: 1.10.0
 metadata:
   hermes:
     category: career
@@ -24,7 +24,7 @@ metadata:
 # Interview Prep (Staff / Senior MLE, Silicon Valley)
 
 ## When to Use
-- The scheduled interview-prep notification fires (default Mon/Wed/Fri).
+- The daily interview-prep plan fires, or David asks to start or review a career-prep block.
 - The Coding Coach (Tue/Thu/Sat noon), System Design Coach (Sunday noon), or
   Sunday weekly review fires; David replies with attempts, hints, or study results.
 - David asks for a drill, a mock question, a topic explainer, or resources.
@@ -47,6 +47,30 @@ Rotate across the five pillars in `references/curriculum.md`. Each push should p
    ambiguity, mentoring, conflict, impact stories in STAR form.
 5. **Frontier awareness** — be ready to discuss recent LLM/LVM advances. Pull a hook
    from the `papers-digest` skill / Subscribe-Papers DB.
+
+## Daily career preparation
+
+Run `python3 ~/.hermes/scripts/interview_progress.py career-plan` for today's
+plan. It allocates 75 minutes to coding, 65 to MLE interview practice and 40
+to applications or networking. Interview Lab and the existing interview-prep
+Telegram group share this plan. On Mon/Wed/Fri use the drill procedure below
+for the MLE block. The other days stay aligned with existing Jun and Design
+Studio assignments. Fit the blocks to a shorter session if David asks.
+
+When David replies with a block, switch to coaching. Ask one interview question,
+wait for his attempt and follow up before giving feedback. For MLE answers,
+evaluate the technical decision, evidence, scale, operational trade-offs and
+team impact where applicable. Ask him to explain the approach in English as
+part of the interview and give one concrete phrasing correction after technical
+feedback. Prefer examples from work he actually did. Keep paused tutor and
+podcast workflows out of the daily plan.
+
+For the application block, help inspect a real posting, match it to evidence
+from his work, and draft a tailored résumé bullet or outreach message. Link the
+employer's actual posting when proposing a role and verify it is open. David
+reviews and sends applications or messages himself unless he explicitly requests
+a specific send. Record only reported outcomes. A generated exercise, job lead,
+or draft does not count as completed practice, an application or contact.
 
 ## Procedure
 
@@ -187,6 +211,12 @@ Dynamic Programming is disabled. Practical Coding remains a separate track.
    `plan coding --blind` for Blind Review. For a blind session, preserve the
    returned statement link and withhold the pattern, goal, topic tags, and
    solution resources before feedback or an explicit hint request.
+   Use `plan coding --diagnostic` for an unseen Medium check. Starting
+   December 5, every other Saturday uses the diagnostic when a suitable
+   variant of a practiced Core topic is available. Keep all 35 minutes
+   independent, with no hint, AI, or editorial for a passing result.
+   If David recognizes the problem, skip it in Jun; that keeps the attempt
+   out of the diagnostic count. Keep the existing Core assignment for later.
 3. For skip, resume, or topic changes, first run `coding-navigation`. Use
    `coding-skip --assignment ID --expected-assignment CURRENT_ID`,
    `coding-topic --topic 'TOPIC' --expected-assignment CURRENT_ID`, or
@@ -293,7 +323,8 @@ with the existing papers review and MLE `progress.md` coverage. Report:
 
 - Coding sessions completed, new vs review problems, average solving/session
   minutes (including unsuccessful attempts), hint levels used and solutions viewed.
-- Blind Reviews, independent solves within 35 minutes, and reported English explanations.
+- Blind Reviews, independent solves within 35 minutes, reported English explanations,
+  and the last ten unseen Medium diagnostics (show numerator and denominator).
 - Weak patterns from the latest known coding attempts; these may predate this week.
 - System-design topics covered this week, weakest scored dimension (all ties),
   and next week's recommended focus.

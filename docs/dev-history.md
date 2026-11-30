@@ -3,6 +3,19 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.58.0 — 2026-11-29 (minor: focus daily coaching on the MLE job search)
+
+- Reuse the David profile, Interview Telegram group and Interview Lab for a
+  09:15 Pacific plan with 75 minutes of coding, 65 minutes of interview practice
+  and 40 minutes of applications or networking. Keep using Jun for structured
+  coding progress and Design Studio for the weekly design interview.
+- Add an unseen Medium diagnostic to Jun while Core coverage is underway.
+  Every other Saturday can use an eligible variant with its pattern hidden.
+  Interview Lab and the weekly review report up to ten recorded attempts.
+- Pause both podcast jobs and the three tutor/SRS jobs in the English profile.
+  Suspend the Kakao tutor collector and suppress paused English connection
+  alerts while retaining lessons, practice, reviews and source history.
+
 ## v1.57.0 — 2026-11-29 (minor: focus the coding coach on Core mastery)
 
 - Organize Jun's LeetCode curriculum into 54 Core representatives, eight Optional

@@ -827,3 +827,50 @@ def test_staged_cli_works_outside_repo_and_restage_preserves_progress(tmp_path):
     stage.stage_all(home)
     assert path.read_bytes() == before
     assert json.loads(run('weekly'))['coding_sessions_completed'] == 1
+
+
+def test_career_plan_is_read_only_and_routes_existing_daily_work(catalog):
+    state = ip.empty_state()
+    monday = ip.career_plan(state, catalog, '2026-11-30')
+    sunday = ip.career_plan(state, catalog, '2026-12-06')
+    assert [block['minutes'] for block in monday['blocks']] == [75, 65, 40]
+    assert monday['minutes'] == sum(block['minutes'] for block in monday['blocks']) == 180
+    assert monday['blocks'][1]['room'] == 'interview'
+    assert sunday['blocks'][1]['room'] == 'design'
+    assert '지원·네트워킹' in ip.render_career_plan(monday)
+    assert state == ip.empty_state()
+
+
+def test_biweekly_unseen_diagnostic_keeps_active_core_and_scopes_evidence(catalog):
+    state = ip.empty_state()
+    complete(state, catalog, '2026-12-01')
+    original = ip.plan(state, catalog, 'coding', '2026-12-03', scheduled=True)
+    assert ip.diagnostic_day(date(2026, 12, 5)) and not ip.diagnostic_day(date(2026, 12, 12))
+    assert ip.career_plan(state, catalog, '2026-12-05')['blocks'][0]['task'].startswith('Jun에서 처음 보는')
+    diag = ip.plan(state, catalog, 'coding', '2026-12-05', scheduled=True)
+    assert diag['item_id'] == 'longest-consecutive-sequence' and diag['diagnostic'] and diag['blind']
+    assert ip.plan(state, catalog, 'coding', '2026-12-05', scheduled=True) is diag
+    assert ip.plan(state, catalog, 'coding', '2026-12-08', scheduled=True) is original
+    message = ip.render_message(diag, catalog)
+    assert 'Unseen Core Diagnostic' in message and 'all 35 minutes free of hints and AI' in message
+    assert 'Pattern:' not in message and 'Goal' not in message
+    row = ip.record_session(state, catalog, diag['id'], '2026-12-08', feedback())
+    assert row['diagnostic'] and row['session_type'] == 'new'
+    report = ip.weekly_report(state, catalog, '2026-12-08')
+    assert report['unseen_medium_diagnostic'] == {'attempted': 1, 'timed_independent': 1}
+    assert report['blind_reviews'] == 0
+    assert ip.coding_navigation_snapshot(state, catalog, '2026-12-08')['core_completed'] == 1
+
+
+def test_diagnostic_rejects_known_accepted_and_can_skip_without_scoring(catalog):
+    state = ip.empty_state()
+    complete(state, catalog, '2026-12-01')
+    with pytest.raises(ip.NoCodingProblems):
+        ip.plan_diagnostic(state, catalog, '2026-12-02', frozenset({'longest-consecutive-sequence'}))
+    diagnostic = ip.plan_diagnostic(state, catalog, '2026-12-02')
+    assert navigate(state, catalog, 'skip', assignment=diagnostic['id'], today='2026-12-02') is None
+    assert diagnostic['skipped'] is True
+    assert ip.diagnostic_results(state, '2026-12-02') == {'attempted': 0, 'timed_independent': 0}
+    assert ip.coding_navigation_snapshot(state, catalog, '2026-12-02')['skip_history'][0]['diagnostic']
+    with pytest.raises(ip.NoCodingProblems):
+        ip.plan_diagnostic(state, catalog, '2026-12-03')

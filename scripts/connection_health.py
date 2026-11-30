@@ -41,6 +41,10 @@ KAKAO_FAILURE_SECONDS = 15 * 60
 KAKAO_RECOVERY_SECONDS = 10 * 60
 KAKAO_NOTICE_COOLDOWN_SECONDS = 6 * 60 * 60
 KAKAO_CHECK_GAP_SECONDS = 10 * 60
+ENGLISH_CONNECTION_JOBS = {
+    'youtube': {'english-podcast-daily', 'english-podcast-weekend-review'},
+    'kakao': {'english-intake', 'english-drill', 'english-weekly-review'},
+}
 
 
 def read_json(path: Path) -> dict:
@@ -95,13 +99,27 @@ def account_observation(service: str, documents: dict, latest_success: float = 0
     return observation(service, 'healthy' if verified else 'unknown')
 
 
+def paused_english_connections(home: Path) -> set:
+    try:
+        jobs = read_json(home / 'profiles/english/cron/jobs.json').get('jobs', [])
+        enabled = {job['name']: job.get('enabled', True) for job in jobs}
+    except (OSError, ValueError, TypeError, KeyError):
+        return set()
+    return {service for service, names in ENGLISH_CONNECTION_JOBS.items()
+            if names & enabled.keys() and all(not enabled.get(name) for name in names)}
+
+
 def collect_connections(home: Path, *, runner=subprocess.run, now: datetime | None = None) -> list:
     now = now or datetime.now(timezone.utc)
     results = []
     root = home / 'data'
+    paused = paused_english_connections(home)
     for service, directory, login_name in (
             ('chatgpt_account', 'chatgpt', 'browser-status.json'),
             ('youtube', 'youtube-history', 'login-status.json')):
+        if service in paused:
+            results.append(observation(service, 'paused'))
+            continue
         try:
             folder = root / directory
             sync = read_json(folder / ('daily-sync.json' if service == 'chatgpt_account' else 'sync-status.json'))
@@ -138,6 +156,9 @@ def collect_connections(home: Path, *, runner=subprocess.run, now: datetime | No
         results.append(observation('leetcode', 'failed', 'state_unreadable'))
     configured = any((root / 'english' / name).exists() for name in
                      ('kakao-skill-url.txt', 'kakao-public-origin.txt'))
+    if 'kakao' in paused:
+        results.append(observation('kakao', 'paused'))
+        return results
     if not configured:
         results.append(observation('kakao', 'unknown'))
         return results
@@ -283,6 +304,10 @@ def update_incidents(state: dict, observations: list, now: datetime) -> list:
     for observed in observations:
         service = observed['service']
         record = state['services'].setdefault(service, {'incident_open': False, 'failure_count': 0})
+        if observed['status'] == 'paused':
+            record.update(observed, checked_at=timestamp, incident_open=False, failure_count=0)
+            state['pending'] = [event for event in state['pending'] if event['service'] != service]
+            continue
         if service == 'kakao':
             ready = kakao_transition_ready(record, observed, now)
             record.update(observed, checked_at=timestamp)

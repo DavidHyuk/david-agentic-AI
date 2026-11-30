@@ -58,6 +58,8 @@ def load_jobs(jobs_path: Path) -> list[dict]:
             raise ValueError('Cron scripts must be staged helper filenames.')
         if type(merged.get('no_agent', False)) is not bool or (merged.get('no_agent') and not script):
             raise ValueError('no_agent requires a staged script and a boolean value.')
+        if type(merged.get('enabled', True)) is not bool:
+            raise ValueError('enabled must be a boolean.')
         resolved.append(merged)
     names = [j["name"] for j in resolved]
     if len(names) != len(set(names)):
@@ -159,6 +161,11 @@ def build_remove_command(name: str, profile: str | None = None) -> list[str]:
     return cmd + ["cron", "remove", name]
 
 
+def build_pause_command(job_id: str, profile: str | None, *, resume: bool = False) -> list[str]:
+    command = ["hermes", "-p", profile] if profile else ["hermes"]
+    return command + ["cron", "resume" if resume else "pause", job_id]
+
+
 def build_edit_command(
     job_id: str,
     job: dict,
@@ -241,24 +248,31 @@ def register(
     have_cli = shutil.which("hermes") is not None
     for job in jobs:
         registered = load_registered_jobs(job_store_path(job, hermes_home)).get(job["name"])
-        create_cmd = build_create_command(
-            job,
-            environment=environment,
-            allow_missing_delivery_env=dry_run,
-        )
+        if not job.get('enabled', True):
+            if not registered or not registered.get('enabled', True):
+                print(f"  {job['name']}: disabled")
+                continue
+            commands = [build_pause_command(str(registered['id']), job.get('profile'))]
+        elif dry_run or not have_cli or not registered:
+            commands = [build_create_command(job, environment, allow_missing_delivery_env=dry_run)]
+        else:
+            commands = []
+            if not registered_job_matches(registered, job, environment):
+                commands.append(build_edit_command(str(registered['id']), job, environment))
+            if job.get('enabled') is True and not registered.get('enabled', True):
+                commands.append(build_pause_command(str(registered['id']), job.get('profile'), resume=True))
+            if not commands:
+                print(f"  {job['name']}: unchanged")
+                continue
         if dry_run or not have_cli:
             prefix = "[dry-run]" if dry_run else "[no hermes CLI on PATH]"
-            print(prefix, " ".join(repr(c) if " " in c else c for c in create_cmd))
+            for command in commands:
+                print(prefix, " ".join(repr(c) if " " in c else c for c in command))
             continue
-        if registered and registered_job_matches(registered, job, environment):
-            print(f"  {job['name']}: unchanged")
-            continue
-        command = (
-            build_edit_command(str(registered["id"]), job, environment)
-            if registered
-            else create_cmd
-        )
-        result = subprocess.run(command, capture_output=True, text=True)
+        for command in commands:
+            result = subprocess.run(command, capture_output=True, text=True)
+            if result.returncode:
+                break
         status = "ok" if result.returncode == 0 else f"FAILED: {result.stderr.strip()}"
         print(f"  {job['name']}: {status}")
 
