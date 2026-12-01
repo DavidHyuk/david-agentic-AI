@@ -329,12 +329,94 @@ function codingReviewButtons(d) {
   return (review ? '<button id="desk-review" class="outline">복습하기</button><button id="desk-blind" class="outline">Blind Review</button>' : "")
     + (diagnostic ? '<button id="desk-diagnostic" class="outline">처음 보는 문제 진단</button>' : "");
 }
+const priorityLabels = {
+  frequency_recency: "최근 출제 빈도",
+  cross_company: "기업 간 중복 출제",
+  pattern: "유형 중요도·대표성",
+  learner_need: "취약점·복습 필요",
+  level_fit: "난이도 적합성",
+};
+
+function premiumCompanyCard(data) {
+  if (!data || !Object.keys(data.weights || {}).length) return "";
+  const statuses = {
+    empty: "등록된 제보가 없습니다. 기존 Core 순서와 복습 기록으로 추천합니다.",
+    inactive: "추천에 쓸 최신 근거가 없습니다. 기존 Core 순서와 복습 기록으로 추천합니다.",
+    unavailable: "저장된 Premium 자료를 읽지 못했습니다. 기존 Core 순서와 복습 기록으로 추천합니다.",
+  };
+  const summary = statuses[data.status] || `관측 ${Number(data.observation_count)}건 · 최근 유효 근거 ${Number(data.matched_problems)}문제, ${Number(data.companies)}개 회사`;
+  const recommendations = Object.entries(data.recommendations || {}).map(([kind, row]) => {
+    const signals = Object.entries(priorityLabels).map(([key, label]) => {
+      const value = row.components[key];
+      const score = value == null ? "근거 없음" : `${(value * Number(data.weights[key])).toFixed(1)}/${Number(data.weights[key])}점`;
+      return `<li>${esc(label)} · ${score}</li>`;
+    }).join("");
+    const units = {reports: "제보", score: "표시 점수", rank: "순위"};
+    const evidence = (row.evidence || []).map((item) =>
+      `<li>${esc(item.company)} · ${esc(item.window_label)} · ${item.frequency == null ? "빈도 미표시" : `${Number(item.frequency)} ${esc(units[item.frequency_unit])}`} · 수집 ${esc(item.collected_at.slice(0, 10))} UTC</li>`
+    ).join("");
+    return `<details class="desk-help"><summary>${kind === "new" ? "다음 신규 후보" : "복습 후보"} · ${esc(row.title)} · ${Number(row.score).toFixed(1)}점</summary><ul>${signals}</ul>${evidence ? `<ul>${evidence}</ul>` : ""}</details>`;
+  }).join("");
+  return `<article class="desk-card premium-priority"><h2>LeetCode Premium 출제 제보</h2><p>${esc(summary)}</p>
+    ${data.latest_collected_at ? `<small class="muted">최근 자료 ${esc(data.latest_collected_at.slice(0, 10))} UTC${data.unmatched_problems ? ` · 현재 학습 목록 밖 ${Number(data.unmatched_problems)}문제` : ""}</small>` : ""}
+    <p class="muted">사용자 제보 기반의 추천 점수입니다. 같은 문제의 겹치는 기간은 회사별로 한 번만 반영합니다.</p>
+    ${recommendations}
+    <details class="desk-help"><summary>Companies 자료 가져오기</summary>
+      <p><a href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer">LeetCode 문제 목록 열기</a></p>
+      <p>로그인한 LeetCode Companies 화면에서 확인한 값으로 CSV 파일을 만들거나 아래에 붙여넣으세요. 회사·기간·수집 시각이 필요합니다. 기존 문제의 ID 또는 URL을 넣으면 제목과 난이도를 채웁니다. 빈도가 표시되지 않으면 빈도와 단위를 비워 두세요.</p>
+      <form id="company-evidence-import">
+        <label class="desk-field">CSV 파일<input name="file" type="file" accept=".csv,text/csv"></label>
+        <label class="desk-field">CSV 직접 입력<textarea name="csv" rows="4" maxlength="48000" spellcheck="false"></textarea></label>
+        <button type="button" class="text-button" id="company-csv-header" data-header="${esc(data.csv_header)}">CSV 헤더 넣기</button>
+        <p class="muted">기간 예시 <code>last_30_days</code>, <code>last_3_months</code>, <code>last_6_months</code>. 태그는 <code>|</code>로 구분하세요.</p>
+        <label><input name="confirmed" type="checkbox" required> Premium 화면에서 직접 확인한 값입니다.</label>
+        <div class="desk-actions"><button class="outline" type="submit">자료 가져오기</button></div>
+      </form>
+    </details>
+    <details class="desk-help"><summary>추천 가중치 설정</summary>
+      <form id="coding-priority-weights"><div class="feedback-grid">${Object.entries(priorityLabels).map(([key, label]) => `<label class="desk-field">${esc(label)} (%)<input name="${key}" type="number" value="${Number(data.weights[key])}" required min="0" max="100" step="1"></label>`).join("")}</div>
+      <p class="muted">합계 100%. 새 과제와 복습을 고를 때 적용합니다.</p>
+      <div class="desk-actions"><button class="outline" type="submit">가중치 저장</button><button class="text-button" type="button" id="coding-priority-reset">기본 가중치</button></div></form>
+    </details></article>`;
+}
+
+function wirePremiumPriority() {
+  const importer = $("company-evidence-import");
+  if (!importer) return;
+  const header = $("company-csv-header");
+  header.onclick = () => {
+    if (!importer.elements.csv.value.trim()) importer.elements.csv.value = header.dataset.header + "\n";
+    importer.elements.csv.focus();
+  };
+  importer.onsubmit = async (event) => {
+    event.preventDefault();
+    try {
+      const file = importer.elements.file.files[0];
+      if (file && file.size > 48_000) throw new Error("48KB 이하의 CSV를 올려주세요. 큰 파일은 나누어 가져올 수 있습니다.");
+      const csv = file ? await file.text() : importer.elements.csv.value;
+      await deskAction({action: "leetcode_company_import", room: "coding", csv,
+        confirmed: importer.elements.confirmed.checked}, "관측 자료를 저장했습니다.");
+    } catch (error) {
+      $("bench-status").textContent = error.message;
+    }
+  };
+  $("coding-priority-weights").onsubmit = (event) => {
+    event.preventDefault();
+    const weights = Object.fromEntries([...new FormData(event.currentTarget)]
+      .map(([key, value]) => [key, Number(value)]));
+    deskAction({action: "leetcode_priority_weights", room: "coding", weights}, "추천 가중치를 저장했습니다.");
+  };
+  $("coding-priority-reset").onclick = () =>
+    deskAction({action: "leetcode_priority_weights", room: "coding", reset: true}, "기본 가중치를 적용했습니다.");
+}
+
 function coachDesk(d) {
   const a = activeCoachAssignment(d);
   const lcSummary = d.room === "coding" && !a?.blind ? codingReviewCard(d) : "";
+  const premium = d.room === "coding" && !a?.blind ? premiumCompanyCard(d.coding_navigation?.premium_priority) : "";
   if (!a) {
     const design = d.track === "system_design";
-    return `<article class="desk-card"><span class="tag">TODAY</span><h2>${design && d.today_assignment?.completed ? "이번 주 인터뷰를 완료했습니다" : "이어갈 미완료 과제가 없습니다"}</h2><p>${design ? "새 인터뷰는 ISO 주당 하나만 열립니다. 추가 연습은 채팅의 /review로 짧게 진행하세요." : "<b>작업 이어가기</b>로 다음 새 문제를 열거나, 주제 목록과 스킵 기록에서 이어갈 문제를 선택하세요. 완료한 문제는 <b>복습하기</b>로 다시 연습할 수 있습니다."} 과제 배정은 학습 완료로 기록되지 않습니다.</p><div class="desk-actions"><button id="desk-plan" class="primary" ${!d.catalog_available ? "disabled" : ""}>${design ? "주간 인터뷰 열기" : "작업 이어가기"}</button>${!design && d.catalog_available ? codingReviewButtons(d) : ""}</div>${!d.catalog_available ? "<p>커리큘럼 카탈로그가 아직 설치되지 않았습니다.</p>" : ""}</article>` + (design ? "" : codingNavigationCard(d)) + lcSummary;
+    return `<article class="desk-card"><span class="tag">TODAY</span><h2>${design && d.today_assignment?.completed ? "이번 주 인터뷰를 완료했습니다" : "이어갈 미완료 과제가 없습니다"}</h2><p>${design ? "새 인터뷰는 ISO 주당 하나만 열립니다. 추가 연습은 채팅의 /review로 짧게 진행하세요." : "<b>작업 이어가기</b>로 다음 새 문제를 열거나, 주제 목록과 스킵 기록에서 이어갈 문제를 선택하세요. 완료한 문제는 <b>복습하기</b>로 다시 연습할 수 있습니다."} 과제 배정은 학습 완료로 기록되지 않습니다.</p><div class="desk-actions"><button id="desk-plan" class="primary" ${!d.catalog_available ? "disabled" : ""}>${design ? "주간 인터뷰 열기" : "작업 이어가기"}</button>${!design && d.catalog_available ? codingReviewButtons(d) : ""}</div>${!d.catalog_available ? "<p>커리큘럼 카탈로그가 아직 설치되지 않았습니다.</p>" : ""}</article>` + (design ? "" : codingNavigationCard(d)) + lcSummary + premium;
   }
   const item = a.item,
     coding = d.track === "coding",
@@ -356,7 +438,7 @@ function coachDesk(d) {
       [0, 1, 2, 3].map((n) => [n, String(n)]),
     )}
     <label class="desk-field">영어로 설명했나요?<select name="english_explained"><option value="">기록 안 함</option><option value="true">예</option><option value="false">아니오</option></select></label>
-    </div><label class="desk-field">배운 점 또는 실수<textarea name="lesson" required maxlength="16000" rows="4" placeholder="구체적인 경험을 남겨주세요."></textarea></label><button class="primary">결과 저장 · 완료 기록</button></form></article>` : `<article class="desk-card"><h2>면접 진행</h2><p><code>/answer</code>로 설계를 제출하고, 추가 질문에 답한 뒤 <code>/feedback</code>을 요청하세요. 피드백이 저장되면 <code>/solution</code>이 열립니다.</p><p class="muted">현재 단계: ${esc(a.phase || "problem")} · 저장된 추가 질문 ${(a.followups || []).length}개</p></article>`}` + lcSummary;
+    </div><label class="desk-field">배운 점 또는 실수<textarea name="lesson" required maxlength="16000" rows="4" placeholder="구체적인 경험을 남겨주세요."></textarea></label><button class="primary">결과 저장 · 완료 기록</button></form></article>` : `<article class="desk-card"><h2>면접 진행</h2><p><code>/answer</code>로 설계를 제출하고, 추가 질문에 답한 뒤 <code>/feedback</code>을 요청하세요. 피드백이 저장되면 <code>/solution</code>이 열립니다.</p><p class="muted">현재 단계: ${esc(a.phase || "problem")} · 저장된 추가 질문 ${(a.followups || []).length}개</p></article>`}` + lcSummary + premium;
 }
 function englishDesk(d) {
   return `<div class="desk-metrics"><div><b>${d.due_count}</b><span>오늘 복습할 카드</span></div><div><b>${d.total_cards}</b><span>전체 교정 카드</span></div></div><article class="desk-card"><h2>오늘의 영어 복습</h2><p class="muted">먼저 문장을 고쳐 말해보세요. 정답은 각 문장 바로 아래에 있습니다. 자기 채점 결과를 저장하면 다음 복습일이 바뀝니다.</p>${d.due.length ? d.due.map((c, i) => `<section class="srs-card"><span class="tag">${i + 1} · Box ${c.box} · ${esc(c.due)}</span><h3>${esc(c.wrong)}</h3><p class="srs-answer"><b>정답</b> ${esc(c.correct)}</p>${englishExplanation(c)}<div class="desk-actions"><button class="outline" data-srs="${i}" data-result="wrong">다시 연습할래요</button><button class="primary" data-srs="${i}" data-result="correct">맞혔어요</button></div></section>`).join("") : '<div class="empty">오늘 복습할 카드를 모두 마쳤습니다.</div>'}${d.due_count > 30 ? "<p>한 번에 30개씩 표시합니다. 복습하면 다음 카드가 나타납니다.</p>" : ""}</article>`;
@@ -507,6 +589,7 @@ function renderWorkbench(d) {
   $("bench-content").innerHTML =
     `<div class="workbench-grid"><div class="desk-main">${body}</div><aside class="desk-side">${editable ? `<article class="desk-card"><h2>${d.room === "interview" ? "내 답변 · 회고" : "작업실 노트"}</h2><form id="desk-note-form"><textarea id="desk-note" rows="10" maxlength="16000" required placeholder="오늘의 생각, 다음에 이어갈 내용을 남겨주세요.">${esc(draft ?? d.note)}</textarea><p class="muted">초안은 이 브라우저에 보관됩니다. 저장한 노트는 다른 기기에서도 이어볼 수 있습니다.</p><button class="primary">노트 저장</button></form></article>` : ""}${d.room === "coding" ? "" : `<article class="desk-card"><h2>최근 기록</h2>${d.recent.map((s, i) => `<button class="desk-history" data-desk-session="${i}"><b>${esc(s.title)}</b><small>${when(s.started_at)}</small></button>`).join("") || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>`}${activeCoachAssignment(d)?.blind ? "" : learningHistory(d)}${d.room === "coding" ? "" : `<article class="desk-card"><h2>작업실 활동</h2>${d.events.map((e) => `<div class="desk-event"><b>${esc({ note: "노트 저장", bookmark: "읽기 목록 추가", paper_read: "읽기 상태 변경" }[e.action] || e.action)}</b><small>${when(e.time)}</small>${e.note ? `<details><summary>이 버전 보기</summary><p class="saved-note">${esc(e.note)}</p></details>` : ""}</div>`).join("") || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article>`}</aside></div>${d.room === "coding" ? accountSettings : ""}`;
   if ($("account-settings")) loadAccountSettings(d.room);
+  wirePremiumPriority();
   if ($("leetcode-reconnect-settings")) $("leetcode-reconnect-settings").onclick = () => {
     const settings = $("account-settings");
     settings.scrollIntoView({ behavior: "smooth", block: "start" });

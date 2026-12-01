@@ -86,6 +86,8 @@ jobs:
       35-minute target, and canonical LeetCode link, with NeetCode when provided.
       Use Easy for introductions and Medium for main practice. Keep archived
       problems out of assignments, diagnostics and review.
+      The helper uses confirmed local Companies observations when available.
+      Treat them as user reports and keep bulk evidence in Jun.
       During representative coverage, stay in the current Core block. Preserve
       any weak-due suggestion via the separate workbench Review button. After the 54
       representatives, keep scheduling Core variants and Blind Review. Never

@@ -3,6 +3,16 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.59.0 — 2026-12-01 (minor: personalize Core with Premium company evidence)
+
+- Add owner-confirmed Companies CSV import and editable priority weights to
+  Jun. Store observations privately outside coach history. Use the current
+  David profile, Coding Coach schedule, Telegram group, and Observatory room.
+- Prefer recent, cross-company Core evidence alongside representative patterns
+  and learner performance. Collapse overlapping reports to one observation
+  per problem and company. Keep due dates, prerequisites, active assignments,
+  and the Easy/Medium curriculum rules.
+
 ## v1.58.2 — 2026-11-30 (patch: focus Jun on Easy and Medium)
 
 - Keep 54 Core representatives with 14 Easy introductions and 40 Medium

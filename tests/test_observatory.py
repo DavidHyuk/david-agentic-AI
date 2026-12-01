@@ -1649,3 +1649,31 @@ def test_workbench_hides_archived_hard_pending_and_preserves_skip_history(study_
     assert not data['pending'] and data['coding_navigation']['active_assignment'] is None
     assert data['coding_navigation']['skip_history'][0]['status'] == 'archived'
     assert path.read_bytes() == original
+
+
+def test_jun_premium_import_and_weights_use_private_local_store(study_store):
+    payload = {
+        'action': 'leetcode_company_import', 'room': 'coding',
+        'csv': 'problem_id,company,window,collected_at\n1,Meta,last_30_days,2026-09-01T08:00-07:00\n',
+        'confirmed': True,
+    }
+    with pytest.raises(ValueError):
+        study_store.study_action(payload | {'confirmed': False})
+    with pytest.raises(ValueError):
+        study_store.study_action(payload | {'room': 'hq'})
+    assert study_store.study_action(payload)['result']['added'] == 1
+    assert study_store.study_action(payload)['result']['unchanged'] == 1
+    local = study_store.home / 'data/interview/leetcode_company_evidence.json'
+    assert local.is_file() and local.stat().st_mode & 0o077 == 0
+    assert not (local.parent / 'coach_state.json').exists()
+    before = local.read_bytes()
+    with pytest.raises(ValueError):
+        study_store.study_action(payload | {'csv': payload['csv'] + 'not-an-id,Meta,last_30_days,bad\n'})
+    assert local.read_bytes() == before
+    observed = study_store.workbench('coding')['coding_navigation']['premium_priority']
+    assert observed['status'] == 'ready' and observed['matched_problems'] == 1
+    weights = observed['weights'] | {'frequency_recency': 35, 'cross_company': 15}
+    action = {'action': 'leetcode_priority_weights', 'room': 'coding'}
+    assert study_store.study_action(action | {'weights': weights})['result'] == weights
+    assert study_store.study_action(action | {'reset': True})['result'] == observed['weights']
+    assert not (local.parent / 'coach_state.json').exists()

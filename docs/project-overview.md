@@ -1133,6 +1133,14 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   Prefix Sum, Linked List, Backtracking은 각각 2개이며 주제를 직접 선택해 풉니다.
   **Deferred Curriculum**에서 Dynamic Programming은 비활성으로, Practical Coding은
   별도 실무형 트랙으로 표시합니다.
+- Jun의 **LeetCode Premium 출제 제보**에서 Companies 화면의 관측값을 CSV로
+  입력합니다. 관측값, 수집 시각, 기간과 설정은
+  `~/.hermes/data/interview/leetcode_company_evidence.json`에 저장합니다.
+  문제·회사별로 하나의 기간 관측만 사용하고 오래된 자료는 낮게 반영합니다.
+  Priority Score의 기본값은 빈도·최신성 30%, 공통 기업 20%, 대표성 20%,
+  취약점·복습 25%, 난이도 5%입니다. 신뢰 기준을 충족한 주제 사이에서는
+  출제 순서를 조정하며, 진행 중 과제와 Core 54문제의 완료 이력은 이어갑니다.
+  기존 David 프로필, Jun 작업실, Coding Coach 알림에 연결됩니다.
 - 적응형 복습의 초기 가중치는 Tree, Graph, Array / HashMap / String 각각 20%,
   Two Pointers와 Sliding Window 각각 10%, Heap 8%, Binary Search 7%,
   Stack / Queue 5%입니다. 엔진은 복습 경과 시간, 취약점, 독립 풀이율 및 힌트
@@ -1259,7 +1267,7 @@ ZIP 경로 격리·credential 오류 출력 방지 및 HQ source 상태 검증�
 Jun 사전 풀이 요약의 근거 변경·Accepted 코드 freshness·실패 보존·동시 실행
 잠금·background provider 경계 및 재인증 상태·실제 코드 필수 조건을 포함한
 원격 계정 재연결·CSRF 전달·동일 계정의 서버 cookie 갱신 검증까지 포함한
-현재 전체 테스트는 1,042 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
+현재 전체 테스트는 1,048 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
 현재 질문·근거 보존과 HQ 전체 문맥 검색 지시를 검증합니다.
 작업실 타이머의 시:분:초 표시와
 시간 경계·24시간 이상 누적·일시정지/재개·초기화 검증을 포함합니다.

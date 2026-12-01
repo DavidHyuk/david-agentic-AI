@@ -12,9 +12,12 @@ lock and atomic replacement.
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 from collections import Counter
+from contextlib import ExitStack
 from copy import deepcopy
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 import fcntl
 import json
 import os
@@ -278,31 +281,53 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
             'selected_topic': (coding_topic_by_item(catalog).get(active['item_id']) if active
                                else navigation.get('topic')),
             'previous_topic': navigation.get('previous_topic'),
-            'active_assignment': (active or {}).get('id')}
+            'active_assignment': (active or {}).get('id'),
+            'premium_priority': premium_priority_summary(state, catalog, today)}
 
 
-def select_new_coding(state: dict, catalog: dict, today: str, topic: str | None = None) -> dict:
+def select_new_coding(state: dict, catalog: dict, today: str, topic: str | None = None, *,
+                      follow_prerequisites: bool = False) -> dict:
     completed = coding_completed_ids(state, today)
     skipped = {row['item_id'] for row in coding_assignments(state, catalog, today) if row.get('skipped')}
     optional = topic in coding_topics(catalog, 'coding_optional')
     curriculum = catalog['coding_optional'] if optional else catalog['coding_curriculum']
-    candidate = next(((index, slot) for index, slot in enumerate(curriculum)
-                      if slot.get('problem') and slot['problem'] not in completed | skipped
-                      and (topic is None or slot['pattern_block'] == topic)), None)
-    if candidate is None:
+    remaining = [(index, slot) for index, slot in enumerate(curriculum)
+                 if slot.get('problem') and slot['problem'] not in completed | skipped
+                 and (topic is None or slot['pattern_block'] == topic)]
+    if not remaining:
         raise NoCodingProblems('새 문제가 없습니다. 다른 주제나 스킵 기록에서 문제를 선택하세요.')
-    index, slot = candidate
-    item_id = slot['problem']
+    index, slot = remaining[0]
     by_id = {row['id']: row for row in catalog['problems']}
     topic_ids = {row['problem'] for row in curriculum
                  if row.get('problem') and row.get('pattern_block') == topic}
-    missing = [item for item in by_id[item_id]['prerequisites']
-               if item not in completed | skipped and (topic is None or item in topic_ids)]
+
+    def missing_for(item_id):
+        return [item for item in by_id[item_id]['prerequisites']
+                if item not in completed | skipped
+                and (follow_prerequisites or topic is None or item in topic_ids)]
+
+    priority = {}
+    block = slot.get('pattern_block')
+    if not optional and block and priority_enabled(catalog, (row['problem'] for _, row in remaining)):
+        # Keep introductions ahead of Medium and respect ready prerequisites.
+        difficulty = by_id[slot['problem']]['difficulty']
+        ready = [(i, row) for i, row in remaining if row.get('pattern_block') == block
+                 and by_id[row['problem']]['difficulty'] == difficulty and not missing_for(row['problem'])]
+        if ready and priority_enabled(catalog, (row['problem'] for _, row in ready)):
+            mastery = core_mastery(state, catalog, today)[block]
+            need = topic_learner_need(mastery)
+            scored = [(priority_score(catalog, by_id[row['problem']], block, need,
+                                      coding_level_fit(by_id[row['problem']], mastery)), i, row)
+                      for i, row in ready]
+            details, index, slot = max(scored, key=lambda entry: (entry[0]['score'], -entry[1]))
+            priority = {'priority': details}
+    item_id = slot['problem']
+    missing = missing_for(item_id)
     if missing:
         return {'item_id': missing[0], 'reason': 'prerequisite practice',
                 'curriculum_slot': None, 'session_type': 'new'}
     return {'item_id': item_id, 'reason': 'next new curriculum item',
-            'curriculum_slot': None if optional else index, 'session_type': 'new'}
+            'curriculum_slot': None if optional else index, 'session_type': 'new', **priority}
 
 
 def coding_navigation_action(state: dict, catalog: dict, today: str, action: str,
@@ -725,6 +750,330 @@ def core_practice_ids(catalog: dict) -> set:
             | catalog.get('coding_variants', {}).keys())
 
 
+COMPANY_FIELDS = (
+    'problem_id', 'problem_url', 'title', 'difficulty', 'algorithm_tags',
+    'company', 'frequency', 'frequency_unit', 'window', 'window_label', 'collected_at',
+)
+WINDOW_LABELS = {
+    '30 days': 'last_30_days', 'last 30 days': 'last_30_days',
+    '3 months': 'last_3_months', 'last 3 months': 'last_3_months', '0-3 months': 'last_3_months',
+    '6 months': 'last_6_months', 'last 6 months': 'last_6_months', '0-6 months': 'last_6_months',
+    '6-12 months': '6_to_12_months', 'older than 6 months': 'older_than_6_months',
+    'all time': 'all_time',
+}
+
+
+def company_policy(catalog: dict) -> dict:
+    return catalog.get('coding_policy', {}).get('priority', {})
+
+
+def validate_priority_weights(values: dict, defaults: dict) -> dict:
+    if (not isinstance(values, dict) or values.keys() != defaults.keys()
+            or any(type(weight) is not int or weight < 0 for weight in values.values())
+            or sum(values.values()) != 100):
+        raise ValueError('추천 가중치는 다섯 항목의 0 이상 정수이며 합계가 100이어야 합니다.')
+    return values
+
+
+def load_company_store(path: Path, policy: dict) -> dict:
+    if not path.exists():
+        return {'version': 1, 'observations': {}}
+    data = json.loads(path.read_text())
+    if not isinstance(data, dict) or data.get('version') != 1 or not isinstance(data.get('observations'), dict):
+        raise ValueError('Premium 데이터 파일을 읽을 수 없습니다. 기존 파일을 보존합니다.')
+    if 'weights' in data:
+        validate_priority_weights(data['weights'], policy['weights'])
+    return data
+
+
+def evidence_datetime(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value)
+    return (parsed if parsed.tzinfo else parsed.replace(
+        tzinfo=ZoneInfo('America/Los_Angeles'))).astimezone(timezone.utc)
+
+
+def company_observations(text: str, catalog: dict, now: datetime) -> list:
+    """Validate owner-transcribed metadata. No browser session or network is used."""
+    policy = company_policy(catalog)
+    items = coding_problem_metadata(catalog)
+    by_id = {str(item['leetcode_id']): item for item in items}
+    by_url = {item['leetcode_url']: item for item in items}
+    names = {name.casefold(): name for name in policy['companies']} | policy['company_aliases']
+    reader = csv.DictReader(io.StringIO(text.lstrip('\ufeff')), strict=True)
+    fields = reader.fieldnames or []
+    required = {'company', 'window', 'collected_at'}
+    if (not required <= set(fields) or not {'problem_id', 'problem_url'} & set(fields)
+            or len(set(fields)) != len(fields) or not set(fields) <= set(COMPANY_FIELDS)):
+        raise ValueError('CSV 헤더에 company, window, collected_at, problem_id 또는 problem_url을 넣으세요.')
+    observations = []
+    for entry in reader:
+        try:
+            if None in entry:
+                raise ValueError('열 수가 헤더와 다릅니다.')
+            row = {key: (value or '').strip() for key, value in entry.items()}
+            url = row.get('problem_url', '')
+            if url:
+                parsed = urlsplit(url)
+                if (parsed.scheme != 'https' or parsed.netloc != 'leetcode.com'
+                        or not re.fullmatch(r'/problems/[a-z0-9-]+/?(?:description/?)?', parsed.path)):
+                    raise ValueError('LeetCode 문제 URL을 입력하세요.')
+                url = f"https://leetcode.com/problems/{parsed.path.split('/')[2]}/"
+            problem_id = row.get('problem_id', '')
+            if problem_id and not re.fullmatch(r'[1-9][0-9]{0,7}', problem_id):
+                raise ValueError('문제 ID는 양의 정수여야 합니다.')
+            known = by_id.get(problem_id) or by_url.get(url)
+            if known:
+                if ((problem_id and problem_id != str(known['leetcode_id']))
+                        or (url and url != known['leetcode_url'])):
+                    raise ValueError('문제 ID와 URL이 일치하지 않습니다.')
+                problem_id, url = str(known['leetcode_id']), known['leetcode_url']
+            title = row.get('title') or (known or {}).get('name')
+            difficulty = row.get('difficulty') or (known or {}).get('difficulty')
+            if (not (problem_id and url and title) or len(title) > 200
+                    or difficulty not in ('Easy', 'Medium', 'Hard')
+                    or (known and difficulty != known['difficulty'])):
+                raise ValueError('문제 ID, URL, 제목 및 표시된 난이도를 확인하세요.')
+            tags = list(dict.fromkeys(t.strip() for t in row.get('algorithm_tags', '').split('|') if t.strip()))
+            company = ' '.join(row['company'].split())
+            if (not company or len(company) > 80 or '://' in company or len(tags) > 30
+                    or any(len(tag) > 80 or not tag.isprintable() for tag in tags)
+                    or not title.isprintable()):
+                raise ValueError('회사명, 제목 또는 알고리즘 태그가 올바르지 않습니다.')
+            company = names.get(company.casefold(), company)
+            shown = row.get('window_label') or row['window']
+            token = row['window'].casefold().replace('–', '-').replace('—', '-')
+            window = WINDOW_LABELS.get(token, token if token in policy['windows'] else 'unknown')
+            if not shown or len(shown) > 80 or not shown.isprintable():
+                raise ValueError('출제 기간 표시를 입력하세요.')
+            value, unit = row.get('frequency', ''), row.get('frequency_unit', '')
+            if not value:
+                if unit:
+                    raise ValueError('빈도가 없으면 단위도 비워 두세요.')
+                frequency = None
+            else:
+                match = re.fullmatch(r'[0-9]{1,9}(?:\.[0-9]{1,6})?', value)
+                if not match or unit not in ('reports', 'score', 'rank'):
+                    raise ValueError('관측한 숫자와 단위 reports, score 또는 rank를 입력하세요.')
+                frequency = float(value)
+                if (unit == 'score' and frequency > 100
+                        or unit != 'score' and not frequency.is_integer()
+                        or unit == 'rank' and frequency < 1):
+                    raise ValueError('빈도 값이 단위 범위를 벗어났습니다.')
+            if not re.match(r'^\d{4}-\d\d-\d\d[T ]\d\d:\d\d', row['collected_at']):
+                raise ValueError('수집 시점을 날짜와 시각(ISO 8601)으로 입력하세요.')
+            try:
+                collected = evidence_datetime(row['collected_at'])
+            except ValueError:
+                raise ValueError('수집 시점을 날짜와 시각(ISO 8601)으로 입력하세요.') from None
+            if collected > now:
+                raise ValueError('미래의 수집 시점은 사용할 수 없습니다.')
+            observations.append({'problem_id': int(problem_id), 'problem_url': url, 'title': title,
+                                 'difficulty': difficulty, 'algorithm_tags': tags, 'company': company,
+                                 'frequency': frequency, 'frequency_unit': unit, 'window': window,
+                                 'window_label': shown, 'collected_at': collected.isoformat()})
+        except ValueError as exc:
+            raise ValueError(f'CSV {reader.line_num}행 · {exc}') from None
+        if len(observations) > 10000:
+            raise ValueError('한 번에 최대 10,000행을 가져올 수 있습니다.')
+    if not observations:
+        raise ValueError('가져올 관측 데이터가 없습니다.')
+    return observations
+
+
+def merge_company_observations(store: dict, observations: list) -> dict:
+    """Merge atomically by observation identity and reject conflicting retries."""
+    combined = dict(store['observations'])
+    new_count = 0
+    for row in observations:
+        key = json.dumps((row['problem_id'], row['company'].casefold(),
+                          row['window'], row['window_label'].casefold() if row['window'] == 'unknown' else '',
+                          row['collected_at']), separators=(',', ':'), ensure_ascii=False)
+        previous = combined.get(key)
+        if previous is not None and previous != row:
+            raise ValueError('같은 문제·회사·기간·수집 시점의 값이 충돌합니다.')
+        if previous is None:
+            combined[key] = row
+            new_count += 1
+    if len(combined) > 100_000:
+        raise ValueError('저장 가능한 관측 레코드 수를 초과했습니다.')
+    store['observations'] = combined
+    return {'added': new_count, 'unchanged': len(observations) - new_count}
+
+
+def company_priority_context(catalog: dict, store: dict, today: str) -> dict:
+    """Reduce overlapping views to a single weighted observation per problem and company."""
+    policy = company_policy(catalog)
+    day = date.fromisoformat(today)
+    active = {item['leetcode_id']: item for item in catalog['problems']}
+    core = core_practice_ids(catalog)
+    allowed = {name.casefold() for name in policy['companies']}
+    latest = {}
+    unmatched = set()
+    for row in store['observations'].values():
+        item = active.get(row['problem_id'])
+        if not item or item['leetcode_url'] != row['problem_url'] or item['difficulty'] != row['difficulty']:
+            unmatched.add(row['problem_id'])
+            continue
+        if item['id'] not in core:
+            continue
+        company = row['company'].casefold()
+        if company not in allowed:
+            continue
+        collected = evidence_datetime(row['collected_at'])
+        age = (day - collected.astimezone(ZoneInfo('America/Los_Angeles')).date()).days
+        if 0 <= age <= policy['max_snapshot_age_days']:
+            key = item['id'], company, row['window']
+            if key not in latest or collected > latest[key][0]:
+                latest[key] = collected, age, row
+    best = {}
+    for (item_id, company, window), (collected, age, row) in latest.items():
+        weight = policy['windows'].get(window, 0) * 2 ** (-age / policy['half_life_days'])
+        if not weight:
+            continue
+        rank = (weight, collected)
+        key = item_id, company
+        if key not in best or rank > best[key][0]:
+            best[key] = rank, row
+    grouped = {}
+    for (item_id, company), ((weight, _), row) in best.items():
+        if row['frequency'] == 0:
+            continue
+        grouped.setdefault(item_id, []).append((weight, row))
+    signals = {}
+    for item_id, evidence in grouped.items():
+        frequencies = []
+        for weight, row in evidence:
+            value = row['frequency']
+            if value is None:
+                continue
+            normalized = {'reports': value / (value + policy['report_reference']),
+                          'score': value / 100, 'rank': 1 / value}[row['frequency_unit']]
+            frequencies.append(weight * normalized)
+        signals[item_id] = {
+            'frequency_recency': sum(frequencies) / len(frequencies) if frequencies else None,
+            'cross_company': min(1., sum(weight for weight, _ in evidence) / policy['breadth_target']),
+            'companies': sorted(row['company'] for _, row in evidence),
+            'latest_collected_at': max(row['collected_at'] for _, row in evidence),
+            'evidence': [{k: row[k] for k in ('company', 'window_label', 'frequency',
+                                             'frequency_unit', 'collected_at')}
+                         for _, row in sorted(evidence, key=lambda pair: pair[0], reverse=True)],
+        }
+    return {
+        'weights': store.get('weights', policy['weights']), 'signals': signals,
+        'observation_count': len(store['observations']), 'unmatched_count': len(unmatched),
+        'latest_import': max((row['collected_at'] for row in store['observations'].values()), default=None),
+    }
+
+
+def priority_score(catalog: dict, item: dict, topic: str, need: float, fit: float) -> dict:
+    context = catalog.get('_company_priority', {})
+    policy = company_policy(catalog)
+    company = context.get('signals', {}).get(item['id'], {})
+    weights = context.get('weights', policy.get('weights', {}))
+    topic_weights = catalog['coding_policy']['core_review_weights']
+    representative = policy.get('representativeness', {}).get(
+        item['id'], .8 if item['id'] in catalog.get('coding_variants', {}) else .9)
+    pattern = .55 * topic_weights[topic] / max(topic_weights.values()) + .45 * representative
+    parts = {key: company.get(key) for key in ('frequency_recency', 'cross_company')}
+    parts.update(pattern=pattern, learner_need=need, level_fit=fit)
+    score = sum(weights.get(key, 0) * (value or 0) for key, value in parts.items())
+    return {'score': round(score, 3),
+            'components': {key: round(value, 3) if value is not None else None for key, value in parts.items()},
+            'companies': company.get('companies', []), 'latest_collected_at': company.get('latest_collected_at')}
+
+
+def has_company_signal(catalog: dict, item_ids) -> bool:
+    context = catalog.get('_company_priority', {})
+    keys = [key for key in ('frequency_recency', 'cross_company') if context.get('weights', {}).get(key)]
+    signals = context.get('signals', {})
+    return any(any(signals.get(item_id, {}).get(key) is not None for key in keys) for item_id in item_ids)
+
+
+def priority_enabled(catalog: dict, item_ids) -> bool:
+    weights = catalog.get('_company_priority', {}).get('weights', {})
+    defaults = company_policy(catalog).get('weights', {})
+    return any(weights.get(key, defaults.get(key)) != defaults.get(key)
+               for key in ('pattern', 'learner_need', 'level_fit')) or has_company_signal(catalog, item_ids)
+
+
+def topic_learner_need(evidence: dict) -> float:
+    rate = evidence.get('independent_rate')
+    return .5 if rate is None else .75 * (1 - rate) + .25 * (evidence['mean_hint_level'] or 0) / 3
+
+
+def coding_level_fit(item: dict, evidence: dict) -> float:
+    rate = evidence.get('independent_rate')
+    if item['difficulty'] == 'Easy':
+        return 1.0 if rate is None else 1.0 - .35 * rate
+    return .85 if rate is None else .8 + .2 * rate
+
+
+def evidence_topic_order(catalog: dict, topics: list) -> list:
+    """Only swap the positions of comparably covered topics."""
+    policy = company_policy(catalog)
+    signals = catalog.get('_company_priority', {}).get('signals', {})
+    weights = catalog.get('_company_priority', {}).get('weights', {})
+    rank = {}
+    for topic in topics:
+        ids = [slot['problem'] for slot in catalog['coding_curriculum'] if slot.get('pattern_block') == topic]
+        observed = [signals[item_id] for item_id in ids if item_id in signals]
+        companies = {company for row in observed for company in row['companies']}
+        if (observed and len(observed) >= policy['topic_min_problems']
+                and len(companies) >= policy['topic_min_companies']
+                and len(observed) / len(ids) >= policy['topic_min_coverage']):
+            rank[topic] = sum((row['frequency_recency'] or 0) * weights['frequency_recency']
+                              + row['cross_company'] * weights['cross_company'] for row in observed) / len(ids)
+    ranked = iter(sorted(rank, key=rank.__getitem__, reverse=True))
+    return [next(ranked) if topic in rank else topic for topic in topics]
+
+
+def premium_priority_summary(state: dict, catalog: dict, today: str) -> dict:
+    context = catalog.get('_company_priority', {})
+    signals = context.get('signals', {})
+    policy = company_policy(catalog)
+    summary = {
+        'status': ('unavailable' if context.get('invalid') else 'ready' if signals else
+                   'inactive' if context.get('observation_count') else 'empty'),
+        'weights': context.get('weights', policy.get('weights', {})),
+        'observation_count': context.get('observation_count', 0),
+        'matched_problems': len(signals),
+        'companies': len({company for row in signals.values() for company in row['companies']}),
+        'unmatched_problems': context.get('unmatched_count', 0),
+        'latest_collected_at': context.get('latest_import'),
+        'csv_header': ','.join(COMPANY_FIELDS),
+        'recommendations': {},
+    }
+    if not priority_enabled(catalog, signals):
+        return summary
+    items = {item['id']: item for item in catalog['problems']}
+    for kind in ('new', 'review'):
+        try:
+            recommendation = (select_item(state, catalog, 'coding', today, prefer_new=True)
+                              if kind == 'new' else select_core_review(state, catalog, today))
+        except NoCodingProblems:
+            continue
+        if 'priority' in recommendation:
+            item_id = recommendation['item_id']
+            summary['recommendations'][kind] = {
+                'title': items[item_id]['name'], **recommendation['priority'],
+                'evidence': signals.get(item_id, {}).get('evidence', []),
+            }
+    return summary
+
+
+def attach_company_priority(catalog: dict, path: Path, today: str, *, strict=False) -> dict:
+    policy = company_policy(catalog)
+    try:
+        store = load_company_store(path, policy)
+        catalog['_company_priority'] = company_priority_context(catalog, store, today)
+        return store
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, ZeroDivisionError):
+        catalog['_company_priority'] = {'invalid': True}
+        if strict:
+            raise ValueError('Premium 데이터 파일을 읽을 수 없습니다. 기존 파일을 보존합니다.') from None
+        return {}
+
+
 def select_core_review(state: dict, catalog: dict, today: str, *,
                        reason: str = 'requested review', blind: bool = False,
                        weak_due_only: bool = False) -> dict:
@@ -734,7 +1083,7 @@ def select_core_review(state: dict, catalog: dict, today: str, *,
     mastery = core_mastery(state, catalog, today)
     topics = coding_topic_by_item(catalog)
     weights = catalog.get('coding_policy', {}).get('core_review_weights', {})
-    order = {item['id']: item['recommended_order'] for item in catalog['problems']}
+    items = {item['id']: item for item in catalog['problems']}
     now = date.fromisoformat(today)
     ranked = []
     for item_id in eligible & latest.keys():
@@ -750,17 +1099,31 @@ def select_core_review(state: dict, catalog: dict, today: str, *,
         score = (weights.get(topic, 10) * (1 + elapsed / interval)
                  * (1 + (5 - confidence) / 5 + (not row['independent']) + row['hint_level'] / 3)
                  * (2 - (evidence.get('independent_rate') or 0) + (evidence.get('mean_hint_level') or 0) / 3))
-        ranked.append(((due, due and weak, score, -order[item_id]), item_id))
+        assistance = max(not row['independent'], row['hint_level'] / 3)
+        need = (.45 * min(1, elapsed / (2 * interval)) + .20 * (5 - confidence) / 4
+                + .20 * assistance + .15 * topic_learner_need(evidence))
+        ranked.append(((due, due and weak, score), item_id, need))
     if not weak_due_only:
         for item_id, row in state.get('external_coding', {}).items():
             if item_id in eligible and item_id not in latest and row['date'] <= today:
                 elapsed = (now - date.fromisoformat(row['date'])).days
-                ranked.append(((False, False, weights.get(topics[item_id], 10) * (1 + elapsed / 21),
-                                -order[item_id]), item_id))
+                ranked.append(((False, False, weights.get(topics[item_id], 10) * (1 + elapsed / 21)),
+                               item_id, .5 * min(1, elapsed / 21)))
     if not ranked:
         raise NoCodingProblems('복습할 핵심 문제 기록이 없습니다.')
-    return {'item_id': max(ranked)[1], 'reason': reason, 'curriculum_slot': None,
-            'session_type': 'review', **({'blind': True} if blind else {})}
+    use_priority = priority_enabled(catalog, (item_id for _, item_id, _ in ranked))
+    scores = {item_id: priority_score(catalog, items[item_id], topics[item_id], need,
+                                     coding_level_fit(items[item_id], mastery[topics[item_id]]))
+              for _, item_id, need in ranked} if use_priority else {}
+
+    def rank(entry):
+        (due, weak, old), item_id, _ = entry
+        return due, weak, scores.get(item_id, {}).get('score', 0), old, -items[item_id]['recommended_order']
+
+    _, item_id, _ = max(ranked, key=rank)
+    return {'item_id': item_id, 'reason': reason, 'curriculum_slot': None,
+            'session_type': 'review', **({'blind': True} if blind else {}),
+            **({'priority': scores[item_id]} if use_priority and not blind else {})}
 
 
 def select_core_variant(state: dict, catalog: dict, today: str, *,
@@ -777,17 +1140,28 @@ def select_core_variant(state: dict, catalog: dict, today: str, *,
     mastery = core_mastery(state, catalog, today)
     weights = catalog['coding_policy']['core_review_weights']
     presented = Counter(variants[item_id] for item_id in completed & variants.keys())
+    items = {item['id']: item for item in catalog['problems']}
+    scores = {}
+    if priority_enabled(catalog, candidates):
+        for item_id in candidates:
+            topic = variants[item_id]
+            need = topic_learner_need(mastery[topic]) / (1 + .25 * presented[topic])
+            scores[item_id] = priority_score(catalog, items[item_id], topic, need,
+                                             coding_level_fit(items[item_id], mastery[topic]))
 
     def priority(item_id):
         topic = variants[item_id]
         evidence = mastery[topic]
         rate = evidence['independent_rate']
-        return (weights[topic] * (2 - (rate if rate is not None else .5)
+        return (scores.get(item_id, {}).get('score', 0),
+                weights[topic] * (2 - (rate if rate is not None else .5)
                                   + (evidence['mean_hint_level'] or 0) / 3)
                 / (1 + presented[topic] + evidence['timed_variant_count']))
 
-    return {'item_id': max(candidates, key=priority), 'reason': 'new core variant',
-            'curriculum_slot': None, 'session_type': 'new', 'variant': True}
+    item_id = max(candidates, key=priority)
+    return {'item_id': item_id, 'reason': 'new core variant',
+            'curriculum_slot': None, 'session_type': 'new', 'variant': True,
+            **({'priority': scores[item_id]} if scores and diagnostic is None else {})}
 
 
 def diagnostic_day(day: date) -> bool:
@@ -871,12 +1245,16 @@ def select_item(state: dict, catalog: dict, track: str, today: str,
             pass
     if topic in core_topics:
         position = core_topics.index(topic)
-        topic_order = core_topics[position:] + core_topics[:position]
+        topic_order = [topic] + evidence_topic_order(catalog, core_topics[position + 1:] + core_topics[:position])
+        reordered = topic_order != core_topics[position:] + core_topics[:position]
     else:
-        topic_order = [None]
+        ranked_topics = evidence_topic_order(catalog, core_topics)
+        reordered = ranked_topics != core_topics
+        topic_order = ranked_topics if reordered else [None]
     for target in topic_order:
         try:
-            selection = select_new_coding(state, catalog, today, target)
+            selection = select_new_coding(state, catalog, today, target,
+                                          follow_prerequisites=reordered and target != topic)
         except NoCodingProblems:
             continue
         if selection['reason'] == 'next new curriculum item' and not (prefer_new or scheduled):
@@ -991,7 +1369,8 @@ def plan(state: dict, catalog: dict, track: str, today: str,
                       and (track != 'coding' or not review_assignment
                            or assignment['item_id'] in core_practice_ids(catalog))]
         if unfinished:
-            if not next_assignment:
+            if not next_assignment or (track == 'coding'
+                                       and priority_enabled(catalog, core_practice_ids(catalog))):
                 return unfinished[-1]
             expected = select_item(state, catalog, track, today, prefer_new=True)
             matching = [assignment for assignment in unfinished
@@ -1324,6 +1703,16 @@ def parse_args(argv=None) -> argparse.Namespace:
     follow_up.add_argument('--diagnostic', action='store_true', help='open an unseen Core Medium diagnostic')
     select.add_argument('--format', choices=('text', 'json'), default='text')
     sub.add_parser('coding-navigation')
+    sub.add_parser('company-evidence-status')
+    company_import = sub.add_parser('import-company-evidence')
+    source = company_import.add_mutually_exclusive_group(required=True)
+    source.add_argument('--file', type=Path)
+    source.add_argument('--stdin', action='store_true')
+    company_import.add_argument('--confirmed-premium', action='store_true', required=True)
+    weights = sub.add_parser('coding-priority-weights')
+    changes = weights.add_mutually_exclusive_group(required=True)
+    changes.add_argument('--stdin', action='store_true')
+    changes.add_argument('--reset', action='store_true')
     daily = sub.add_parser('career-plan')
     daily.add_argument('--format', choices=('text', 'json'), default='text')
     for command in ('coding-skip', 'coding-resume', 'coding-topic'):
@@ -1380,11 +1769,51 @@ def main(argv=None) -> int:
         catalog = json.loads(args.catalog.expanduser().read_text())
         path = args.state.expanduser()
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.with_suffix('.lock').open('a') as lock:
+        with ExitStack() as stack:
+            lock = stack.enter_context(path.with_suffix('.lock').open('a'))
             fcntl.flock(lock, fcntl.LOCK_EX)
             state = load_state(path)
             before = deepcopy(state)
-            if args.command == 'import-coding-history':
+            company_path = path.with_name('leetcode_company_evidence.json')
+            company_write = args.command in ('import-company-evidence', 'coding-priority-weights')
+            company_read = (args.command in ('coding-navigation', 'coding-topic', 'coding-skip',
+                                            'company-evidence-status', 'weekly')
+                            or args.command == 'plan' and args.track == 'coding')
+            if company_write:
+                company_lock = stack.enter_context(company_path.with_suffix('.lock').open('a'))
+                fcntl.flock(company_lock, fcntl.LOCK_EX)
+            if (company_write or company_read) and company_policy(catalog):
+                company_store = attach_company_priority(catalog, company_path, args.date, strict=company_write)
+            elif company_write:
+                raise ValueError('코딩 카탈로그에 추천 정책이 없습니다.')
+            if args.command == 'import-company-evidence':
+                if args.file and args.file.expanduser().stat().st_size > 2_000_000:
+                    raise ValueError('CSV는 최대 2MB입니다.')
+                data = (sys.stdin.read(2_000_001) if args.stdin
+                        else args.file.expanduser().read_text(encoding='utf-8-sig'))
+                if len(data.encode('utf-8')) > 2_000_000:
+                    raise ValueError('CSV는 최대 2MB입니다.')
+                observations = company_observations(data, catalog, datetime.now(timezone.utc))
+                result = merge_company_observations(company_store, observations)
+                if result['added']:
+                    save_state(company_path, company_store)
+                output = json.dumps(result, ensure_ascii=False)
+            elif args.command == 'coding-priority-weights':
+                defaults = company_policy(catalog)['weights']
+                if args.reset:
+                    if 'weights' in company_store:
+                        del company_store['weights']
+                        save_state(company_path, company_store)
+                    output = json.dumps(defaults)
+                else:
+                    weights = validate_priority_weights(json.loads(sys.stdin.read(4096)), defaults)
+                    if weights != company_store.get('weights', defaults):
+                        company_store['weights'] = weights
+                        save_state(company_path, company_store)
+                    output = json.dumps(weights)
+            elif args.command == 'company-evidence-status':
+                output = json.dumps(premium_priority_summary(state, catalog, args.date), ensure_ascii=False)
+            elif args.command == 'import-coding-history':
                 payload = json.loads(args.file.expanduser().read_text())
                 chat_id = payload['chat_id']
                 if not isinstance(chat_id, str) or not re.fullmatch(
@@ -1475,7 +1904,7 @@ def main(argv=None) -> int:
                 save_state(path, state)
         print(output)
         return 0
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, csv.Error) as exc:
         print(f'Interview coach error: {exc}', file=sys.stderr)
         return 1
 

@@ -2,7 +2,7 @@
 """Offline coach scheduling, evidence, hint gating, reporting, and staged CLI tests."""
 from collections import Counter
 from copy import deepcopy
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -910,3 +910,96 @@ def test_archived_hard_assignment_stays_in_history_and_is_replaced(catalog):
     assert row['problem'] == 'Minimum Window Substring' and row['hint_level'] == 2
     assert ip.select_core_review(state, catalog, day)['item_id'] != archived['item_id']
     assert ip.coding_navigation_snapshot(state, catalog, day)['core_completed'] == 4
+
+
+def test_company_import_normalizes_verified_windows_without_summing(catalog):
+    now = datetime(2026, 12, 1, 20, tzinfo=timezone.utc)
+    csv = ('problem_id,problem_url,company,frequency,frequency_unit,window,collected_at,algorithm_tags\n'
+           '1,,Facebook,20,reports,0–3 months,2026-12-01T08:00-08:00,Array|Hash Table\n'
+           '1,,Meta,200,reports,0–6 months,2026-12-01T08:00-08:00,\n'
+           ',https://leetcode.com/problems/two-sum/?envId=example,Google,,,last_30_days,2026-12-01T08:00-08:00,\n'
+           '1,,Amazon,100,score,6 months ago,2026-12-01T08:00-08:00,\n')
+    rows = ip.company_observations(csv, catalog, now)
+    assert rows[0]['company'] == 'Meta' and rows[0]['algorithm_tags'] == ['Array', 'Hash Table']
+    assert rows[0]['problem_url'] == rows[2]['problem_url'] == 'https://leetcode.com/problems/two-sum/'
+    assert rows[3]['window'] == 'unknown' and rows[3]['window_label'] == '6 months ago'
+    store = {'version': 1, 'observations': {}}
+    assert ip.merge_company_observations(store, rows)['added'] == 4
+    assert ip.merge_company_observations(store, rows) == {'added': 0, 'unchanged': 4}
+    signals = ip.company_priority_context(catalog, store, '2026-12-01')['signals']['two-sum']
+    assert signals['companies'] == ['Google', 'Meta']
+    assert signals['frequency_recency'] == pytest.approx(.9 * 20 / 30)
+    assert signals['cross_company'] == pytest.approx((1.0 + .9) / 4)
+    assert len(signals['evidence']) == 2
+    previous = deepcopy(store)
+    with pytest.raises(ValueError, match='값이 충돌'):
+        ip.merge_company_observations(store, [rows[1] | {'frequency': 10}])
+    assert store == previous
+    assert not ip.company_priority_context(catalog, store, '2028-01-01')['signals']
+
+
+def priority_fixture(catalog, observations, weights=None):
+    """Attach explicitly synthetic observations for an offline ranking test."""
+    items = {item['id']: item for item in catalog['problems']}
+    store = {'version': 1, 'observations': {}}
+    rows = []
+    for item_id, company, score in observations:
+        item = items[item_id]
+        rows.append({'problem_id': item['leetcode_id'], 'problem_url': item['leetcode_url'],
+                     'difficulty': item['difficulty'], 'company': company, 'frequency': score,
+                     'frequency_unit': 'score', 'window': 'last_30_days',
+                     'window_label': 'last 30 days', 'collected_at': '2026-12-01T16:00:00+00:00'})
+    ip.merge_company_observations(store, rows)
+    if weights:
+        store['weights'] = weights
+    catalog['_company_priority'] = ip.company_priority_context(catalog, store, '2026-12-01')
+
+
+def test_premium_ranks_ready_mediums_without_skipping_easy_or_mutating_history(catalog):
+    today = '2026-12-01'
+    state = ip.empty_state()
+    state['coding_navigation'] = {'topic': 'Sliding Window'}
+    item_id = 'maximum-number-of-vowels-in-a-substring-of-given-length'
+    priority_fixture(catalog, [(item_id, company, 100) for company in ('Google', 'Meta', 'NVIDIA')])
+    initial = ip.plan(state, catalog, 'coding', today, scheduled=True)
+    assert initial['item_id'] == 'best-time-to-buy-and-sell-stock'
+    ip.record_session(state, catalog, initial['id'], today, feedback())
+    before = deepcopy(state)
+    summary = ip.premium_priority_summary(state, catalog, today)
+    assert summary['recommendations']['new']['title'].startswith('Maximum Number of Vowels')
+    assert state == before
+    chosen = ip.plan(state, catalog, 'coding', '2026-12-02', next_assignment=True)
+    assert chosen['item_id'] == item_id
+    assert chosen['priority']['companies'] == ['Google', 'Meta', 'NVIDIA']
+
+
+def test_broad_coverage_can_reorder_topics_without_taking_over_explicit_topic(catalog):
+    today = '2026-12-01'
+    topics = ['HashMap', 'Sliding Window', 'Stack']
+    slots = catalog['coding_curriculum']
+    hashmap = [slot['problem'] for slot in slots if slot['pattern_block'] == 'HashMap'][:3]
+    stack = [slot['problem'] for slot in slots if slot['pattern_block'] == 'Stack'][:3]
+    full = [(item_id, company, 100) for item_id in stack for company in ('Meta', 'Google')]
+    partial = [(hashmap[0], 'Google', 20)]
+    priority_fixture(catalog, full + partial)
+    assert ip.evidence_topic_order(catalog, topics) == topics
+    priority_fixture(catalog, full + [(item_id, company, 20) for item_id in hashmap
+                                     for company in ('Google', 'Amazon')])
+    assert ip.evidence_topic_order(catalog, topics) == ['Stack', 'Sliding Window', 'HashMap']
+    state = ip.empty_state()
+    state['coding_navigation'] = {'topic': 'Sliding Window'}
+    assert ip.select_item(state, catalog, 'coding', today)['item_id'] == 'best-time-to-buy-and-sell-stock'
+
+
+def test_company_review_priority_preserves_due_gate_and_blind_boundary(catalog):
+    today = '2026-12-01'
+    state = ip.empty_state()
+    first = complete(state, catalog, '2026-11-28', confidence=1)
+    second = navigate(state, catalog, 'topic', topic='Graph', today='2026-11-30')
+    ip.record_session(state, catalog, second['id'], '2026-11-30', feedback())
+    priority_fixture(catalog, [(second['item_id'], company, 100) for company in ('Meta', 'Google', 'Uber')])
+    selected = ip.select_core_review(state, catalog, today)
+    assert selected['item_id'] == first['item_id']
+    blind = ip.select_core_review(state, catalog, today, blind=True)
+    assert blind['item_id'] == first['item_id'] and 'priority' not in blind
+    assert 'Pattern:' not in ip.render_message(blind | {'track': 'coding'}, catalog)

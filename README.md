@@ -904,6 +904,60 @@ coding, and system-design progress.
 
 ### Interview study coach
 
+#### LeetCode Premium company evidence
+
+Open **Jun → LeetCode Premium 출제 제보 → Companies 자료 가져오기** with
+your own LeetCode Companies page open in a regular browser. Paste a CSV or
+choose a CSV file, then confirm the values were visible in Premium. This
+feature processes owner-supplied metadata locally. The official LeetCode
+company lists use user survey reports and include recent 30-day, 3-month, and
+6-month views. These views can overlap.
+[LeetCode company list announcement](https://leetcode.com/discuss/post/8625241/company-lists-leveled-up-so-can-you-by-l-2e6e/)
+[LeetCode company grouping help](https://support.leetcode.com/hc/en-us/articles/360011985113-How-does-grouping-questions-by-company-work)
+
+For catalog questions, include either `problem_id` or `problem_url`, plus
+`company`, `window`, and the actual `collected_at` ISO date and time. Use an
+explicit UTC offset or local Pacific time. Jun fills in known title and
+difficulty. Put exact company evidence for one problem and time window in each
+row. The optional `algorithm_tags` field uses `|` between tags. Supported
+`frequency_unit` values are `reports` for a displayed count, `score` for a
+numeric 0–100 display score, and `rank` for an observed frequency ranking.
+Leave frequency and unit empty when the page only confirms membership.
+
+```csv
+problem_id,problem_url,title,difficulty,algorithm_tags,company,frequency,frequency_unit,window,window_label,collected_at
+```
+
+Use `last_30_days`, `last_3_months`, `last_6_months`, `6_to_12_months`,
+`older_than_6_months`, or `all_time` when that period is explicit. Use
+`unknown` with the exact `window_label` for ambiguous views, including a lone
+“6 months ago” label. These records are retained with no ranking contribution.
+Problems outside the curated list require the ID, URL, title, and difficulty
+and are stored for reference. Review and assignment eligibility use the active
+Core catalog.
+
+```bash
+python3 ~/.hermes/scripts/interview_progress.py import-company-evidence \
+  --file /path/to/companies.csv --confirmed-premium
+python3 ~/.hermes/scripts/interview_progress.py company-evidence-status
+```
+
+The importer keeps a private `~/.hermes/data/interview/leetcode_company_evidence.json`
+alongside the unchanged coach history layout. Set the five percentage weights
+in Jun's **추천 가중치 설정**. Defaults are 30 frequency and recency, 20 distinct
+companies, 20 pattern importance, 25 learner need, and 5 difficulty fit. The
+engine uses one recent observation per problem and company and decays older
+snapshots. Membership is usable for company breadth even if frequency is
+missing. Numeric values contribute to ranking after normalization. Report
+counts use `n / (n + 10)`, scores use `n / 100`, and ranks use `1 / n`.
+The defaults halve evidence weight after 90 days and exclude snapshots
+older than 365 days. The catalog controls recency, company scope, and the minimum evidence
+required for topic ordering. Topic promotion requires three measured questions,
+40% topic coverage, and at least two companies by default. Easy introductions,
+due dates, and in-progress assignments continue to guide eligibility.
+
+#### Daily interview preparation
+
 Open **Interview Lab** for the daily **75-minute coding, 65-minute MLE, and
 40-minute application or networking** plan. The Interview Telegram group gets
 the same time blocks at 07:00 Pacific. Reply with the block you want to start or

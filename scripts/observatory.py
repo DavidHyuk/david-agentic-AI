@@ -1137,6 +1137,21 @@ class Observatory:
             if not result.get('refresh_started'):
                 raise ValueError('계정 연결은 완료됐지만 코드 갱신을 시작하지 못했습니다. 잠시 후 새로고침하세요.')
             return {'saved': True, 'result': result}
+        if action in ('leetcode_company_import', 'leetcode_priority_weights'):
+            if body.get('room') != 'coding':
+                raise ValueError('Jun 작업실에서만 Premium 자료와 추천 가중치를 변경할 수 있습니다.')
+            args = ['--catalog', str(self.catalog_path()), '--date', today]
+            if action == 'leetcode_company_import':
+                if body.get('confirmed') is not True:
+                    raise ValueError('Premium 화면에서 확인한 자료인지 확인해 주세요.')
+                text = self.text_field(body, 'csv', maximum=48_000)
+                return {'saved': True, 'result': self.helper('interview_progress.py', [
+                    *args, 'import-company-evidence', '--stdin', '--confirmed-premium'], input_text=text)}
+            if body.get('reset') is True:
+                return {'saved': True, 'result': self.helper('interview_progress.py', [
+                    *args, 'coding-priority-weights', '--reset'])}
+            return {'saved': True, 'result': self.helper('interview_progress.py', [
+                *args, 'coding-priority-weights', '--stdin'], input_text=json.dumps(body.get('weights')))}
         if action in ('coding_skip', 'coding_resume', 'coding_topic'):
             if body.get('room') != 'coding':
                 raise ValueError('Jun 작업실에서만 문제를 스킵하거나 주제를 바꿀 수 있습니다.')

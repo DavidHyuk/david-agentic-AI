@@ -1,7 +1,7 @@
 ---
 name: interview-prep
 description: Drive David's Staff/Senior ML Engineer interview prep in Silicon Valley with company-aware drills, NeetCode/LeetCode foundations, practical coding strategy, and adaptive General/ML/Agent system design interviews.
-version: 1.10.1
+version: 1.11.0
 metadata:
   hermes:
     category: career
@@ -192,11 +192,32 @@ Mastery uses scored evidence. A topic meets the initial mastery criterion at
 independent solves within 35 minutes, and at least one such solve on a variant.
 An imported completion with unknown feedback contributes only to coverage.
 
+### Premium company evidence
+
+Use the local Priority Score when selecting Core practice and review. The initial
+weights are 30% frequency and recency, 20% distinct companies, 20% pattern
+representation, 25% learner need, and 5% level fit. Jun exposes source coverage
+and editable weights. Trust only owner-confirmed observations copied from the
+visible LeetCode Companies interface. The display is based on user reports.
+Keep collection dates and display periods distinct from individual interview dates.
+Leave missing statistics unknown. Never infer survey counts from a graph or
+generate evidence, and keep bulk records in the local Jun workbench.
+
+For source status, run
+`python3 ~/.hermes/scripts/interview_progress.py company-evidence-status`.
+Jun accepts a manually prepared CSV and retains overlapping windows as evidence.
+The ranking uses one window per problem and company. It prioritizes newer evidence,
+respects prerequisites and current assignments, and keeps due-review eligibility.
+The version-controlled catalog holds the default company scope, weights,
+recency factors and minimum topic coverage. Existing Core selection is used
+when usable company evidence and custom local weights are absent.
+
 ### Optional and deferred curricula
 
 Intervals / Sorting, Prefix Sum, Linked List, and Backtracking each have two
-optional problems. Offer an Optional topic after demonstrated Core mastery or
-when David asks. Start it only on explicit selection via `coding-topic`.
+optional problems. Offer an Optional topic after demonstrated Core mastery
+when David has time for extra study. Start it only on explicit selection via
+`coding-topic`.
 Optional problems have separate progress and never enter the scheduled pool.
 Dynamic Programming is disabled. Practical Coding remains a separate track.
 

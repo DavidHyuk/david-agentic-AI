@@ -101,3 +101,18 @@ def test_interview_lab_plan_shows_three_blocks_links_and_diagnostic_progress():
     assert '180분' in html and '15/54' in html and '2/3' in html
     assert '75분' in html and '65분' in html and '40분' in html
     assert 'data-open-desk="coding"' in html and 'data-open-desk="design"' in html
+
+
+def test_premium_card_discloses_missing_evidence_and_escapes_observation_labels():
+    weights = {'frequency_recency': 30, 'cross_company': 20, 'pattern': 20,
+               'learner_need': 25, 'level_fit': 5}
+    html = render('premiumCompanyCard', {
+        'status': 'ready', 'weights': weights, 'observation_count': 10, 'matched_problems': 2, 'companies': 3,
+        'csv_header': 'problem_id,company,window,collected_at',
+        'recommendations': {'new': {'title': 'A new problem', 'score': 42.3,
+            'components': {'frequency_recency': None, 'cross_company': .25},
+            'evidence': [{'company': 'Meta', 'window_label': '<tag>', 'frequency': None,
+                          'collected_at': '2026-12-01T01:00:00+00:00'}]}}})
+    assert 'CSV 파일' in html and '추천 가중치 설정' in html
+    assert '근거 없음' in html and '빈도 미표시' in html
+    assert '42.3점' in html and 'Meta' in html and '&lt;tag&gt;' in html and '<tag>' not in html
