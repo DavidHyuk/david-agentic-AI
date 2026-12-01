@@ -130,3 +130,19 @@ def test_export_dashboard_shows_scope_change_and_ranks_without_report_counts():
     assert 'Original → From Export' in html
     assert '선택할 수 없는 대상 기업 · NVIDIA' in html
     assert '다운로드한 원본 CSV 선택' in html and '갱신 간격' in html
+
+
+def test_company_dashboard_displays_archived_overlap_separately_from_recent_evidence():
+    html = render('premiumCompanyCard', {
+        'status': 'ready', 'weights': {'frequency_recency': 30, 'cross_company': 20,
+            'pattern': 20, 'learner_need': 25, 'level_fit': 5},
+        'observation_count': 1, 'matched_problems': 1, 'companies': 1,
+        'csv_header': 'problem_id', 'recommendations': {},
+        'public_reference': {'snapshot_on': '2026-05-24', 'companies': ['Meta', 'Apple'],
+                             'source': 'https://github.com/Raunak216/LcInterviewQs'},
+        'cross_company_shortlist': [{'url': 'https://leetcode.com/problems/longest-consecutive-sequence/',
+             'title': 'Longest Consecutive Sequence', 'score': 73, 'public_companies': ['Meta', 'Apple']}]})
+    assert '여러 기업에 공통인 Medium 후보' in html
+    assert '2026-05-24 공개 스냅샷 · 2개 회사' in html
+    assert '최근 유효 근거 1문제, 1개 회사' in html
+    assert 'Longest Consecutive Sequence' in html and '과거 목록 Meta, Apple' in html

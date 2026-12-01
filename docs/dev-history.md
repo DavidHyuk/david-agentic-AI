@@ -3,6 +3,18 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.61.0 — 2026-12-01 (minor: add dated cross-company corroboration to Jun)
+
+- Download and retain the pinned public CSVs for 14 additional target companies
+  and display their date and provenance in the existing Jun workbench. Use
+  time-decayed company membership to rerank eligible Core work and offer unseen
+  Medium candidates. Newer direct exports take precedence for the same company.
+- Replaced three unassigned Core representatives with Longest Palindromic
+  Substring, Find All Anagrams in a String, and Evaluate Division based on
+  Google export rank, cross-company support, and pattern fit. Retained the
+  original problems as variants and preserved 54 representatives, 14 Easy
+  and 40 Medium, with existing completions and review schedules.
+
 ## v1.60.0 — 2026-12-01 (minor: import Chrome company exports into Jun)
 
 - Accept the Extension's original downloads and retain their exact bytes. Track

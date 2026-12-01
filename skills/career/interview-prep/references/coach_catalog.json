@@ -318,7 +318,7 @@
       "prerequisites": [
         "valid-parentheses"
       ],
-      "recommended_order": 71,
+      "recommended_order": 70,
       "goal": "Solve Evaluate Reverse Polish Notation by recognizing and reproducing the Stack invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -360,7 +360,7 @@
       "prerequisites": [
         "valid-parentheses"
       ],
-      "recommended_order": 72,
+      "recommended_order": 71,
       "goal": "Solve Car Fleet by recognizing and reproducing the Stack invariant; explain boundary cases and time/space complexity."
     },
     {
@@ -648,7 +648,7 @@
         "number-of-islands"
       ],
       "goal": "Test whether neighbors can be separated into two groups across disconnected components.",
-      "recommended_order": 40
+      "recommended_order": 82
     },
     {
       "id": "shortest-path-in-binary-matrix",
@@ -835,7 +835,7 @@
         "permutation-in-string"
       ],
       "goal": "Find every matching start index, including overlapping matches.",
-      "recommended_order": 68
+      "recommended_order": 17
     },
     {
       "id": "next-greater-element-ii",
@@ -848,7 +848,7 @@
         "daily-temperatures"
       ],
       "goal": "Find the next larger value in a circular array.",
-      "recommended_order": 69
+      "recommended_order": 68
     },
     {
       "id": "decode-string",
@@ -861,7 +861,7 @@
         "valid-parentheses"
       ],
       "goal": "Expand nested repetition expressions and account for output size.",
-      "recommended_order": 70
+      "recommended_order": 69
     },
     {
       "id": "binary-tree-right-side-view",
@@ -874,7 +874,7 @@
         "binary-tree-level-order-traversal"
       ],
       "goal": "Return the nodes visible when looking at the tree from the right.",
-      "recommended_order": 73
+      "recommended_order": 72
     },
     {
       "id": "binary-tree-zigzag-level-order-traversal",
@@ -887,7 +887,7 @@
         "binary-tree-level-order-traversal"
       ],
       "goal": "Return each level in alternating left-to-right and right-to-left order.",
-      "recommended_order": 74
+      "recommended_order": 73
     },
     {
       "id": "01-matrix",
@@ -900,7 +900,7 @@
         "rotting-oranges"
       ],
       "goal": "Find the distance from each cell to its nearest zero.",
-      "recommended_order": 75
+      "recommended_order": 74
     },
     {
       "id": "surrounded-regions",
@@ -913,7 +913,7 @@
         "number-of-islands"
       ],
       "goal": "Update enclosed regions while retaining regions connected to a boundary.",
-      "recommended_order": 76
+      "recommended_order": 75
     },
     {
       "id": "reorganize-string",
@@ -926,7 +926,7 @@
         "task-scheduler"
       ],
       "goal": "Reorder letters to avoid equal adjacent characters and detect impossible cases.",
-      "recommended_order": 78
+      "recommended_order": 77
     },
     {
       "id": "find-first-and-last-position-of-element-in-sorted-array",
@@ -939,7 +939,7 @@
         "binary-search"
       ],
       "goal": "Find both boundary indices of a target that can occur repeatedly.",
-      "recommended_order": 79
+      "recommended_order": 78
     },
     {
       "id": "capacity-to-ship-packages-within-d-days",
@@ -952,7 +952,7 @@
         "koko-eating-bananas"
       ],
       "goal": "Find the smallest capacity that meets an ordered shipping deadline.",
-      "recommended_order": 80
+      "recommended_order": 79
     },
     {
       "id": "boats-to-save-people",
@@ -964,7 +964,7 @@
       "prerequisites": [
         "two-sum-ii-input-array-is-sorted"
       ],
-      "recommended_order": 12,
+      "recommended_order": 80,
       "goal": "Minimize how many two-person boats are needed under a weight limit. Explain when someone has to ride alone."
     },
     {
@@ -977,7 +977,7 @@
       "prerequisites": [
         "best-time-to-buy-and-sell-stock"
       ],
-      "recommended_order": 17,
+      "recommended_order": 81,
       "goal": "Count the most vowels in any substring of length k. Try k equal to 1 and to the full length."
     },
     {
@@ -1003,7 +1003,7 @@
       "prerequisites": [
         "kth-largest-element-in-a-stream"
       ],
-      "recommended_order": 77,
+      "recommended_order": 76,
       "goal": "Return the k most frequent words, breaking frequency ties alphabetically."
     },
     {
@@ -1068,6 +1068,32 @@
       "prerequisites": [],
       "recommended_order": 33,
       "goal": "Check whether two vertices are connected in an undirected graph. Include a cycle and a disconnected case."
+    },
+    {
+      "id": "longest-palindromic-substring",
+      "leetcode_id": 5,
+      "name": "Longest Palindromic Substring",
+      "pattern": "Two Pointers",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/longest-palindromic-substring/",
+      "prerequisites": [
+        "valid-palindrome"
+      ],
+      "goal": "Find the longest palindromic substring by expanding around centers. Cover both odd and even lengths.",
+      "recommended_order": 12
+    },
+    {
+      "id": "evaluate-division",
+      "leetcode_id": 399,
+      "name": "Evaluate Division",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/evaluate-division/",
+      "prerequisites": [
+        "clone-graph"
+      ],
+      "goal": "Answer ratio queries by traversing a weighted graph. Handle unknown variables and disconnected components.",
+      "recommended_order": 40
     }
   ],
   "coding_curriculum": [
@@ -1138,7 +1164,7 @@
       "block_size": 6
     },
     {
-      "problem": "boats-to-save-people",
+      "problem": "longest-palindromic-substring",
       "pattern_block": "Two Pointers",
       "block_index": 6,
       "block_size": 6
@@ -1168,7 +1194,7 @@
       "block_size": 6
     },
     {
-      "problem": "maximum-number-of-vowels-in-a-substring-of-given-length",
+      "problem": "find-all-anagrams-in-a-string",
       "pattern_block": "Sliding Window",
       "block_index": 5,
       "block_size": 6
@@ -1306,7 +1332,7 @@
       "block_size": 10
     },
     {
-      "problem": "is-graph-bipartite",
+      "problem": "evaluate-division",
       "pattern_block": "Graph",
       "block_index": 8,
       "block_size": 10
@@ -1529,7 +1555,13 @@
         "Microsoft",
         "NVIDIA"
       ],
-      "refresh_days": 14
+      "refresh_days": 14,
+      "public_reference": {
+        "source": "https://github.com/Raunak216/LcInterviewQs/tree/a09d3bae6ecf5420ae59e8886e0f9bf660717388",
+        "max_breadth_boost": 0.25,
+        "half_life_days": 180,
+        "max_age_days": 365
+      }
     }
   },
   "coding_optional": [
@@ -1588,7 +1620,6 @@
     "3sum-closest": "Two Pointers",
     "valid-palindrome-ii": "Two Pointers",
     "fruit-into-baskets": "Sliding Window",
-    "find-all-anagrams-in-a-string": "Sliding Window",
     "next-greater-element-ii": "Stack",
     "decode-string": "Stack",
     "evaluate-reverse-polish-notation": "Stack",
@@ -1600,7 +1631,10 @@
     "top-k-frequent-words": "Heap",
     "reorganize-string": "Heap",
     "find-first-and-last-position-of-element-in-sorted-array": "Binary Search",
-    "capacity-to-ship-packages-within-d-days": "Binary Search"
+    "capacity-to-ship-packages-within-d-days": "Binary Search",
+    "boats-to-save-people": "Two Pointers",
+    "maximum-number-of-vowels-in-a-substring-of-given-length": "Sliding Window",
+    "is-graph-bipartite": "Graph"
   },
   "coding_archive": [
     {

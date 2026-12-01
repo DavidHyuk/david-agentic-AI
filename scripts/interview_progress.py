@@ -284,7 +284,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
                                else navigation.get('topic')),
             'previous_topic': navigation.get('previous_topic'),
             'active_assignment': (active or {}).get('id'),
-            'premium_priority': premium_priority_summary(state, catalog, today)}
+            'premium_priority': premium_priority_summary(state, catalog, today, seen)}
 
 
 def select_new_coding(state: dict, catalog: dict, today: str, topic: str | None = None, *,
@@ -1161,6 +1161,7 @@ def company_priority_context(catalog: dict, store: dict, today: str) -> dict:
     core = core_practice_ids(catalog)
     allowed = {name.casefold() for name in company_settings(catalog, store)['companies']}
     exports = latest_company_exports(store, today)
+    corroboration = public_company_support(catalog, allowed, exports, today)
     latest = {}
     unmatched = set()
     for row in store['observations'].values():
@@ -1249,10 +1250,40 @@ def company_priority_context(catalog: dict, store: dict, today: str) -> dict:
         }
     return {
         'weights': store.get('weights', policy['weights']), 'signals': signals,
+        'public_support': corroboration,
         'observation_count': len(store['observations']) + exported_rows, 'unmatched_count': len(unmatched),
         'latest_import': max(export_dates + [row['collected_at'] for row in store['observations'].values()],
                              default=None),
     }
+
+
+def public_company_support(catalog: dict, allowed: set, exports: dict, today: str) -> dict:
+    """Use dated public lists only for conservative cross-company corroboration."""
+    source = catalog.get('_public_company_reference', {})
+    settings = company_policy(catalog).get('public_reference', {})
+    if not source or not settings:
+        return {}
+    age = (date.fromisoformat(today) - date.fromisoformat(source['snapshot_on'])).days
+    if not 0 <= age <= settings['max_age_days']:
+        return {}
+    current = {name for (name, _), row in exports.items()
+               if row['exported_on'] >= source['snapshot_on']
+               and (date.fromisoformat(today) - date.fromisoformat(row['exported_on'])).days
+               <= company_policy(catalog)['max_snapshot_age_days']}
+    scope = core_practice_ids(catalog)
+    support = {}
+    companies = []
+    for company, entry in source['companies'].items():
+        if company.casefold() in allowed - current:
+            companies.append(company)
+            period_weight = .5 if entry['period'] == 'all' else 1.0
+            for slug in scope.intersection(entry['problems']):
+                support.setdefault(slug, {})[company] = period_weight
+    confidence = 2 ** (-age / settings['half_life_days'])
+    return {'snapshot_on': source['snapshot_on'], 'source': source['source'], 'companies': sorted(companies),
+            'matches': {slug: {'companies': sorted(rows), 'breadth': settings['max_breadth_boost'] * confidence
+                               * min(1, sum(rows.values()) / company_policy(catalog)['breadth_target'])}
+                        for slug, rows in support.items()}}
 
 
 def priority_score(catalog: dict, item: dict, topic: str, need: float, fit: float) -> dict:
@@ -1265,18 +1296,24 @@ def priority_score(catalog: dict, item: dict, topic: str, need: float, fit: floa
         item['id'], .8 if item['id'] in catalog.get('coding_variants', {}) else .9)
     pattern = .55 * topic_weights[topic] / max(topic_weights.values()) + .45 * representative
     parts = {key: company.get(key) for key in ('frequency_recency', 'cross_company')}
+    reference = context.get('public_support', {}).get('matches', {}).get(item['id'], {})
+    if reference:
+        parts['cross_company'] = min(1., (parts['cross_company'] or 0) + reference['breadth'])
     parts.update(pattern=pattern, learner_need=need, level_fit=fit)
     score = sum(weights.get(key, 0) * (value or 0) for key, value in parts.items())
     return {'score': round(score, 3),
             'components': {key: round(value, 3) if value is not None else None for key, value in parts.items()},
-            'companies': company.get('companies', []), 'latest_collected_at': company.get('latest_collected_at')}
+            'companies': company.get('companies', []), 'latest_collected_at': company.get('latest_collected_at'),
+            **({'public_companies': reference['companies']} if reference else {})}
 
 
 def has_company_signal(catalog: dict, item_ids) -> bool:
     context = catalog.get('_company_priority', {})
     keys = [key for key in ('frequency_recency', 'cross_company') if context.get('weights', {}).get(key)]
     signals = context.get('signals', {})
-    return any(any(signals.get(item_id, {}).get(key) is not None for key in keys) for item_id in item_ids)
+    reference = context.get('public_support', {}).get('matches', {}) if 'cross_company' in keys else {}
+    return any(item_id in reference or any(signals.get(item_id, {}).get(key) is not None for key in keys)
+               for item_id in item_ids)
 
 
 def priority_enabled(catalog: dict, item_ids) -> bool:
@@ -1317,9 +1354,33 @@ def evidence_topic_order(catalog: dict, topics: list) -> list:
     return [next(ranked) if topic in rank else topic for topic in topics]
 
 
-def premium_priority_summary(state: dict, catalog: dict, today: str) -> dict:
+def public_company_shortlist(state: dict, catalog: dict, today: str, seen: frozenset) -> list:
+    context = catalog.get('_company_priority', {})
+    matches = context.get('public_support', {}).get('matches', {})
+    if not matches or not context['weights'].get('cross_company'):
+        return []
+    completed = coding_completed_ids(state, today) | seen
+    presented = {row['item_id'] for row in state['assignments'].values() if row['track'] == 'coding'
+                 and row['date'] <= today}
+    topics = coding_topic_by_item(catalog)
+    mastery = core_mastery(state, catalog, today)
+    candidates = []
+    for item in catalog['problems']:
+        slug = item['id']
+        if (slug not in matches or slug in completed | presented or item['difficulty'] != 'Medium'
+                or len(matches[slug]['companies']) < 2 or not set(item['prerequisites']) <= completed):
+            continue
+        topic = topics[slug]
+        fit = coding_level_fit(item, mastery[topic])
+        details = priority_score(catalog, item, topic, topic_learner_need(mastery[topic]), fit)
+        candidates.append({'title': item['name'], 'url': item['leetcode_url'], 'topic': topic, **details})
+    return sorted(candidates, key=lambda row: row['score'], reverse=True)[:5]
+
+
+def premium_priority_summary(state: dict, catalog: dict, today: str, seen: frozenset = frozenset()) -> dict:
     context = catalog.get('_company_priority', {})
     signals = context.get('signals', {})
+    reference = context.get('public_support', {})
     policy = company_policy(catalog)
     summary = {
         'status': ('unavailable' if context.get('invalid') else 'ready' if signals else
@@ -1333,8 +1394,10 @@ def premium_priority_summary(state: dict, catalog: dict, today: str) -> dict:
         'csv_header': ','.join(COMPANY_FIELDS),
         'recommendations': {},
         'exports': context.get('exports'),
+        'public_reference': {k: reference[k] for k in ('snapshot_on', 'source', 'companies')} if reference else None,
+        'cross_company_shortlist': public_company_shortlist(state, catalog, today, seen),
     }
-    if not priority_enabled(catalog, signals):
+    if not priority_enabled(catalog, signals.keys() | reference.get('matches', {}).keys()):
         return summary
     items = {item['id']: item for item in catalog['problems']}
     for kind in ('new', 'review'):
@@ -1352,8 +1415,26 @@ def premium_priority_summary(state: dict, catalog: dict, today: str) -> dict:
     return summary
 
 
+def read_public_company_reference(path: Path, policy: dict) -> dict:
+    try:
+        data = json.loads(path.read_text())
+        date.fromisoformat(data['snapshot_on'])
+        if (data['version'] != 1 or not isinstance(data['companies'], dict)
+                or data['source'] != policy.get('public_reference', {}).get('source')):
+            return {}
+        if any(not isinstance(row['problems'], list) or row['period'] not in ('all', 'six-months')
+               or not all(isinstance(item, str) for item in row['problems'])
+               for row in data['companies'].values()):
+            return {}
+        return data
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
 def attach_company_priority(catalog: dict, path: Path, today: str, *, strict=False) -> dict:
     policy = company_policy(catalog)
+    catalog['_public_company_reference'] = read_public_company_reference(
+        path.with_name('leetcode_public_company_reference.json'), policy)
     try:
         store = load_company_store(path, policy)
         catalog['_company_priority'] = company_priority_context(catalog, store, today)
@@ -2174,7 +2255,8 @@ def main(argv=None) -> int:
                         save_state(company_path, company_store)
                     output = json.dumps(weights)
             elif args.command == 'company-evidence-status':
-                output = json.dumps(premium_priority_summary(state, catalog, args.date), ensure_ascii=False)
+                seen = seen_leetcode_problems(path.with_name('leetcode_history.json'))
+                output = json.dumps(premium_priority_summary(state, catalog, args.date, seen), ensure_ascii=False)
             elif args.command == 'import-coding-history':
                 payload = json.loads(args.file.expanduser().read_text())
                 chat_id = payload['chat_id']
