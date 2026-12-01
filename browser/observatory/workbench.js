@@ -346,8 +346,11 @@ const observedCompanyFiles = new Set();
 function companyExportsCard(exports) {
   if (!exports) return "";
   const settings = exports.settings;
-  const available = new Set(exports.available_in_extension);
-  const unsupported = settings.companies.filter(company => !available.has(company));
+  const available = new Set(exports.available_in_extension.map(company => company.toLowerCase()));
+  const imported = new Set(exports.companies.map(company => company.toLowerCase()));
+  const unsupported = settings.companies.filter(company => !available.has(company.toLowerCase()));
+  const missingExports = settings.companies.filter(company =>
+    available.has(company.toLowerCase()) && !imported.has(company.toLowerCase()));
   const overdue = exports.refresh_due.map(row => row.company);
   const defaultWindow = exports.latest_lists?.find(row => row.company === settings.companies[0])?.window || "last_3_months";
   const changes = snapshot => ["new", "review"].map(kind => {
@@ -378,6 +381,7 @@ function companyExportsCard(exports) {
       </div><button class="outline">순위 보기</button></form><div id="company-top-results" aria-live="polite"></div>
     </details>
     <details class="desk-help"><summary>대상 기업과 갱신 간격</summary>
+      ${missingExports.length ? `<p class="muted">Export 가능 · 아직 등록된 CSV 없음 · ${esc(missingExports.join(", "))}</p>` : ""}
       ${unsupported.length ? `<p class="muted">이 Extension에서 선택할 수 없는 대상 기업 · ${esc(unsupported.join(", "))}</p>` : ""}
       <form id="company-export-settings"><label class="desk-field">회사 목록 (쉼표 구분)<textarea name="companies" rows="3" required>${esc(settings.companies.join(", "))}</textarea></label>
         <label class="desk-field">갱신 간격 (일)<input name="refresh_days" type="number" min="1" max="365" value="${Number(settings.refresh_days)}" required></label>

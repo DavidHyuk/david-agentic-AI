@@ -3,6 +3,12 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.61.2 — 2026-12-01 (patch: expand Jun's target company coverage)
+
+- Add TikTok, Bloomberg, and Pinterest to the default company list. Distinguish
+  supported companies awaiting a CSV from companies absent from the audited
+  extension. Keep reminder frequency and the existing direct-data ranking.
+
 ## v1.61.1 — 2026-12-01 (patch: restore direct Premium evidence for Jun)
 
 - Remove the dated public CSVs from recommendations and restore the three

@@ -1139,6 +1139,9 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   `leetcode-company-import`에서 15분마다 확인합니다. 다른 PC는 Jun에서 폴더를
   연결하거나 원본을 직접 등록할 수 있습니다. 기존 Jun room과 LeetCode Telegram을
   사용하며, 과거 스케줄 실행은 해당 작업실의 백그라운드 작업으로 분류합니다.
+- **대상 기업과 갱신 간격**은 Export 가능하지만 등록된 CSV가 없는 회사와
+  확장 프로그램에 없는 회사를 보여줍니다. 기본 대상에는 Airbnb, DoorDash,
+  TikTok, Bloomberg, Databricks, Stripe, Pinterest 등도 포함됩니다.
 - `interview_progress.py`는 파일명에서 회사·기간·Export 날짜를 읽고
   `title_slug,url,is_outdated` 행 순서와 전체 유효 문제 수를 정규화합니다.
   원본은 `company-exports/`, 등록 이력과 추천 전후는

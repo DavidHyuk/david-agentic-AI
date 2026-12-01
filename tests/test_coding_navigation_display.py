@@ -119,8 +119,9 @@ def test_premium_card_discloses_missing_evidence_and_escapes_observation_labels(
 
 
 def test_export_dashboard_shows_scope_change_and_ranks_without_report_counts():
-    html = render('companyExportsCard', {'settings': {'companies': ['Google', 'NVIDIA'], 'refresh_days': 14},
-        'available_in_extension': ['Google'], 'refresh_due': [{'company': 'Google'}], 'company_count': 1,
+    html = render('companyExportsCard', {'settings': {'companies': ['Google', 'tiktok', 'NVIDIA'], 'refresh_days': 14},
+        'available_in_extension': ['Google', 'TikTok'], 'companies': ['Google'],
+        'refresh_due': [{'company': 'Google'}], 'company_count': 1,
         'question_count': 20, 'total_imports': 1, 'latest_imports': [{'company': 'Google',
              'window': 'last_3_months', 'total_questions': 20, 'outdated_count': 1,
              'filename': 'leetcode_google-three-months_12012026.csv', 'exported_on': '2026-12-01',
@@ -128,5 +129,7 @@ def test_export_dashboard_shows_scope_change_and_ranks_without_report_counts():
                 'before': {'new': {'title': 'Original'}}, 'after': {'new': {'title': 'From Export'}}}}]})
     assert '활성 목록 1개 회사 · 20개 문제' in html
     assert 'Original → From Export' in html
+    assert '아직 등록된 CSV 없음 · tiktok' in html
+    assert '아직 등록된 CSV 없음 · Google' not in html
     assert '선택할 수 없는 대상 기업 · NVIDIA' in html
     assert '다운로드한 원본 CSV 선택' in html and '갱신 간격' in html

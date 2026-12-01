@@ -912,8 +912,12 @@ Chrome browser where you use Premium, install the Extension and choose
 **Google → 3 months → Get Questions**. Its save dialog names the file
 `leetcode_google-three-months_MMDDYYYY.csv`. Keep the original filename.
 Version 1.1 supports 30 days, 3 months, and 6 months. Its dropdown includes
-Google, Meta, Apple, Amazon, Microsoft, Uber, and LinkedIn. NVIDIA, OpenAI,
-Anthropic, Netflix, AMD, Intel, Qualcomm, and Zoox are absent from this version.
+Google, Meta, Apple, Amazon, Microsoft, Uber, LinkedIn, TikTok, Bloomberg,
+Airbnb, DoorDash, Oracle, Adobe, Salesforce, and Roblox. Under **대상 기업과
+갱신 간격**, Jun shows which selected companies are available to export and
+still missing a CSV, and which are absent from this extension. Companies
+such as Databricks, Stripe, and Pinterest can stay in the target list while
+their Premium company evidence is pending.
 [Chrome Web Store](https://chromewebstore.google.com/detail/leetcode-company-lists-ex/kfipolhfcgdkblcjgemkaejmecgnmien)
 [Audited popup](https://github.com/brillantewang/leetcode_company_lists_exporter/blob/d80e840e034c597cccc5a556f5804a7620986c4a/dist/popup.html)
 
