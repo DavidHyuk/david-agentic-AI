@@ -939,22 +939,11 @@ provides the ranking for each company and period. Active ranks use
 **대상 기업과 갱신 간격**. Refresh reminders use the latest available period for
 each configured primary company supported by the Extension.
 
-**여러 기업에 공통인 Medium 후보** uses the May 24, 2026 public CSV snapshot
-for 14 additional target companies. Jun downloads the published CSVs from
-the pinned GitHub revision and preserves the originals in
-`~/.hermes/data/interview/public-company-csv/`. Candidates are unseen Core
-Medium problems with ready prerequisites and support from at least two
-companies in the snapshot. Historical membership adds at most five points
-under the default scoring weights before age decay, and expires after 365 days.
-A newer direct export supersedes that company's historical membership.
-[Published company CSVs](https://github.com/Raunak216/LcInterviewQs/tree/a09d3bae6ecf5420ae59e8886e0f9bf660717388)
-
 ```bash
 python3 ~/.hermes/scripts/interview_progress.py scan-company-exports
 python3 ~/.hermes/scripts/interview_progress.py import-company-export --file /path/to/original-export.csv
 python3 ~/.hermes/scripts/interview_progress.py company-top --company Google --window last_3_months
 python3 ~/.hermes/scripts/interview_progress.py company-evidence-status
-python3 ~/.hermes/scripts/leetcode_public_reference.py
 ```
 
 **관측값 CSV 직접 입력** supports individually confirmed values. The official LeetCode

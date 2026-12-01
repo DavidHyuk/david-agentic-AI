@@ -3,6 +3,12 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.61.1 — 2026-12-01 (patch: restore direct Premium evidence for Jun)
+
+- Remove the dated public CSVs from recommendations and restore the three
+  Core slots changed using that source. Keep direct Chrome exports, the
+  folder import workflow, and existing learning state.
+
 ## v1.61.0 — 2026-12-01 (minor: add dated cross-company corroboration to Jun)
 
 - Download and retain the pinned public CSVs for 14 additional target companies

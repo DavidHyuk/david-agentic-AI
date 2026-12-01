@@ -13,7 +13,6 @@ from urllib.parse import urlparse
 import pytest
 
 import interview_progress as ip
-import leetcode_public_reference as public_reference
 import stage
 
 REPO = Path(__file__).resolve().parent.parent
@@ -97,7 +96,7 @@ def test_skip_last_problem_advances_to_next_topic(catalog):
     for _ in range(5):
         ip.record_session(state, catalog, current['id'], '2026-10-09', feedback())
         current = ip.plan(state, catalog, 'coding', '2026-10-09', next_assignment=True)
-    assert current['item_id'] == 'longest-palindromic-substring'
+    assert current['item_id'] == 'boats-to-save-people'
     following = navigate(state, catalog, 'skip', assignment=current['id'])
     assert following['pattern_block'] == 'Sliding Window'
     assert navigate(state, catalog, 'topic', topic='Two Pointers') is None
@@ -905,7 +904,7 @@ def test_archived_hard_assignment_stays_in_history_and_is_replaced(catalog):
     with pytest.raises(ValueError):
         navigate(state, catalog, 'resume', assignment=archived['id'], today=day)
     replacement = ip.plan(state, catalog, 'coding', day, scheduled=True)
-    assert replacement['item_id'] == 'find-all-anagrams-in-a-string'
+    assert replacement['item_id'] == 'maximum-number-of-vowels-in-a-substring-of-given-length'
     assert archived == original and navigation['core_completed'] == 4
     row = ip.record_session(state, catalog, archived['id'], day, feedback())
     assert row['problem'] == 'Minimum Window Substring' and row['hint_level'] == 2
@@ -960,14 +959,14 @@ def test_premium_ranks_ready_mediums_without_skipping_easy_or_mutating_history(c
     today = '2026-12-01'
     state = ip.empty_state()
     state['coding_navigation'] = {'topic': 'Sliding Window'}
-    item_id = 'permutation-in-string'
+    item_id = 'maximum-number-of-vowels-in-a-substring-of-given-length'
     priority_fixture(catalog, [(item_id, company, 100) for company in ('Google', 'Meta', 'NVIDIA')])
     initial = ip.plan(state, catalog, 'coding', today, scheduled=True)
     assert initial['item_id'] == 'best-time-to-buy-and-sell-stock'
     ip.record_session(state, catalog, initial['id'], today, feedback())
     before = deepcopy(state)
     summary = ip.premium_priority_summary(state, catalog, today)
-    assert summary['recommendations']['new']['title'] == 'Permutation in String'
+    assert summary['recommendations']['new']['title'].startswith('Maximum Number of Vowels')
     assert state == before
     chosen = ip.plan(state, catalog, 'coding', '2026-12-02', next_assignment=True)
     assert chosen['item_id'] == item_id
@@ -1021,7 +1020,7 @@ def test_extension_google_three_months_import_rank_and_study_history(tmp_path, c
     source_catalog = tmp_path / 'catalog.json'
     source_catalog.write_text(json.dumps(catalog))
     source = tmp_path / 'leetcode_google-three-months_12012026.csv'
-    slug = 'permutation-in-string'
+    slug = 'maximum-number-of-vowels-in-a-substring-of-given-length'
     raw = b'\xef\xbb\xbf' + extension_csv((slug, ''), ('fruit-into-baskets', ''),
                                                ('minimum-window-substring', 'T'))
     source.write_bytes(raw)
@@ -1106,48 +1105,3 @@ def test_extension_company_alias_and_settings(catalog):
         ip.company_export_filename('leetcode_google-three-months_12022026.csv', catalog, store, '2026-12-01')
     with pytest.raises(ValueError):
         ip.parse_company_export(extension_csv(('two-sum', ''), ('two-sum', 'T')))
-
-
-def test_public_company_csv_extracts_unique_leetcode_membership(monkeypatch, tmp_path):
-    csv = (b'ID,URL,Difficulty\n1,https://leetcode.com/problems/two-sum/,Easy\n'
-           b'1,https://leetcode.com/problems/two-sum,Easy\n')
-    monkeypatch.setattr(public_reference.subprocess, 'check_output', lambda *args, **kwargs: csv)
-    company, raw, metadata = public_reference.read_list(tmp_path, 'Meta', 'six-months')
-    assert (company, raw) == ('Meta', csv)
-    assert metadata['total'] == 1 and metadata['problems'] == ['two-sum']
-    assert metadata['path'] == 'meta/six-months.csv'
-
-    csv = csv.replace(b'https://leetcode.com/', b'https://example.org/')
-    with pytest.raises(ValueError, match='invalid problem URL'):
-        public_reference.read_list(tmp_path, 'Meta', 'six-months')
-
-
-def test_public_company_reference_is_separate_bounded_and_replaced_by_fresh_export(catalog):
-    today = '2026-12-01'
-    source = ip.company_policy(catalog)['public_reference']['source']
-    catalog['_public_company_reference'] = {'snapshot_on': '2026-05-24', 'source': source, 'companies': {
-        'Meta': {'period': 'six-months', 'problems': ['two-sum', 'longest-consecutive-sequence']},
-        'Apple': {'period': 'six-months', 'problems': ['longest-consecutive-sequence']},
-        'Amazon': {'period': 'six-months', 'problems': ['longest-consecutive-sequence']},
-        'Anthropic': {'period': 'all', 'problems': ['two-sum']}}}
-    store = {'observations': {}, 'exports': {
-        'meta': {'company': 'Meta', 'window': 'last_6_months', 'exported_on': today,
-                 'imported_at': '2026-12-01T16:00:00+00:00', 'total_questions': 1,
-                 'data_source': ip.EXPORT_SOURCE,
-                 'rows': [{'slug': 'two-sum', 'company_rank': 1, 'is_outdated': False}]}}}
-    context = ip.company_priority_context(catalog, store, today)
-    catalog['_company_priority'] = context
-    assert context['observation_count'] == 1 and context['signals']['two-sum']['companies'] == ['Meta']
-    assert context['public_support']['matches']['two-sum']['companies'] == ['Anthropic']
-    assert context['public_support']['matches']['longest-consecutive-sequence']['companies'] == ['Amazon', 'Apple']
-    assert ip.evidence_topic_order(catalog, ['HashMap', 'Graph']) == ['HashMap', 'Graph']
-    state = ip.empty_state()
-    state['external_coding'] = {'contains-duplicate': {'date': '2026-11-30'}}
-    summary = ip.premium_priority_summary(state, catalog, today)
-    row = summary['cross_company_shortlist'][0]
-    assert row['title'] == 'Longest Consecutive Sequence' and row['companies'] == []
-    assert row['components']['frequency_recency'] is None
-    assert 0 < row['components']['cross_company'] < .25
-    assert ip.premium_priority_summary(state, catalog, today,
-                                      frozenset({'longest-consecutive-sequence'}))['cross_company_shortlist'] == []
-    assert not ip.company_priority_context(catalog, store, '2027-12-01')['public_support']

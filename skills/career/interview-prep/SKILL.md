@@ -1,7 +1,7 @@
 ---
 name: interview-prep
 description: Drive David's Staff/Senior ML Engineer interview prep in Silicon Valley with company-aware drills, NeetCode/LeetCode foundations, practical coding strategy, and adaptive General/ML/Agent system design interviews.
-version: 1.13.0
+version: 1.13.1
 metadata:
   hermes:
     category: career
@@ -202,6 +202,8 @@ visible LeetCode Companies interface. The display is based on user reports.
 Keep collection dates and display periods distinct from individual interview dates.
 Leave missing statistics unknown. Never infer survey counts from a graph or
 generate evidence, and keep bulk records in the local Jun workbench.
+Use the account's direct Premium exports for company-ranked recommendations
+and report the available company and period coverage from the import status.
 
 Use the existing `interview_progress.py` helper in the Jun workflow.
 
@@ -226,13 +228,6 @@ newest available list and a configurable interval, initially 14 days.
 The version-controlled catalog holds the default company scope, weights,
 recency factors and minimum topic coverage. Existing Core selection is used
 when usable company evidence and custom local weights are absent.
-
-Jun also uses a dated public company CSV snapshot as corroboration. Read its
-date and company coverage from `public_reference` in `company-evidence-status`.
-Use `cross_company_shortlist` for new Core Mediums when prerequisites are ready.
-Describe public membership as historical, and attribute current rankings
-and report counts only to direct evidence. Jun ages out the snapshot and uses a
-newer direct export in place of historical membership for the same company.
 
 ### Optional and deferred curricula
 

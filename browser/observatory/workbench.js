@@ -532,9 +532,7 @@ function premiumCompanyCard(data) {
     inactive: "추천에 쓸 최신 근거가 없습니다. 기존 Core 순서와 복습 기록으로 추천합니다.",
     unavailable: "저장된 Premium 자료를 읽지 못했습니다. 기존 Core 순서와 복습 기록으로 추천합니다.",
   };
-  const summary = (data.public_reference && data.status === "empty")
-    ? "직접 등록한 Premium 자료가 없습니다. 날짜가 확인된 공개 회사 자료를 함께 참고합니다."
-    : statuses[data.status] || `Premium 관측 ${Number(data.observation_count)}건 · 최근 유효 근거 ${Number(data.matched_problems)}문제, ${Number(data.companies)}개 회사`;
+  const summary = statuses[data.status] || `관측 ${Number(data.observation_count)}건 · 최근 유효 근거 ${Number(data.matched_problems)}문제, ${Number(data.companies)}개 회사`;
   const recommendations = Object.entries(data.recommendations || {}).map(([kind, row]) => {
     const signals = Object.entries(priorityLabels).map(([key, label]) => {
       const value = row.components[key];
@@ -545,18 +543,12 @@ function premiumCompanyCard(data) {
     const evidence = (row.evidence || []).map((item) =>
       `<li>${esc(item.company)} · ${esc(item.window_label)} · ${item.company_rank ? `순위 ${Number(item.company_rank)}/${Number(item.total_questions)}` : item.frequency == null ? "빈도 미표시" : `${Number(item.frequency)} ${esc(units[item.frequency_unit])}`} · ${item.exported_on ? `Export ${esc(item.exported_on)}` : `수집 ${esc(item.collected_at.slice(0, 10))} UTC`}</li>`
     ).join("");
-    return `<details class="desk-help"><summary>${kind === "new" ? "다음 신규 후보" : "복습 후보"} · ${esc(row.title)} · ${Number(row.score).toFixed(1)}점</summary><ul>${signals}</ul>${evidence ? `<ul>${evidence}</ul>` : ""}${row.public_companies?.length ? `<p class="muted">공개 과거 목록 · ${esc(row.public_companies.join(", "))}</p>` : ""}</details>`;
+    return `<details class="desk-help"><summary>${kind === "new" ? "다음 신규 후보" : "복습 후보"} · ${esc(row.title)} · ${Number(row.score).toFixed(1)}점</summary><ul>${signals}</ul>${evidence ? `<ul>${evidence}</ul>` : ""}</details>`;
   }).join("");
-  const shortlist = (data.cross_company_shortlist || []).map(row => `<li>${safeLink(row.url, row.title)} · ${Number(row.score).toFixed(1)}점
-    <small class="muted"> · 과거 목록 ${esc(row.public_companies.join(", "))}</small></li>`).join("");
   return `<article class="desk-card premium-priority"><h2>LeetCode Premium 출제 제보</h2><p>${esc(summary)}</p>
     ${data.latest_collected_at ? `<small class="muted">최근 자료 ${esc(data.latest_collected_at.slice(0, 10))} UTC${data.unmatched_problems ? ` · 현재 학습 목록 밖 ${Number(data.unmatched_problems)}문제` : ""}</small>` : ""}
     <p class="muted">사용자 제보 기반의 추천 점수입니다. 같은 문제의 겹치는 기간은 회사별로 한 번만 반영합니다.</p>
     ${recommendations}
-    ${data.public_reference ? `<details class="desk-help"><summary>여러 기업에 공통인 Medium 후보</summary>
-      <p class="muted">${esc(data.public_reference.snapshot_on)} 공개 스냅샷 · ${data.public_reference.companies.length}개 회사 · 과거 공통 출제 참고</p>
-      ${shortlist ? `<ol>${shortlist}</ol>` : '<p class="muted">현재 선행 과제를 충족한 새 공통 후보가 없습니다.</p>'}
-      ${safeLink(data.public_reference.source, "공개 자료 출처")}</details>` : ""}
     ${companyExportsCard(data.exports)}
     <details class="desk-help"><summary>관측값 CSV 직접 입력</summary>
       <p><a href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer">LeetCode 문제 목록 열기</a></p>
