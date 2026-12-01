@@ -943,6 +943,12 @@ provides the ranking for each company and period. Active ranks use
 **대상 기업과 갱신 간격**. Refresh reminders use the latest available period for
 each configured primary company supported by the Extension.
 
+The 54 Core slots form the base curriculum. Imported ranks inform both the
+practice queue and deliberate reviews of the representative problems. When
+updating the curriculum, keep existing assignments and compare company
+coverage, normalized rank, and the patterns each exercise teaches. Displaced
+representatives remain available as Core variants.
+
 ```bash
 python3 ~/.hermes/scripts/interview_progress.py scan-company-exports
 python3 ~/.hermes/scripts/interview_progress.py import-company-export --file /path/to/original-export.csv

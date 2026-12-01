@@ -3,6 +3,14 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.61.3 — 2026-12-01 (patch: refresh seven Core representatives using direct Premium exports)
+
+- Compare same-period Premium exports across 14 companies using company
+  coverage, rank normalized by list size, and algorithm pattern coverage.
+  Update seven unassigned Medium slots in Two Pointers, Sliding Window,
+  Tree, Graph, Heap, and Binary Search. Retain the displaced problems as
+  variants and keep the 54 representatives and the 14 Easy / 40 Medium split.
+
 ## v1.61.2 — 2026-12-01 (patch: expand Jun's target company coverage)
 
 - Add TikTok, Bloomberg, and Pinterest to the default company list. Distinguish

@@ -96,7 +96,7 @@ def test_skip_last_problem_advances_to_next_topic(catalog):
     for _ in range(5):
         ip.record_session(state, catalog, current['id'], '2026-10-09', feedback())
         current = ip.plan(state, catalog, 'coding', '2026-10-09', next_assignment=True)
-    assert current['item_id'] == 'boats-to-save-people'
+    assert current['item_id'] == 'longest-palindromic-substring'
     following = navigate(state, catalog, 'skip', assignment=current['id'])
     assert following['pattern_block'] == 'Sliding Window'
     assert navigate(state, catalog, 'topic', topic='Two Pointers') is None
@@ -332,6 +332,12 @@ def test_catalog_is_ordered_and_links_are_problem_specific(catalog):
     core = {slot['problem'] for slot in catalog['coding_curriculum']}
     optional = {slot['problem'] for slot in catalog['coding_optional']}
     assert len(core) == 54 and len(optional) == 8
+    assert {'longest-palindromic-substring', 'minimum-size-subarray-sum',
+            'binary-tree-right-side-view', 'surrounded-regions', 'evaluate-division',
+            'meeting-rooms-ii', 'find-first-and-last-position-of-element-in-sorted-array'} <= core
+    assert {'boats-to-save-people', 'maximum-number-of-vowels-in-a-substring-of-given-length',
+            'count-good-nodes-in-binary-tree', 'pacific-atlantic-water-flow', 'is-graph-bipartite',
+            'design-twitter', 'find-minimum-in-rotated-sorted-array'} <= catalog['coding_variants'].keys()
     core_difficulty = Counter(item['difficulty'] for item in catalog['problems'] if item['id'] in core)
     assert core_difficulty == {'Easy': 14, 'Medium': 40}
     assert not ip.archived_coding_ids(catalog) & seen
@@ -904,7 +910,7 @@ def test_archived_hard_assignment_stays_in_history_and_is_replaced(catalog):
     with pytest.raises(ValueError):
         navigate(state, catalog, 'resume', assignment=archived['id'], today=day)
     replacement = ip.plan(state, catalog, 'coding', day, scheduled=True)
-    assert replacement['item_id'] == 'maximum-number-of-vowels-in-a-substring-of-given-length'
+    assert replacement['item_id'] == 'minimum-size-subarray-sum'
     assert archived == original and navigation['core_completed'] == 4
     row = ip.record_session(state, catalog, archived['id'], day, feedback())
     assert row['problem'] == 'Minimum Window Substring' and row['hint_level'] == 2
@@ -959,14 +965,14 @@ def test_premium_ranks_ready_mediums_without_skipping_easy_or_mutating_history(c
     today = '2026-12-01'
     state = ip.empty_state()
     state['coding_navigation'] = {'topic': 'Sliding Window'}
-    item_id = 'maximum-number-of-vowels-in-a-substring-of-given-length'
+    item_id = 'minimum-size-subarray-sum'
     priority_fixture(catalog, [(item_id, company, 100) for company in ('Google', 'Meta', 'NVIDIA')])
     initial = ip.plan(state, catalog, 'coding', today, scheduled=True)
     assert initial['item_id'] == 'best-time-to-buy-and-sell-stock'
     ip.record_session(state, catalog, initial['id'], today, feedback())
     before = deepcopy(state)
     summary = ip.premium_priority_summary(state, catalog, today)
-    assert summary['recommendations']['new']['title'].startswith('Maximum Number of Vowels')
+    assert summary['recommendations']['new']['title'] == 'Minimum Size Subarray Sum'
     assert state == before
     chosen = ip.plan(state, catalog, 'coding', '2026-12-02', next_assignment=True)
     assert chosen['item_id'] == item_id
@@ -1020,7 +1026,7 @@ def test_extension_google_three_months_import_rank_and_study_history(tmp_path, c
     source_catalog = tmp_path / 'catalog.json'
     source_catalog.write_text(json.dumps(catalog))
     source = tmp_path / 'leetcode_google-three-months_12012026.csv'
-    slug = 'maximum-number-of-vowels-in-a-substring-of-given-length'
+    slug = 'minimum-size-subarray-sum'
     raw = b'\xef\xbb\xbf' + extension_csv((slug, ''), ('fruit-into-baskets', ''),
                                                ('minimum-window-substring', 'T'))
     source.write_bytes(raw)
