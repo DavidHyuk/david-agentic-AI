@@ -1457,7 +1457,10 @@
         "DoorDash",
         "Intuit",
         "Oracle",
-        "Roblox"
+        "Roblox",
+        "Intel",
+        "Qualcomm",
+        "Zoox"
       ],
       "company_aliases": {
         "facebook": "Meta",
@@ -1500,7 +1503,33 @@
         "kth-largest-element-in-an-array": 1.0,
         "number-of-islands": 1.0,
         "course-schedule": 1.0
-      }
+      },
+      "exporter_companies": [
+        "Google",
+        "Meta",
+        "Apple",
+        "Amazon",
+        "Microsoft",
+        "Uber",
+        "LinkedIn",
+        "TikTok",
+        "Bloomberg",
+        "Airbnb",
+        "DoorDash",
+        "Oracle",
+        "Adobe",
+        "Salesforce",
+        "Roblox"
+      ],
+      "refresh_companies": [
+        "Google",
+        "Meta",
+        "Apple",
+        "Amazon",
+        "Microsoft",
+        "NVIDIA"
+      ],
+      "refresh_days": 14
     }
   },
   "coding_optional": [

@@ -438,6 +438,7 @@ Calendar 연동을 재개할 때까지 `morning-brief`는 등록하지 않습니
 |----|------|------|
 | `papers-digest` | 08:50 화/금 | 전용 Telegram 논문 그룹: 가장 핫한 LLM/LVM 논문 3편 |
 | `chatgpt-project-sync` | 매일 03:17 LA | 전송 없음: Silicon Valley Career 2027 대화 관찰·로컬 RAG 갱신 |
+| `leetcode-company-import` | 15분마다 | Jun의 로컬 Chrome Export 확인과 실제 등록·갱신 알림 |
 | `interview-prep` | 매일 07:00 LA | Interview 그룹과 Interview Lab: 180분 이직 계획. 월/수/금 Staff MLE 드릴 포함 |
 | `coding-coach` | 12:10 화/목/토 | 전용 LeetCode 그룹: 35분 Core 과제와 가능한 경우 격주 토요일 처음 보는 Medium 진단 |
 | `leetcode-history-sync` | 매일 06:35 | 전송 없음: 연결된 LeetCode 세션의 읽기 전용 풀이 이력 snapshot 갱신 |
@@ -1133,14 +1134,20 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   Prefix Sum, Linked List, Backtracking은 각각 2개이며 주제를 직접 선택해 풉니다.
   **Deferred Curriculum**에서 Dynamic Programming은 비활성으로, Practical Coding은
   별도 실무형 트랙으로 표시합니다.
-- Jun의 **LeetCode Premium 출제 제보**에서 Companies 화면의 관측값을 CSV로
-  입력합니다. 관측값, 수집 시각, 기간과 설정은
-  `~/.hermes/data/interview/leetcode_company_evidence.json`에 저장합니다.
-  문제·회사별로 하나의 기간 관측만 사용하고 오래된 자료는 낮게 반영합니다.
-  Priority Score의 기본값은 빈도·최신성 30%, 공통 기업 20%, 대표성 20%,
-  취약점·복습 25%, 난이도 5%입니다. 신뢰 기준을 충족한 주제 사이에서는
-  출제 순서를 조정하며, 진행 중 과제와 Core 54문제의 완료 이력은 이어갑니다.
-  기존 David 프로필, Jun 작업실, Coding Coach 알림에 연결됩니다.
+- Jun의 **LeetCode Premium 출제 제보**는 사용자가 Chrome Extension에서 저장한
+  원본 CSV를 감지합니다. DGX Downloads와 전용 수신 폴더를 기존 David 프로필의
+  `leetcode-company-import`에서 15분마다 확인합니다. 다른 PC는 Jun에서 폴더를
+  연결하거나 원본을 직접 등록할 수 있습니다. 기존 Jun room과 LeetCode Telegram을
+  사용하며, 과거 스케줄 실행은 해당 작업실의 백그라운드 작업으로 분류합니다.
+- `interview_progress.py`는 파일명에서 회사·기간·Export 날짜를 읽고
+  `title_slug,url,is_outdated` 행 순서와 전체 유효 문제 수를 정규화합니다.
+  원본은 `company-exports/`, 등록 이력과 추천 전후는
+  `leetcode_company_evidence.json`에 보관합니다. 대상 기업과 갱신 주기 기본
+  14일은 작업실에서 설정할 수 있습니다. 문제·회사마다 한 기간의 순위를 쓰며,
+  최신 정상 스냅샷을 기준으로 추천·복습을 갱신합니다.
+- Priority Score의 기본값은 순위·최신성 30%, 공통 기업 20%, 대표성 20%,
+  취약점·복습 25%, 난이도 5%입니다. 비교 가능한 기업 근거가 쌓이면 유형
+  순서를 조정하며, 진행 중 과제와 Core 54문제의 완료 이력은 이어갑니다.
 - 적응형 복습의 초기 가중치는 Tree, Graph, Array / HashMap / String 각각 20%,
   Two Pointers와 Sliding Window 각각 10%, Heap 8%, Binary Search 7%,
   Stack / Queue 5%입니다. 엔진은 복습 경과 시간, 취약점, 독립 풀이율 및 힌트
@@ -1267,7 +1274,7 @@ ZIP 경로 격리·credential 오류 출력 방지 및 HQ source 상태 검증�
 Jun 사전 풀이 요약의 근거 변경·Accepted 코드 freshness·실패 보존·동시 실행
 잠금·background provider 경계 및 재인증 상태·실제 코드 필수 조건을 포함한
 원격 계정 재연결·CSRF 전달·동일 계정의 서버 cookie 갱신 검증까지 포함한
-현재 전체 테스트는 1,048 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
+현재 전체 테스트는 1,055 passed입니다. 7개 작업실의 빠른 답변 요청 범위,
 현재 질문·근거 보존과 HQ 전체 문맥 검색 지시를 검증합니다.
 작업실 타이머의 시:분:초 표시와
 시간 경계·24시간 이상 누적·일시정지/재개·초기화 검증을 포함합니다.

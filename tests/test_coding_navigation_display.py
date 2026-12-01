@@ -116,3 +116,17 @@ def test_premium_card_discloses_missing_evidence_and_escapes_observation_labels(
     assert 'CSV 파일' in html and '추천 가중치 설정' in html
     assert '근거 없음' in html and '빈도 미표시' in html
     assert '42.3점' in html and 'Meta' in html and '&lt;tag&gt;' in html and '<tag>' not in html
+
+
+def test_export_dashboard_shows_scope_change_and_ranks_without_report_counts():
+    html = render('companyExportsCard', {'settings': {'companies': ['Google', 'NVIDIA'], 'refresh_days': 14},
+        'available_in_extension': ['Google'], 'refresh_due': [{'company': 'Google'}], 'company_count': 1,
+        'question_count': 20, 'total_imports': 1, 'latest_imports': [{'company': 'Google',
+             'window': 'last_3_months', 'total_questions': 20, 'outdated_count': 1,
+             'filename': 'leetcode_google-three-months_12012026.csv', 'exported_on': '2026-12-01',
+             'imported_at': '2026-12-01T20:00:00+00:00', 'comparison': {
+                'before': {'new': {'title': 'Original'}}, 'after': {'new': {'title': 'From Export'}}}}]})
+    assert '활성 목록 1개 회사 · 20개 문제' in html
+    assert 'Original → From Export' in html
+    assert '선택할 수 없는 대상 기업 · NVIDIA' in html
+    assert '다운로드한 원본 CSV 선택' in html and '갱신 간격' in html

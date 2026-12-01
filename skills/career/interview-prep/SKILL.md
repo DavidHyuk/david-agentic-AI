@@ -1,7 +1,7 @@
 ---
 name: interview-prep
 description: Drive David's Staff/Senior ML Engineer interview prep in Silicon Valley with company-aware drills, NeetCode/LeetCode foundations, practical coding strategy, and adaptive General/ML/Agent system design interviews.
-version: 1.11.0
+version: 1.12.0
 metadata:
   hermes:
     category: career
@@ -203,11 +203,26 @@ Keep collection dates and display periods distinct from individual interview dat
 Leave missing statistics unknown. Never infer survey counts from a graph or
 generate evidence, and keep bulk records in the local Jun workbench.
 
-For source status, run
-`python3 ~/.hermes/scripts/interview_progress.py company-evidence-status`.
-Jun accepts a manually prepared CSV and retains overlapping windows as evidence.
-The ranking uses one window per problem and company. It prioritizes newer evidence,
-respects prerequisites and current assignments, and keeps due-review eligibility.
+Use the existing `interview_progress.py` helper in the Jun workflow.
+
+| Request | Helper subcommand |
+|---|---|
+| `/refresh_companies` | `scan-company-exports` |
+| `/company_status` | `company-evidence-status` |
+| `/import_csv` | `import-company-export --file PATH` with the original Chrome filename |
+| `/company_top` | `company-top --company Google --window last_3_months` |
+| `/recommend` | `company-evidence-status` for a read-only recommendation preview |
+
+The scan imports completed local Chrome downloads and the Jun inbox.
+If no file is available, use a user-initiated export and the original download.
+Existing login stays in Chrome. Record a successful import from the helper's
+result and report the company, period, question count and recommendation changes.
+
+Use Extension row rank among current problems. The ranking uses one window per
+problem and company. Archive `is_outdated` rows and leave reported counts unknown.
+Ranking respects prerequisites, active assignments, and due-review eligibility.
+Jun displays provenance and recommendation changes. Refresh reminders use the
+newest available list and a configurable interval, initially 14 days.
 The version-controlled catalog holds the default company scope, weights,
 recency factors and minimum topic coverage. Existing Core selection is used
 when usable company evidence and custom local weights are absent.

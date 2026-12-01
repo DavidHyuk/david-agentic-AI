@@ -3,6 +3,16 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.60.0 — 2026-12-01 (minor: import Chrome company exports into Jun)
+
+- Accept the Extension's original downloads and retain their exact bytes. Track
+  company, period, rank, size, dates, outdated rows and recommendation changes.
+  Reuse the existing David profile, Jun workbench and LeetCode Telegram group
+  for local polling, status and configurable refresh reminders.
+- Deduplicate replayed exports and use the latest healthy list for each company
+  and period. Apply relative rank and recency to eligible Core assignments and
+  reviews while keeping saved study progress and due-date rules.
+
 ## v1.59.0 — 2026-12-01 (minor: personalize Core with Premium company evidence)
 
 - Add owner-confirmed Companies CSV import and editable priority weights to

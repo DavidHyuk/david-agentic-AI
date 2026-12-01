@@ -1677,3 +1677,20 @@ def test_jun_premium_import_and_weights_use_private_local_store(study_store):
     assert study_store.study_action(action | {'weights': weights})['result'] == weights
     assert study_store.study_action(action | {'reset': True})['result'] == observed['weights']
     assert not (local.parent / 'coach_state.json').exists()
+
+
+def test_chrome_monthly_csv_uses_original_bytes_and_is_visible_in_jun(study_store):
+    date = observatory_module.datetime.now(observatory_module.TZ).strftime('%m%d%Y')
+    filename = f'leetcode_google-three-months_{date}.csv'
+    data = b'\xef\xbb\xbftitle_slug,url,is_outdated\r\ntwo-sum,https://leetcode.com/problems/two-sum,\r\n'
+    result = study_store.company_export(filename, data)
+    assert result['added'] and result['total_questions'] == 1
+    root = study_store.home / 'data/interview'
+    assert (root / 'company-exports' / (result['digest'] + '.csv')).read_bytes() == data
+    nav = study_store.workbench('coding')['coding_navigation']['premium_priority']
+    assert nav['exports']['company_count'] == 1 and nav['exports']['latest_imports'][0]['company'] == 'Google'
+    top = study_store.study_action({'action': 'leetcode_company_top', 'room': 'coding',
+                                   'company': 'Google', 'window': 'last_3_months'})
+    assert top['result']['problems'][0]['company_rank'] == 1
+    assert not (root / 'coach_state.json').exists()
+    assert observatory_module.JOB_ROOMS['leetcode-company-import'] == 'coding'

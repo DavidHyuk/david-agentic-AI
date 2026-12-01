@@ -46,12 +46,13 @@ ROOMS = [
 ]
 JOB_ROOMS = {'papers-digest': 'papers', 'interview-prep': 'interview',
              'chatgpt-project-sync': 'hq',
-             'coding-coach': 'coding', 'leetcode-history-sync': 'coding', 'system-design-coach': 'design',
+             'coding-coach': 'coding', 'leetcode-history-sync': 'coding',
+             'leetcode-company-import': 'coding', 'system-design-coach': 'design',
              'weekly-review': 'hq', 'english-intake': 'english',
              'english-drill': 'english', 'english-weekly-review': 'english',
              'english-podcast-daily': 'podcast', 'english-podcast-weekend-review': 'podcast',
              'career-rewards-daily': 'hq'}
-BACKGROUND_MAINTENANCE_JOBS = frozenset({'leetcode-history-sync'})
+BACKGROUND_MAINTENANCE_JOBS = frozenset({'leetcode-history-sync', 'leetcode-company-import'})
 LEETCODE_LOGIN_PORT = 18782
 ACCOUNT_DESKTOPS = {
     'chatgpt': (18781, 'data/chatgpt/browser-status.json', 'browser_status', ('awaiting_login', 'authenticated')),
@@ -191,6 +192,8 @@ def cron_job_name(session_id, prompt, jobs):
     if ('refresh the opt-in leetcode history snapshot' in task
             and 'leetcode_sync.py sync' in task):
         return 'leetcode-history-sync'
+    if 'scan local chrome downloads for leetcode company exporter csv files' in task:
+        return 'leetcode-company-import'
     return ''
 
 
@@ -1106,6 +1109,15 @@ class Observatory:
             return {'accounts': []}
         return self.helper('account_login.py', ['status', '--room', room], timeout=15)
 
+    def company_export(self, filename, payload):
+        if (not isinstance(filename, str) or len(filename) > 240
+                or not re.fullmatch(r'leetcode_[a-z0-9-]+_[0-9]{8}(?: \([0-9]+\))?\.csv', filename)):
+            raise ValueError('Chrome Export의 원본 CSV 파일명이 필요합니다.')
+        data = payload.decode('utf-8')
+        return self.helper('interview_progress.py', [
+            '--catalog', str(self.catalog_path()), '--date', datetime.now(TZ).date().isoformat(),
+            'import-company-export', '--stdin', '--filename', filename], timeout=50, input_text=data)
+
     def study_action(self, body):
         """Allow only concrete study and mission mutations, never shell input."""
         if not isinstance(body, dict):
@@ -1152,6 +1164,19 @@ class Observatory:
                     *args, 'coding-priority-weights', '--reset'])}
             return {'saved': True, 'result': self.helper('interview_progress.py', [
                 *args, 'coding-priority-weights', '--stdin'], input_text=json.dumps(body.get('weights')))}
+        if action in ('leetcode_company_scan', 'leetcode_company_settings', 'leetcode_company_top'):
+            if body.get('room') != 'coding':
+                raise ValueError('Jun 작업실에서 기업 자료를 관리하세요.')
+            args = ['--catalog', str(self.catalog_path()), '--date', today]
+            if action == 'leetcode_company_scan':
+                return {'saved': True, 'result': self.helper('interview_progress.py', [
+                    *args, 'scan-company-exports'], timeout=60)}
+            if action == 'leetcode_company_settings':
+                return {'saved': True, 'result': self.helper('interview_progress.py', [
+                    *args, 'company-settings'], input_text=json.dumps(body.get('settings')))}
+            return {'result': self.helper('interview_progress.py', [
+                *args, 'company-top', '--company', self.text_field(body, 'company', maximum=80),
+                '--window', self.text_field(body, 'window', maximum=20)])}
         if action in ('coding_skip', 'coding_resume', 'coding_topic'):
             if body.get('room') != 'coding':
                 raise ValueError('Jun 작업실에서만 문제를 스킵하거나 주제를 바꿀 수 있습니다.')
@@ -1818,11 +1843,17 @@ def make_handler(store, assets: Path, hosts):
                     or self.headers.get('X-Hermes-Action') != '1'):
                 self.respond(403, {'error': '같은 관제실 화면에서만 저장할 수 있습니다.'})
                 return
-            if self.path not in ('/api/action', '/api/office-chat/stream'):
+            if self.path not in ('/api/action', '/api/office-chat/stream', '/api/company-export'):
                 self.respond(404, {'error': '찾을 수 없습니다.'})
                 return
             try:
                 length = int(self.headers.get('Content-Length', 0))
+                if self.path == '/api/company-export':
+                    if not 0 < length <= 2_000_000 or self.headers.get('Content-Type') != 'application/octet-stream':
+                        raise ValueError('2MB 이하의 원본 CSV 파일이 필요합니다.')
+                    result = store.company_export(self.headers.get('X-Export-Filename'), self.rfile.read(length))
+                    self.respond(200, result)
+                    return
                 if not 0 < length <= 65536 or self.headers.get('Content-Type') != 'application/json':
                     raise ValueError('64KB 이하의 JSON 요청이 필요합니다.')
                 body = json.loads(self.rfile.read(length))

@@ -337,6 +337,194 @@ const priorityLabels = {
   level_fit: "난이도 적합성",
 };
 
+const companyExportFilename = /^leetcode_[a-z0-9-]+-(?:thirty-days|three-months|six-months)_\d{8}(?: \(\d+\))?\.csv$/;
+const companyWindowLabels = {last_30_days: "최근 30일", last_3_months: "최근 3개월", last_6_months: "최근 6개월"};
+let companyDownloadFolder;
+let companyFolderBusy = false;
+const observedCompanyFiles = new Set();
+
+function companyExportsCard(exports) {
+  if (!exports) return "";
+  const settings = exports.settings;
+  const available = new Set(exports.available_in_extension);
+  const unsupported = settings.companies.filter(company => !available.has(company));
+  const overdue = exports.refresh_due.map(row => row.company);
+  const defaultWindow = exports.latest_lists?.find(row => row.company === settings.companies[0])?.window || "last_3_months";
+  const changes = snapshot => ["new", "review"].map(kind => {
+    const before = snapshot.comparison?.before?.[kind]?.title || "없음";
+    const after = snapshot.comparison?.after?.[kind]?.title || "없음";
+    return `<li>${kind === "new" ? "신규 후보" : "복습 후보"} · ${esc(before)} → ${esc(after)}</li>`;
+  }).join("");
+  return `<section class="curriculum-tier">
+    <h3>Chrome Export 가져오기</h3>
+    <p>활성 목록 ${Number(exports.company_count)}개 회사 · ${Number(exports.question_count)}개 문제 · 등록 ${Number(exports.total_imports)}건</p>
+    <p class="muted">Chrome에서 설치하고 로그인된 상태로 회사와 기간을 선택해 Export하세요. DGX Downloads나 지정된 수신 폴더는 자동 확인됩니다. 다른 PC에서는 다운로드 폴더를 연결하거나 원본 파일을 선택하세요.</p>
+    <p><a href="https://chromewebstore.google.com/detail/leetcode-company-lists-ex/kfipolhfcgdkblcjgemkaejmecgnmien" target="_blank" rel="noopener noreferrer">Chrome Web Store에서 Extension 열기</a></p>
+    ${overdue.length ? `<p class="muted">기업 자료 갱신 대상 · ${esc(overdue.join(", "))}</p>` : ""}
+    ${exports.scan_failures?.length ? `<p class="muted">확인 필요 · ${esc(exports.scan_failures.join(", "))}</p>` : ""}
+    <form id="company-export-upload"><label class="desk-field">다운로드한 원본 CSV 선택<input name="export_file" type="file" accept=".csv,text/csv" required></label>
+      <div class="desk-actions"><button class="primary">원본 CSV 가져오기</button><button id="company-export-scan" type="button" class="outline">DGX 다운로드 확인</button>
+      ${window.showDirectoryPicker ? '<button id="company-folder-select" type="button" class="outline">이 PC의 다운로드 폴더 연결</button>' : ""}</div>
+    </form>
+    <div id="company-export-status" role="status"></div>
+    <details class="desk-help"><summary>최근 Import 결과</summary>
+      ${exports.latest_imports.map(row => `<details class="desk-help"><summary>${esc(row.company)} · ${esc(companyWindowLabels[row.window])} · ${Number(row.total_questions)}문제</summary>
+        <p class="muted">${esc(row.filename)} · Export ${esc(row.exported_on)} · Import ${esc(row.imported_at)} · 제외 ${Number(row.outdated_count)}문제</p><ul>${changes(row)}</ul></details>`).join("") || '<p class="muted">등록된 Export가 없습니다.</p>'}
+    </details>
+    <details class="desk-help"><summary>회사별 Top 문제</summary>
+      <form id="company-export-top"><div class="feedback-grid">
+        <label class="desk-field">회사<select name="company">${settings.companies.map(name => `<option>${esc(name)}</option>`).join("")}</select></label>
+        <label class="desk-field">기간<select name="window">${Object.entries(companyWindowLabels).map(([key, label]) => `<option value="${key}" ${key === defaultWindow ? "selected" : ""}>${esc(label)}</option>`).join("")}</select></label>
+      </div><button class="outline">순위 보기</button></form><div id="company-top-results" aria-live="polite"></div>
+    </details>
+    <details class="desk-help"><summary>대상 기업과 갱신 간격</summary>
+      ${unsupported.length ? `<p class="muted">이 Extension에서 선택할 수 없는 대상 기업 · ${esc(unsupported.join(", "))}</p>` : ""}
+      <form id="company-export-settings"><label class="desk-field">회사 목록 (쉼표 구분)<textarea name="companies" rows="3" required>${esc(settings.companies.join(", "))}</textarea></label>
+        <label class="desk-field">갱신 간격 (일)<input name="refresh_days" type="number" min="1" max="365" value="${Number(settings.refresh_days)}" required></label>
+        <button class="outline">설정 저장</button></form>
+    </details>
+  </section>`;
+}
+
+function companyFolderStorage(mode, handle) {
+  if (!window.indexedDB) return Promise.resolve(undefined);
+  return new Promise((resolve, reject) => {
+    const request = window.indexedDB.open("hermes-jun-downloads", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("handles");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("handles", mode);
+      const table = tx.objectStore("handles");
+      const operation = mode === "readwrite" ? table.put(handle, "company-csv") : table.get("company-csv");
+      tx.oncomplete = () => { db.close(); resolve(operation.result); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    };
+  });
+}
+
+async function uploadCompanyExport(file) {
+  if (!companyExportFilename.test(file.name)) throw new Error("Chrome에서 다운로드한 원본 CSV를 선택하세요.");
+  if (!file.size || file.size > 2000000) throw new Error("2MB 이하의 원본 CSV가 필요합니다.");
+  const response = await fetch("api/company-export", {method: "POST", headers: {
+    "Content-Type": "application/octet-stream", "X-Hermes-Action": "1", "X-Export-Filename": file.name,
+  }, body: file});
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(result.error || "CSV를 가져오지 못했습니다.");
+    error.invalidExport = response.status === 400;
+    throw error;
+  }
+  return result;
+}
+
+function companyExportMessage(result) {
+  const identity = `${result.company} · ${companyWindowLabels[result.window]} · ${result.total_questions}문제`;
+  return result.added ? `등록 완료 · ${identity}` : `이미 등록됨 · ${identity}`;
+}
+
+async function scanBrowserCompanyFolder() {
+  if (!companyDownloadFolder || companyFolderBusy || bench.busy) return;
+  companyFolderBusy = true;
+  const message = [];
+  let updated = false;
+  try {
+    if (await companyDownloadFolder.queryPermission({mode: "read"}) !== "granted") return;
+    for await (const handle of companyDownloadFolder.values()) {
+      if (handle.kind !== "file" || !companyExportFilename.test(handle.name)) continue;
+      const file = await handle.getFile();
+      const identity = JSON.stringify([file.name, file.size, file.lastModified]);
+      if (observedCompanyFiles.has(identity)) continue;
+      try {
+        const result = await uploadCompanyExport(file);
+        observedCompanyFiles.add(identity);
+        if (result.added) {
+          updated = true;
+          message.push(companyExportMessage(result));
+        }
+      } catch (error) {
+        if (error.invalidExport) observedCompanyFiles.add(identity);
+        message.push(`${file.name} · ${error.message}`);
+      }
+    }
+    if (updated && bench.room === "coding" && !bench.busy) await loadWorkbench();
+    if (message.length && $("company-export-status")) $("company-export-status").textContent = message.join(" / ");
+  } finally {
+    companyFolderBusy = false;
+  }
+}
+
+function wireCompanyExports() {
+  const form = $("company-export-upload");
+  if (!form) return;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const status = $("company-export-status");
+    if (bench.busy) return;
+    bench.busy = true;
+    try {
+      status.textContent = "원본 CSV 확인 중…";
+      const result = await uploadCompanyExport(form.elements.export_file.files[0]);
+      if (bench.room === "coding") {
+        await loadWorkbench();
+        $("company-export-status").textContent = companyExportMessage(result);
+      }
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      bench.busy = false;
+    }
+  };
+  $("company-export-scan").onclick = () =>
+    deskAction({action: "leetcode_company_scan", room: "coding"}, "DGX 다운로드를 확인했습니다.");
+  $("company-export-settings").onsubmit = event => {
+    event.preventDefault();
+    const values = event.currentTarget.elements;
+    const companies = values.companies.value.split(",").map(name => name.trim()).filter(Boolean);
+    deskAction({action: "leetcode_company_settings", room: "coding", settings: {
+      companies, refresh_days: Number(values.refresh_days.value),
+    }}, "대상 기업과 갱신 간격을 저장했습니다.");
+  };
+  $("company-export-top").onsubmit = async event => {
+    event.preventDefault();
+    const fields = event.currentTarget.elements;
+    const output = $("company-top-results");
+    try {
+      const res = await fetch("api/action", {method: "POST", headers: {
+        "Content-Type": "application/json", "X-Hermes-Action": "1",
+      }, body: JSON.stringify({action: "leetcode_company_top", room: "coding",
+        company: fields.company.value, window: fields.window.value})});
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      const rows = data.result.problems;
+      output.innerHTML = rows.length
+        ? `<ol>${rows.map(row => `<li>${safeLink(row.url, row.title)} · ${Number(row.company_rank)}/${Number(data.result.total_questions)}</li>`).join("")}</ol>`
+        : '<p class="muted">이 회사와 기간에 등록된 Export가 없습니다.</p>';
+    } catch (error) {
+      output.textContent = error.message;
+    }
+  };
+  if (!window.showDirectoryPicker) return;
+  const folderButton = $("company-folder-select");
+  folderButton.onclick = async () => {
+    try {
+      companyDownloadFolder = await window.showDirectoryPicker({mode: "read", id: "jun-company-exports", startIn: "downloads"});
+      await companyFolderStorage("readwrite", companyDownloadFolder).catch(() => {});
+      $("company-export-status").textContent = "다운로드 폴더를 연결했습니다.";
+      await scanBrowserCompanyFolder();
+    } catch (error) {
+      if (error.name !== "AbortError") $("company-export-status").textContent = error.message;
+    }
+  };
+  if (!window.junCompanyScan) {
+    companyFolderStorage("readonly").then(handle => {
+      if (!companyDownloadFolder) companyDownloadFolder = handle;
+      return scanBrowserCompanyFolder();
+    }).catch(() => {});
+    window.junCompanyScan = setInterval(() => scanBrowserCompanyFolder().catch(() => {}), 45000);
+  }
+}
+
 function premiumCompanyCard(data) {
   if (!data || !Object.keys(data.weights || {}).length) return "";
   const statuses = {
@@ -353,7 +541,7 @@ function premiumCompanyCard(data) {
     }).join("");
     const units = {reports: "제보", score: "표시 점수", rank: "순위"};
     const evidence = (row.evidence || []).map((item) =>
-      `<li>${esc(item.company)} · ${esc(item.window_label)} · ${item.frequency == null ? "빈도 미표시" : `${Number(item.frequency)} ${esc(units[item.frequency_unit])}`} · 수집 ${esc(item.collected_at.slice(0, 10))} UTC</li>`
+      `<li>${esc(item.company)} · ${esc(item.window_label)} · ${item.company_rank ? `순위 ${Number(item.company_rank)}/${Number(item.total_questions)}` : item.frequency == null ? "빈도 미표시" : `${Number(item.frequency)} ${esc(units[item.frequency_unit])}`} · ${item.exported_on ? `Export ${esc(item.exported_on)}` : `수집 ${esc(item.collected_at.slice(0, 10))} UTC`}</li>`
     ).join("");
     return `<details class="desk-help"><summary>${kind === "new" ? "다음 신규 후보" : "복습 후보"} · ${esc(row.title)} · ${Number(row.score).toFixed(1)}점</summary><ul>${signals}</ul>${evidence ? `<ul>${evidence}</ul>` : ""}</details>`;
   }).join("");
@@ -361,7 +549,8 @@ function premiumCompanyCard(data) {
     ${data.latest_collected_at ? `<small class="muted">최근 자료 ${esc(data.latest_collected_at.slice(0, 10))} UTC${data.unmatched_problems ? ` · 현재 학습 목록 밖 ${Number(data.unmatched_problems)}문제` : ""}</small>` : ""}
     <p class="muted">사용자 제보 기반의 추천 점수입니다. 같은 문제의 겹치는 기간은 회사별로 한 번만 반영합니다.</p>
     ${recommendations}
-    <details class="desk-help"><summary>Companies 자료 가져오기</summary>
+    ${companyExportsCard(data.exports)}
+    <details class="desk-help"><summary>관측값 CSV 직접 입력</summary>
       <p><a href="https://leetcode.com/problemset/" target="_blank" rel="noopener noreferrer">LeetCode 문제 목록 열기</a></p>
       <p>로그인한 LeetCode Companies 화면에서 확인한 값으로 CSV 파일을 만들거나 아래에 붙여넣으세요. 회사·기간·수집 시각이 필요합니다. 기존 문제의 ID 또는 URL을 넣으면 제목과 난이도를 채웁니다. 빈도가 표시되지 않으면 빈도와 단위를 비워 두세요.</p>
       <form id="company-evidence-import">
@@ -590,6 +779,7 @@ function renderWorkbench(d) {
     `<div class="workbench-grid"><div class="desk-main">${body}</div><aside class="desk-side">${editable ? `<article class="desk-card"><h2>${d.room === "interview" ? "내 답변 · 회고" : "작업실 노트"}</h2><form id="desk-note-form"><textarea id="desk-note" rows="10" maxlength="16000" required placeholder="오늘의 생각, 다음에 이어갈 내용을 남겨주세요.">${esc(draft ?? d.note)}</textarea><p class="muted">초안은 이 브라우저에 보관됩니다. 저장한 노트는 다른 기기에서도 이어볼 수 있습니다.</p><button class="primary">노트 저장</button></form></article>` : ""}${d.room === "coding" ? "" : `<article class="desk-card"><h2>최근 기록</h2>${d.recent.map((s, i) => `<button class="desk-history" data-desk-session="${i}"><b>${esc(s.title)}</b><small>${when(s.started_at)}</small></button>`).join("") || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>`}${activeCoachAssignment(d)?.blind ? "" : learningHistory(d)}${d.room === "coding" ? "" : `<article class="desk-card"><h2>작업실 활동</h2>${d.events.map((e) => `<div class="desk-event"><b>${esc({ note: "노트 저장", bookmark: "읽기 목록 추가", paper_read: "읽기 상태 변경" }[e.action] || e.action)}</b><small>${when(e.time)}</small>${e.note ? `<details><summary>이 버전 보기</summary><p class="saved-note">${esc(e.note)}</p></details>` : ""}</div>`).join("") || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article>`}</aside></div>${d.room === "coding" ? accountSettings : ""}`;
   if ($("account-settings")) loadAccountSettings(d.room);
   wirePremiumPriority();
+  wireCompanyExports();
   if ($("leetcode-reconnect-settings")) $("leetcode-reconnect-settings").onclick = () => {
     const settings = $("account-settings");
     settings.scrollIntoView({ behavior: "smooth", block: "start" });

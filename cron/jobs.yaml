@@ -38,6 +38,17 @@ jobs:
       This is a read-only sync: do not submit code or edit the LeetCode account.
       Run the staged script without an outer agent or Telegram delivery.
 
+  - name: leetcode-company-import
+    schedule: "7,22,37,52 * * * *"   # poll for completed Chrome downloads
+    script: leetcode_company_import.sh
+    no_agent: true
+    deliver_chat_id_env: LEETCODE_TELEGRAM_CHAT_ID
+    prompt: >
+      Scan local Chrome downloads for LeetCode Company Exporter CSV files.
+      Import completed exports and return the actual import result or periodic
+      refresh reminder. No browser automation or network collection is required.
+      Use [SILENT] when there is no update.
+
   - name: papers-digest
     schedule: "50 8 * * 2,5"         # 08:50 Tue/Fri, after paper ingestion
     skills: [papers-digest]

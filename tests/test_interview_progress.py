@@ -1003,3 +1003,105 @@ def test_company_review_priority_preserves_due_gate_and_blind_boundary(catalog):
     blind = ip.select_core_review(state, catalog, today, blind=True)
     assert blind['item_id'] == first['item_id'] and 'priority' not in blind
     assert 'Pattern:' not in ip.render_message(blind | {'track': 'coding'}, catalog)
+
+
+def extension_csv(*rows):
+    return ('title_slug,url,is_outdated\r\n' + '\r\n'.join(
+        f'{slug},https://leetcode.com/problems/{slug},{flag}' for slug, flag in rows)).encode('utf-8')
+
+
+def test_extension_google_three_months_import_rank_and_study_history(tmp_path, catalog, capsys):
+    state_path = tmp_path / 'coach_state.json'
+    state = ip.empty_state()
+    state['coding_navigation'] = {'topic': 'Sliding Window'}
+    state['external_coding'] = {'best-time-to-buy-and-sell-stock': {'date': '2026-11-30'}}
+    ip.save_state(state_path, state)
+    original = state_path.read_bytes()
+    source_catalog = tmp_path / 'catalog.json'
+    source_catalog.write_text(json.dumps(catalog))
+    source = tmp_path / 'leetcode_google-three-months_12012026.csv'
+    slug = 'maximum-number-of-vowels-in-a-substring-of-given-length'
+    raw = b'\xef\xbb\xbf' + extension_csv((slug, ''), ('fruit-into-baskets', ''),
+                                               ('minimum-window-substring', 'T'))
+    source.write_bytes(raw)
+    cli = ['--state', str(state_path), '--catalog', str(source_catalog), '--date', '2026-12-01']
+    assert ip.main(cli + ['scan-company-exports', '--directory', str(tmp_path)]) == 0
+    result = json.loads(capsys.readouterr().out)
+    first = result['imported'][0]
+    assert first['total_questions'] == 2 and first['outdated_count'] == 1
+    assert first['data_source'] == ip.EXPORT_SOURCE
+    assert first['comparison']['before']['new']['item_id'] == 'longest-substring-without-repeating-characters'
+    assert first['comparison']['after']['new']['item_id'] == slug
+    assert result['status']['company_count'] == 1 and result['status']['question_count'] == 2
+    archive = tmp_path / 'company-exports' / (first['digest'] + '.csv')
+    assert archive.read_bytes() == raw and archive.stat().st_mode & 0o077 == 0
+    store_path = tmp_path / 'leetcode_company_evidence.json'
+    persisted = store_path.read_bytes()
+    copy = source.with_name('leetcode_google-three-months_12012026 (1).csv')
+    copy.write_bytes(raw)
+    assert ip.main(cli + ['scan-company-exports', '--directory', str(tmp_path)]) == 0
+    duplicate = json.loads(capsys.readouterr().out)
+    assert not duplicate['imported'] and duplicate['unchanged'] == 2
+    assert state_path.read_bytes() == original and store_path.read_bytes() == persisted
+    assert ip.main(cli + ['company-top', '--company', 'Google']) == 0
+    ranked = json.loads(capsys.readouterr().out)
+    assert ranked['problems'][0]['company_rank'] == 1 and ranked['total_questions'] == 2
+    assert [row['slug'] for row in ranked['problems']] == [slug, 'fruit-into-baskets']
+
+
+def test_export_recency_overlaps_normalizes_rank_and_replaces_old_snapshot(tmp_path, catalog):
+    today = '2026-12-01'
+    now = datetime(2026, 12, 1, 20, tzinfo=timezone.utc)
+    state = ip.empty_state()
+    store = {'version': 1, 'observations': {}}
+    target = tmp_path / 'leetcode_company_evidence.json'
+    id_a, id_b = 'two-sum', 'valid-anagram'
+    ip.import_company_export(extension_csv((id_b, ''), (id_a, '')),
+                             'leetcode_google-three-months_12012026.csv', catalog, store, state,
+                             target, today, now)
+    ip.import_company_export(extension_csv((id_a, ''), (id_b, '')),
+                             'leetcode_google-six-months_12012026.csv', catalog, store, state,
+                             target, today, now)
+    signals = ip.company_priority_context(catalog, store, today)['signals']
+    assert signals[id_a]['frequency_recency'] == pytest.approx(.9 / 2)
+    assert signals[id_a]['companies'] == ['Google'] and len(signals[id_a]['evidence']) == 1
+    assert signals[id_a]['evidence'][0]['frequency'] is None
+    assert signals[id_a]['evidence'][0]['company_rank'] == 2
+    updated = extension_csv((id_b, ''), (id_a, 'T'))
+    ip.import_company_export(updated, 'leetcode_google-three-months_12012026 (1).csv', catalog,
+                             store, state, target, today, now)
+    assert ip.company_top(catalog, store, today, 'Google', 'last_3_months', 10)['total_questions'] == 1
+    signals = ip.company_priority_context(catalog, store, today)['signals']
+    assert signals[id_a]['evidence'][0]['window_label'] == 'last_6_months'
+    assert signals[id_a]['frequency_recency'] == pytest.approx(.7)
+
+
+def test_bad_extension_download_and_new_refresh_notice_preserve_saved_export(tmp_path, catalog, capsys):
+    base = tmp_path / 'catalog.json'
+    base.write_text(json.dumps(catalog))
+    cli = ['--state', str(tmp_path / 'state.json'), '--catalog', str(base), '--date', '2026-12-01']
+    path = tmp_path / 'leetcode_google-three-months_11302026.csv'
+    path.write_bytes(extension_csv(('two-sum', '')))
+    assert ip.main(cli + ['scan-company-exports', '--directory', str(tmp_path), '--notify']) == 0
+    assert 'Google (1문제)' in capsys.readouterr().out
+    path = tmp_path / 'leetcode_google-three-months_12012026.csv'
+    path.write_bytes(extension_csv(('two-sum', 'T')))
+    assert ip.main(cli + ['scan-company-exports', '--directory', str(tmp_path), '--notify']) == 0
+    assert capsys.readouterr().out == '[SILENT]\n'
+    assert ip.main(cli + ['company-evidence-status']) == 0
+    summary = json.loads(capsys.readouterr().out)['exports']
+    assert summary['latest_lists'][0]['exported_on'] == '2026-11-30'
+    assert summary['scan_failures'] == [path.name]
+    assert summary['settings']['refresh_days'] == 14
+
+
+def test_extension_company_alias_and_settings(catalog):
+    store = {'observations': {}, 'company_settings': {'companies': ['Meta', 'Zoox'], 'refresh_days': 7}}
+    assert ip.company_export_filename('leetcode_facebook-thirty-days_12012026.csv', catalog, store,
+                                      '2026-12-01') == ('Meta', 'last_30_days', '2026-12-01')
+    assert ip.company_export_filename('leetcode_zoox-six-months_12012026.csv', catalog, store,
+                                      '2026-12-01') == ('Zoox', 'last_6_months', '2026-12-01')
+    with pytest.raises(ValueError):
+        ip.company_export_filename('leetcode_google-three-months_12022026.csv', catalog, store, '2026-12-01')
+    with pytest.raises(ValueError):
+        ip.parse_company_export(extension_csv(('two-sum', ''), ('two-sum', 'T')))

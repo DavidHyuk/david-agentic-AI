@@ -431,3 +431,12 @@ def test_disabled_english_crons_pause_in_place_and_do_not_create(tmp_path, monke
     rc.register(jobs, environment={}, hermes_home=tmp_path)
     assert commands == [['hermes', '-p', 'english', 'cron', 'pause', 'active']]
     assert 'english-podcast-daily: disabled' in capsys.readouterr().out
+
+
+def test_company_export_scan_uses_local_files_and_existing_coding_group():
+    jobs = {job['name']: job for job in rc.load_jobs(JOBS)}
+    job = jobs['leetcode-company-import']
+    assert job['schedule'] == '7,22,37,52 * * * *'
+    assert job['no_agent'] and job['script'] == 'leetcode_company_import.sh'
+    assert job['deliver_chat_id_env'] == jobs['coding-coach']['deliver_chat_id_env']
+    assert (REPO / 'scripts' / job['script']).is_file()

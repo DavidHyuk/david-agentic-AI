@@ -19,9 +19,11 @@ from contextlib import ExitStack
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 import fcntl
+import hashlib
 import json
 import os
 import re
+import stat
 import sys
 from pathlib import Path
 import tempfile
@@ -783,6 +785,10 @@ def load_company_store(path: Path, policy: dict) -> dict:
         raise ValueError('Premium 데이터 파일을 읽을 수 없습니다. 기존 파일을 보존합니다.')
     if 'weights' in data:
         validate_priority_weights(data['weights'], policy['weights'])
+    if 'company_settings' in data:
+        validate_company_settings(data['company_settings'])
+    if not isinstance(data.get('exports', {}), dict):
+        raise ValueError('Premium Export 기록을 읽을 수 없습니다.')
     return data
 
 
@@ -900,13 +906,261 @@ def merge_company_observations(store: dict, observations: list) -> dict:
     return {'added': new_count, 'unchanged': len(observations) - new_count}
 
 
+EXPORT_WINDOWS = {'thirty-days': 'last_30_days', 'three-months': 'last_3_months',
+                  'six-months': 'last_6_months'}
+EXPORT_FILENAME = re.compile(
+    r'leetcode_([a-z0-9-]+)-(thirty-days|three-months|six-months)_([0-9]{8})(?: \([1-9][0-9]*\))?\.csv')
+EXPORT_SOURCE = 'leetcode_company_lists_exporter'
+EXPORT_LIMIT = 2_000_000
+
+
+def company_settings(catalog: dict, store: dict) -> dict:
+    policy = company_policy(catalog)
+    return {'companies': store.get('company_settings', {}).get('companies', policy['companies']),
+            'refresh_days': store.get('company_settings', {}).get('refresh_days', policy.get('refresh_days', 14))}
+
+
+def validate_company_settings(data: dict) -> dict:
+    if not isinstance(data, dict) or set(data) != {'companies', 'refresh_days'}:
+        raise ValueError('회사 목록과 갱신 간격이 필요합니다.')
+    companies, days = data['companies'], data['refresh_days']
+    if (not isinstance(companies, list) or not 1 <= len(companies) <= 100
+            or any(not isinstance(name, str) or not re.fullmatch(r'[\w][\w .&+-]{0,79}', name)
+                   or not name.strip() for name in companies)
+            or len({name.casefold() for name in companies}) != len(companies)
+            or type(days) is not int or not 1 <= days <= 365):
+        raise ValueError('회사명은 중복 없이 입력하고 갱신 간격은 1~365일을 사용하세요.')
+    return {'companies': companies, 'refresh_days': days}
+
+
+def canonical_company(value: str, catalog: dict, store: dict) -> str:
+    policy = company_policy(catalog)
+    def company_key(name):
+        return re.sub(r'[^a-z0-9]', '', name.casefold())
+    names = {company_key(name): name for name in policy['companies'] + company_settings(catalog, store)['companies']}
+    names.update({company_key(alias): name for alias, name in policy['company_aliases'].items()})
+    return names.get(company_key(value), value)
+
+
+def company_export_filename(filename: str, catalog: dict, store: dict, today: str) -> tuple:
+    match = EXPORT_FILENAME.fullmatch(filename)
+    if not match:
+        raise ValueError('확장 프로그램에서 받은 원본 파일명을 사용하세요.')
+    company_slug, duration, stamp = match.groups()
+    company = canonical_company(company_slug, catalog, store)
+    if company == company_slug:
+        known = company_policy(catalog).get('exporter_companies', [])
+        company = next((name for name in known if name.lower() == company_slug), company)
+    try:
+        exported_on = datetime.strptime(stamp, '%m%d%Y').date().isoformat()
+    except ValueError:
+        raise ValueError('파일명의 Export 날짜가 올바르지 않습니다.') from None
+    if exported_on > today:
+        raise ValueError('파일명의 Export 날짜가 미래입니다.')
+    return company, EXPORT_WINDOWS[duration], exported_on
+
+
+def parse_company_export(raw: bytes) -> tuple:
+    """Read the official exporter format in source order, ignoring user-added columns."""
+    if not raw or len(raw) > EXPORT_LIMIT:
+        raise ValueError('Export 파일은 비어 있지 않은 최대 2MB CSV여야 합니다.')
+    reader = csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''), strict=True)
+    fields = reader.fieldnames or []
+    if not {'title_slug', 'url', 'is_outdated'} <= set(fields) or len(fields) != len(set(fields)):
+        raise ValueError('CSV에 title_slug, url, is_outdated 열이 필요합니다.')
+    rows = []
+    unique = set()
+    for entry in reader:
+        slug = (entry.get('title_slug') or '').strip()
+        url = (entry.get('url') or '').strip()
+        flag = (entry.get('is_outdated') or '').strip().lower()
+        if (None in entry or not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug)
+                or len(slug) > 200 or slug in unique
+                or url.rstrip('/') != f'https://leetcode.com/problems/{slug}'
+                or flag not in ('', '0', 'false', 'f', '1', 'true', 't')):
+            raise ValueError(f'Export CSV {reader.line_num}행의 문제 ID, URL, 중복 또는 상태를 확인하세요.')
+        unique.add(slug)
+        rows.append({'slug': slug, 'url': f'https://leetcode.com/problems/{slug}/',
+                     'is_outdated': flag in ('1', 'true', 't')})
+        if len(rows) > 10000:
+            raise ValueError('한 Export에서 최대 10,000문제를 가져올 수 있습니다.')
+    current = [row for row in rows if not row['is_outdated']]
+    if not current:
+        raise ValueError('현재 문제가 없는 Export입니다. 기존 정상 자료를 유지합니다.')
+    for rank, row in enumerate(current, 1):
+        row['company_rank'] = rank
+    return rows, len(current)
+
+
+def read_export_file(path: Path) -> bytes:
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError('정규 파일만 가져올 수 있습니다.')
+        return stream.read(EXPORT_LIMIT + 1)
+
+
+def archive_company_export(path: Path, digest: str, raw: bytes) -> None:
+    archive = path.parent / 'company-exports'
+    archive.mkdir(exist_ok=True, mode=0o700)
+    target = archive / f'{digest}.csv'
+    if target.is_file():
+        return
+    with tempfile.NamedTemporaryFile(dir=archive, delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            handle.write(raw)
+            handle.flush()
+            os.fsync(handle.fileno())
+            temporary.replace(target)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def latest_company_exports(store: dict, today: str) -> dict:
+    latest = {}
+    for export in store.get('exports', {}).values():
+        key = export['company'].casefold(), export['window']
+        if export['exported_on'] > today:
+            continue
+        current = latest.get(key)
+        if not current or (export['exported_on'], export['imported_at']) >= (current['exported_on'], current['imported_at']):
+            latest[key] = export
+    return latest
+
+
+def export_recommendation(state: dict, catalog: dict, today: str) -> dict:
+    recommendations = {}
+    items = {row['id']: row['name'] for row in catalog['problems']}
+    for kind in ('new', 'review'):
+        try:
+            chosen = (select_item(state, catalog, 'coding', today, prefer_new=True)
+                      if kind == 'new' else select_core_review(state, catalog, today))
+        except NoCodingProblems:
+            continue
+        if kind == 'new' and chosen['session_type'] == 'review':
+            continue
+        item_id = chosen['item_id']
+        recommendations[kind] = {'item_id': item_id, 'title': items[item_id],
+                                 'score': chosen.get('priority', {}).get('score')}
+    return recommendations
+
+
+def import_company_export(raw: bytes, filename: str, catalog: dict, store: dict,
+                          state: dict, path: Path, today: str, now: datetime) -> dict:
+    company, window, exported_on = company_export_filename(filename, catalog, store, today)
+    digest = hashlib.sha256(raw).hexdigest()
+    identity = '|'.join((company.casefold(), window, exported_on, digest))
+    exports = store.setdefault('exports', {})
+    if identity in exports:
+        return {'added': False, **company_export_record(exports[identity])}
+    rows, total_questions = parse_company_export(raw)
+    latest = latest_company_exports(store, today).get((company.casefold(), window))
+    # Collision copies of the same full snapshot retain the original import as provenance.
+    export = {'company': company, 'window': window, 'exported_on': exported_on,
+              'imported_at': now.isoformat(), 'data_source': EXPORT_SOURCE, 'filename': filename,
+              'digest': digest, 'total_questions': total_questions,
+              'outdated_count': len(rows) - total_questions, 'rows': rows}
+    before = export_recommendation(state, catalog, today)
+    exports[identity] = export
+    try:
+        catalog['_company_priority'] = company_priority_context(catalog, store, today)
+        export['comparison'] = {'before': before, 'after': export_recommendation(state, catalog, today)}
+        archive_company_export(path, digest, raw)
+    except Exception:
+        del exports[identity]
+        catalog['_company_priority'] = company_priority_context(catalog, store, today)
+        raise
+    return {'added': True, **company_export_record(export),
+            'latest': not latest or exported_on >= latest['exported_on']}
+
+
+def company_export_record(export: dict) -> dict:
+    return {key: value for key, value in export.items() if key != 'rows'}
+
+
+def company_export_status(catalog: dict, store: dict, today: str) -> dict:
+    latest = latest_company_exports(store, today)
+    active = company_settings(catalog, store)
+    target_companies = company_policy(catalog).get('exporter_companies', [])
+    target_set = {name.casefold() for name in target_companies}
+    configured = {name.casefold() for name in active['companies']}
+    snapshots = [export for (company, _), export in latest.items() if company in configured]
+    company_names = sorted({row['company'] for row in snapshots})
+    problems = {row['slug'] for entry in snapshots for row in entry['rows'] if not row['is_outdated']}
+    max_age = active['refresh_days']
+    priorities = company_policy(catalog).get('refresh_companies', ('Google',))
+    review = set(configured) & target_set & {name.casefold() for name in priorities}
+    # Refresh an actively tracked company based on its newest available period.
+    overdue = []
+    for name in target_companies:
+        if name.casefold() not in review:
+            continue
+        observed = [row for (company, _), row in latest.items() if company == name.casefold()]
+        entry = max(observed, key=lambda row: row['exported_on'], default=None)
+        due_on = (date.fromisoformat(entry['exported_on']) + timedelta(days=max_age)).isoformat() if entry else None
+        if not due_on or today >= due_on:
+            overdue.append({'company': name, 'due_on': due_on})
+    batches = sorted(store.get('exports', {}).values(), key=lambda row: row['imported_at'], reverse=True)
+    return {'settings': active, 'available_in_extension': target_companies, 'total_imports': len(batches),
+            'company_count': len(company_names), 'companies': company_names, 'question_count': len(problems),
+            'refresh_due': overdue, 'scan_failures': store.get('scan_failures', []),
+            'latest_imports': [company_export_record(row) for row in batches[:5]],
+            'latest_lists': [{k: row[k] for k in ('company', 'window', 'exported_on', 'total_questions')}
+                             for row in sorted(snapshots, key=lambda row: (row['company'], row['window']))]}
+
+
+def company_top(catalog: dict, store: dict, today: str, name: str, window: str, limit: int) -> dict:
+    company = canonical_company(name, catalog, store)
+    export = latest_company_exports(store, today).get((company.casefold(), window))
+    if not export:
+        return {'company': company, 'window': window, 'total_questions': 0, 'problems': []}
+    items = {item['id']: item for item in catalog['problems']}
+    top = [row for row in export['rows'] if not row['is_outdated']][:limit]
+    problems = [{**row, 'title': items.get(row['slug'], {}).get('name', row['slug'])} for row in top]
+    return {**company_export_record(export), 'problems': problems}
+
+
+def scan_company_exports(catalog: dict, store: dict, state: dict, path: Path,
+                         today: str, now: datetime, directories: list) -> dict:
+    candidates = []
+    for directory in directories:
+        try:
+            for item in directory.iterdir():
+                if EXPORT_FILENAME.fullmatch(item.name) and not item.is_symlink():
+                    candidates.append((item.stat().st_mtime, item))
+        except FileNotFoundError:
+            continue
+    known_files = {(row['filename'], row.get('source_mtime')) for row in store.get('exports', {}).values()}
+    added, failed = [], []
+    unchanged = 0
+    for modified, file in sorted(candidates):
+        if (file.name, modified) in known_files:
+            unchanged += 1
+            continue
+        try:
+            outcome = import_company_export(read_export_file(file), file.name, catalog, store, state, path, today, now)
+            if outcome['added']:
+                # Persist a fast path without using mtime as the evidence date.
+                identity = '|'.join((outcome['company'].casefold(), outcome['window'],
+                                     outcome['exported_on'], outcome['digest']))
+                store['exports'][identity]['source_mtime'] = modified
+                added.append(outcome)
+            else:
+                unchanged += 1
+        except (OSError, ValueError, csv.Error):
+            failed.append(file.name)
+    return {'imported': added, 'unchanged': unchanged, 'failed': failed}
+
+
 def company_priority_context(catalog: dict, store: dict, today: str) -> dict:
     """Reduce overlapping views to a single weighted observation per problem and company."""
     policy = company_policy(catalog)
     day = date.fromisoformat(today)
     active = {item['leetcode_id']: item for item in catalog['problems']}
+    active_slugs = {item['id'] for item in active.values()}
     core = core_practice_ids(catalog)
-    allowed = {name.casefold() for name in policy['companies']}
+    allowed = {name.casefold() for name in company_settings(catalog, store)['companies']}
+    exports = latest_company_exports(store, today)
     latest = {}
     unmatched = set()
     for row in store['observations'].values():
@@ -920,11 +1174,41 @@ def company_priority_context(catalog: dict, store: dict, today: str) -> dict:
         if company not in allowed:
             continue
         collected = evidence_datetime(row['collected_at'])
-        age = (day - collected.astimezone(ZoneInfo('America/Los_Angeles')).date()).days
+        local_date = collected.astimezone(ZoneInfo('America/Los_Angeles')).date()
+        full_export = exports.get((company, row['window']))
+        if full_export and full_export['exported_on'] >= local_date.isoformat():
+            continue
+        age = (day - local_date).days
         if 0 <= age <= policy['max_snapshot_age_days']:
             key = item['id'], company, row['window']
             if key not in latest or collected > latest[key][0]:
                 latest[key] = collected, age, row
+    export_dates = []
+    exported_rows = 0
+    for (company, window), export in exports.items():
+        if company not in allowed:
+            continue
+        collected = evidence_datetime(export['exported_on'])
+        age = (day - date.fromisoformat(export['exported_on'])).days
+        export_dates.append(collected.isoformat())
+        exported_rows += export['total_questions']
+        if age > policy['max_snapshot_age_days']:
+            continue
+        for row in export['rows']:
+            slug = row['slug']
+            if row['is_outdated']:
+                continue
+            if slug not in active_slugs:
+                unmatched.add(slug)
+                continue
+            if slug not in core:
+                continue
+            evidence = {'company': export['company'], 'window_label': window,
+                        'frequency': None, 'frequency_unit': 'rank',
+                        'company_rank': row['company_rank'], 'total_questions': export['total_questions'],
+                        'data_source': export['data_source'], 'collected_at': collected.isoformat(),
+                        'exported_on': export['exported_on']}
+            latest[(slug, company, window)] = collected, age, evidence
     best = {}
     for (item_id, company, window), (collected, age, row) in latest.items():
         weight = policy['windows'].get(window, 0) * 2 ** (-age / policy['half_life_days'])
@@ -944,24 +1228,30 @@ def company_priority_context(catalog: dict, store: dict, today: str) -> dict:
         frequencies = []
         for weight, row in evidence:
             value = row['frequency']
-            if value is None:
+            if row.get('company_rank') is not None:
+                total = row['total_questions']
+                normalized = (total - row['company_rank'] + 1) / total
+            elif value is None:
                 continue
-            normalized = {'reports': value / (value + policy['report_reference']),
-                          'score': value / 100, 'rank': 1 / value}[row['frequency_unit']]
+            else:
+                normalized = {'reports': value / (value + policy['report_reference']),
+                              'score': value / 100, 'rank': 1 / value}[row['frequency_unit']]
             frequencies.append(weight * normalized)
         signals[item_id] = {
             'frequency_recency': sum(frequencies) / len(frequencies) if frequencies else None,
             'cross_company': min(1., sum(weight for weight, _ in evidence) / policy['breadth_target']),
             'companies': sorted(row['company'] for _, row in evidence),
             'latest_collected_at': max(row['collected_at'] for _, row in evidence),
-            'evidence': [{k: row[k] for k in ('company', 'window_label', 'frequency',
-                                             'frequency_unit', 'collected_at')}
+            'evidence': [{k: row[k] for k in ('company', 'window_label', 'frequency', 'frequency_unit',
+                                             'collected_at', 'company_rank', 'total_questions',
+                                             'data_source', 'exported_on') if k in row}
                          for _, row in sorted(evidence, key=lambda pair: pair[0], reverse=True)],
         }
     return {
         'weights': store.get('weights', policy['weights']), 'signals': signals,
-        'observation_count': len(store['observations']), 'unmatched_count': len(unmatched),
-        'latest_import': max((row['collected_at'] for row in store['observations'].values()), default=None),
+        'observation_count': len(store['observations']) + exported_rows, 'unmatched_count': len(unmatched),
+        'latest_import': max(export_dates + [row['collected_at'] for row in store['observations'].values()],
+                             default=None),
     }
 
 
@@ -1042,6 +1332,7 @@ def premium_priority_summary(state: dict, catalog: dict, today: str) -> dict:
         'latest_collected_at': context.get('latest_import'),
         'csv_header': ','.join(COMPANY_FIELDS),
         'recommendations': {},
+        'exports': context.get('exports'),
     }
     if not priority_enabled(catalog, signals):
         return summary
@@ -1066,6 +1357,7 @@ def attach_company_priority(catalog: dict, path: Path, today: str, *, strict=Fal
     try:
         store = load_company_store(path, policy)
         catalog['_company_priority'] = company_priority_context(catalog, store, today)
+        catalog['_company_priority']['exports'] = company_export_status(catalog, store, today)
         return store
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, ZeroDivisionError):
         catalog['_company_priority'] = {'invalid': True}
@@ -1709,6 +2001,19 @@ def parse_args(argv=None) -> argparse.Namespace:
     source.add_argument('--file', type=Path)
     source.add_argument('--stdin', action='store_true')
     company_import.add_argument('--confirmed-premium', action='store_true', required=True)
+    exporter = sub.add_parser('import-company-export')
+    input_source = exporter.add_mutually_exclusive_group(required=True)
+    input_source.add_argument('--file', type=Path)
+    input_source.add_argument('--stdin', action='store_true')
+    exporter.add_argument('--filename', help='original Chrome Download filename for stdin')
+    scan = sub.add_parser('scan-company-exports')
+    scan.add_argument('--directory', type=Path, action='append')
+    scan.add_argument('--notify', action='store_true')
+    top = sub.add_parser('company-top')
+    top.add_argument('--company', default='Google')
+    top.add_argument('--window', choices=tuple(EXPORT_WINDOWS.values()), default='last_3_months')
+    top.add_argument('--limit', type=int, default=10)
+    sub.add_parser('company-settings')
     weights = sub.add_parser('coding-priority-weights')
     changes = weights.add_mutually_exclusive_group(required=True)
     changes.add_argument('--stdin', action='store_true')
@@ -1775,10 +2080,11 @@ def main(argv=None) -> int:
             state = load_state(path)
             before = deepcopy(state)
             company_path = path.with_name('leetcode_company_evidence.json')
-            company_write = args.command in ('import-company-evidence', 'coding-priority-weights')
+            company_write = args.command in ('import-company-evidence', 'coding-priority-weights',
+                                             'import-company-export', 'scan-company-exports', 'company-settings')
             company_read = (args.command in ('coding-navigation', 'coding-topic', 'coding-skip',
                                             'company-evidence-status', 'weekly')
-                            or args.command == 'plan' and args.track == 'coding')
+                            or args.command == 'company-top' or args.command == 'plan' and args.track == 'coding')
             if company_write:
                 company_lock = stack.enter_context(company_path.with_suffix('.lock').open('a'))
                 fcntl.flock(company_lock, fcntl.LOCK_EX)
@@ -1786,7 +2092,63 @@ def main(argv=None) -> int:
                 company_store = attach_company_priority(catalog, company_path, args.date, strict=company_write)
             elif company_write:
                 raise ValueError('코딩 카탈로그에 추천 정책이 없습니다.')
-            if args.command == 'import-company-evidence':
+            if args.command == 'import-company-export':
+                if args.stdin:
+                    if not args.filename:
+                        raise ValueError('원본 CSV 파일명이 필요합니다.')
+                    filename, raw = args.filename, sys.stdin.buffer.read(EXPORT_LIMIT + 1)
+                else:
+                    filename, raw = args.file.name, read_export_file(args.file.expanduser())
+                result = import_company_export(raw, filename, catalog, company_store, state,
+                                               company_path, args.date, datetime.now(timezone.utc))
+                if result['added']:
+                    save_state(company_path, company_store)
+                output = json.dumps(result, ensure_ascii=False)
+            elif args.command == 'scan-company-exports':
+                # The existing workspace link can receive files from another PC.
+                downloads = Path.home() / 'Downloads'
+                directories = args.directory or [downloads, downloads / 'Jun', path.parent / 'company-inbox']
+                result = scan_company_exports(catalog, company_store, state, company_path, args.date,
+                                              datetime.now(timezone.utc), [p.expanduser() for p in directories])
+                notice = '[SILENT]'
+                failures = sorted(set(result['failed']))
+                should_save = bool(result['imported']) or failures != company_store.get('scan_failures', [])
+                if should_save:
+                    company_store['scan_failures'] = failures
+                status = company_export_status(catalog, company_store, args.date)
+                if args.notify:
+                    imported = result['imported']
+                    due = status['refresh_due']
+                    days = status['settings']['refresh_days']
+                    last_notice = company_store.get('last_refresh_notice')
+                    lines = []
+                    if imported:
+                        labels = sorted({f"{row['company']} ({row['total_questions']}문제)" for row in imported})
+                        lines.append('Jun · 기업 자료 등록 완료\n' + ', '.join(labels))
+                    if due and (not last_notice or args.date >=
+                                (date.fromisoformat(last_notice) + timedelta(days=days)).isoformat()):
+                        lines.append('Jun · 기업 자료 갱신 대상\n' + ', '.join(row['company'] for row in due)
+                                     + '\nChrome에서 Export하면 다운로드 파일을 가져옵니다.')
+                        company_store['last_refresh_notice'] = args.date
+                        should_save = True
+                    if lines:
+                        notice = '\n\n'.join(lines)
+                if should_save:
+                    save_state(company_path, company_store)
+                output = notice if args.notify else json.dumps({**result, 'status': status}, ensure_ascii=False)
+            elif args.command == 'company-top':
+                _integer(args.limit, 'limit', 1, 50)
+                output = json.dumps(company_top(catalog, company_store, args.date, args.company, args.window,
+                                               args.limit), ensure_ascii=False)
+            elif args.command == 'company-settings':
+                supplied = validate_company_settings(json.loads(sys.stdin.read(16384)))
+                companies = [canonical_company(name, catalog, company_store) for name in supplied['companies']]
+                settings = validate_company_settings({**supplied, 'companies': companies})
+                if settings != company_settings(catalog, company_store):
+                    company_store['company_settings'] = settings
+                    save_state(company_path, company_store)
+                output = json.dumps(settings, ensure_ascii=False)
+            elif args.command == 'import-company-evidence':
                 if args.file and args.file.expanduser().stat().st_size > 2_000_000:
                     raise ValueError('CSV는 최대 2MB입니다.')
                 data = (sys.stdin.read(2_000_001) if args.stdin

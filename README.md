@@ -896,6 +896,7 @@ coding, and system-design progress.
 |---|---|---|
 | `papers-digest` | 08:50 Tue/Fri | Dedicated paper group: three hottest LLM/LVM papers after 08:00 ingestion |
 | `chatgpt-project-sync` | Daily 03:17 LA | Local script only: refresh Silicon Valley Career 2027 observations and RAG; no notification |
+| `leetcode-company-import` | Every 15 minutes | Jun reads completed Chrome exports and reports changes or refresh reminders |
 | `interview-prep` | 07:00 daily | Interview group: 180-minute job-search plan, with a focused MLE drill on Mon/Wed/Fri |
 | `coding-coach` | 12:10 Tue/Thu/Sat | LeetCode group: 35-minute Core practice and an unseen Medium diagnostic every other Saturday when eligible |
 | `system-design-coach` | 12:15 Sunday | System-design group: one adaptive 45-minute interview |
@@ -906,10 +907,46 @@ coding, and system-design progress.
 
 #### LeetCode Premium company evidence
 
-Open **Jun → LeetCode Premium 출제 제보 → Companies 자료 가져오기** with
-your own LeetCode Companies page open in a regular browser. Paste a CSV or
-choose a CSV file, then confirm the values were visible in Premium. This
-feature processes owner-supplied metadata locally. The official LeetCode
+Open **Jun → LeetCode Premium 출제 제보 → Chrome Export 가져오기**. In the
+Chrome browser where you use Premium, install the Extension and choose
+**Google → 3 months → Get Questions**. Its save dialog names the file
+`leetcode_google-three-months_MMDDYYYY.csv`. Keep the original filename.
+Version 1.1 supports 30 days, 3 months, and 6 months. Its dropdown includes
+Google, Meta, Apple, Amazon, Microsoft, Uber, and LinkedIn. NVIDIA, OpenAI,
+Anthropic, Netflix, AMD, Intel, Qualcomm, and Zoox are absent from this version.
+[Chrome Web Store](https://chromewebstore.google.com/detail/leetcode-company-lists-ex/kfipolhfcgdkblcjgemkaejmecgnmien)
+[Audited popup](https://github.com/brillantewang/leetcode_company_lists_exporter/blob/d80e840e034c597cccc5a556f5804a7620986c4a/dist/popup.html)
+
+DGX polls `~/Downloads`, `~/Downloads/Jun`, and
+`~/.hermes/data/interview/company-inbox/` every 15 minutes. On another PC, use
+**이 PC의 다운로드 폴더 연결** in Chrome on a secure Jun page and keep the tab
+open. A dedicated Downloads subfolder works if Chrome blocks sharing the
+top-level folder. **원본 CSV 가져오기** also accepts the unchanged file.
+The Extension requests cookie and download access scoped to LeetCode. Its
+source reads the session cookie and makes a LeetCode GraphQL request. The
+audit found no third-party destination in the reviewed source and no
+authorization for unattended Export. Start Export in Chrome yourself.
+[Audited manifest](https://github.com/brillantewang/leetcode_company_lists_exporter/blob/d80e840e034c597cccc5a556f5804a7620986c4a/dist/manifest.json)
+[LeetCode terms](https://leetcode.com/terms/)
+
+The original schema is `title_slug,url,is_outdated`. Extra columns stay in the
+private raw file. Jun records company and period from the filename, its Export
+date, import time, source, original row ranks, outdated flags, and the before
+and after recommendations. Raw files are deduplicated by SHA-256 in
+`~/.hermes/data/interview/company-exports/`. The newest valid full export
+provides the ranking for each company and period. Active ranks use
+`(total - rank + 1) / total`. Set company scope and the 14-day default under
+**대상 기업과 갱신 간격**. Refresh reminders use the latest available period for
+each configured primary company supported by the Extension.
+
+```bash
+python3 ~/.hermes/scripts/interview_progress.py scan-company-exports
+python3 ~/.hermes/scripts/interview_progress.py import-company-export --file /path/to/original-export.csv
+python3 ~/.hermes/scripts/interview_progress.py company-top --company Google --window last_3_months
+python3 ~/.hermes/scripts/interview_progress.py company-evidence-status
+```
+
+**관측값 CSV 직접 입력** supports individually confirmed values. The official LeetCode
 company lists use user survey reports and include recent 30-day, 3-month, and
 6-month views. These views can overlap.
 [LeetCode company list announcement](https://leetcode.com/discuss/post/8625241/company-lists-leveled-up-so-can-you-by-l-2e6e/)
