@@ -2154,9 +2154,9 @@ the rest of the UI. The 2D cast moves through a zoned studio with paired desks,
 research and review boards, an archive shelf, collaboration commons, coaching
 lounge, coffee bar, and an enclosed acoustic audio booth. High-contrast wall
 plaques identify `IRIS · THEO / RESEARCH · INTERVIEW` and
-`JUN · MINA / CODE · SYSTEM DESIGN` above the character plane. The lounge and
-listening booth stay empty while Ellie and Rina's workflows are paused. They
-return when their schedules are enabled. Historical sessions remain searchable. Mobile
+`JUN · MINA / CODE · SYSTEM DESIGN` above the character plane. Ellie and Rina
+remain visible with **On break** while their schedules are paused. Their
+workrooms still open and historical sessions remain searchable. Mobile
 keeps this same room in a horizontally scrollable viewport, with named character
 shortcuts and visible next-action cards beneath it. Browser-only animation is
 intentionally calm: idle specialists stay in their work areas, while Hermes

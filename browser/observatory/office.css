@@ -215,6 +215,7 @@
 .walk-name i { grid-column: 2; grid-row: 1; width: 6px; height: 6px; background: var(--muted); border-radius: 50%; }
 [data-presence="working"] .walk-name i { background: var(--success); box-shadow: 0 0 0 3px #3fb95033; }
 [data-presence="blocked"] .walk-name i { background: var(--danger); }
+.walking-agent[data-presence="resting"] .cast-art { animation: none; opacity: .78; }
 .walk-bubble {
   position: absolute; bottom: 100%; left: 50%; width: max-content; max-width: 205px;
   transform: translateX(-50%) translateX(var(--bubble-shift, 0px)) translateY(5px); background: var(--bg); border: 1px solid var(--line);
@@ -362,3 +363,4 @@
   .roster-action em { font-size: 10px; white-space: normal; line-height: 1.35; }
 }
 @media (prefers-reduced-motion: reduce) { .walking-agent *, .conversation-portrait *, .reward-shower *, .reward-hud { animation: none !important; } }
+.walking-agent[data-presence="resting"] .walk-purpose { display: block !important; }

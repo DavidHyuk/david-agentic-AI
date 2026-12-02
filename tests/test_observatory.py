@@ -372,7 +372,9 @@ def test_office_randomizes_short_next_action_conversations():
     assert 'visitDeck.splice(index, 1)[0]' in office
     assert 'lastLeaderTalk.set(partner, lines)' in office
     assert 'variants.filter(lines => lines !== previous)' in office
-    assert 'scene.rooms.every(room => actors.has(room))' in office
+    assert 'scene.rooms.every(isOfficeActive)' in office
+    assert 'actor.mode !== "resting"' in office
+    assert 'room.automation_paused ? "resting"' in office
     assert 'scene.turns[3][0], scene.turns[3][1]' in office
     assert 'showBubble("hq", lines[2], "dialogue")' in office
     assert 'showBubble(partner, lines[3], "dialogue")' in office

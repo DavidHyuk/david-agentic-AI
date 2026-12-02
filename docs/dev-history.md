@@ -3,6 +3,12 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.61.6 — 2026-12-01 (patch: show resting characters in the office)
+
+- Keep Ellie and Rina visible with **On break** while their schedules are
+  paused. Leave them out of ambient conversations and activity prompts until
+  the schedules resume. Use **Organizing notes** for Theo's idle description.
+
 ## v1.61.5 — 2026-12-01 (patch: bring the two practice rooms to the Observatory home)
 
 - Lead with **Forge Ahead** and direct links to the current LeetCode and System

@@ -16,7 +16,7 @@ window.sharedOffice = (() => {
       {point: [430, 400], label: "연구 메모 공유"},
     ],
     interview: [
-      {point: homes.interview, label: "면접 질문 정리"},
+      {point: homes.interview, label: "Organizing notes"},
       {point: [410, 350], label: "답변 구조화"},
       {point: [570, 400], label: "모의 답변 검토"},
     ],
@@ -140,6 +140,7 @@ window.sharedOffice = (() => {
     "english-podcast-daily": "팟캐스트 영어", "career-rewards-daily": "오늘의 보상",
   };
   const rewardRooms = {coding: "coding", design: "design", english: "english", paper: "papers", weekly: "hq", combo: "hq"};
+  const restLabel = "On break";
   const actors = new Map();
   const conversations = new Map();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -282,14 +283,13 @@ window.sharedOffice = (() => {
   function render(rooms, rewards = null) {
     roomData = rooms;
     if (!$("walking-floor")) build();
-    const visibleRooms = rooms.filter(room => !room.automation_paused);
-    const visibleIds = new Set(visibleRooms.map(room => room.id));
+    const visibleIds = new Set(rooms.map(room => room.id));
     for (const [id, actor] of actors) {
       if (visibleIds.has(id)) continue;
       actor.node.remove();
       actors.delete(id);
     }
-    for (const room of visibleRooms) {
+    for (const room of rooms) {
       if (!officeCast[room.id]) continue;
       let actor = actors.get(room.id);
       if (!actor) {
@@ -307,26 +307,32 @@ window.sharedOffice = (() => {
         actors.set(room.id, actor);
         setPurpose(actor, actor.purpose);
       }
-      const mode = room.presence?.mode || "ambient";
+      const mode = room.automation_paused ? "resting" : room.presence?.mode || "ambient";
       if (actor.mode !== mode) {
         actor.route = [];
         actor.visitRoom = null;
-        setPurpose(actor, mode !== "ambient"
-          ? room.presence?.label || "실제 작업 확인"
-          : routines[room.id][0].label);
+        if (mode === "resting") {
+          actor.node.classList.remove("is-hovering", "rewarding");
+          if (speakingRooms.has(room.id)) stopTalk();
+        }
+        setPurpose(actor, mode === "resting" ? restLabel : mode === "ambient"
+          ? routines[room.id][0].label : room.presence?.label || "실제 작업 확인");
       }
       actor.mode = mode;
       actor.node.dataset.presence = mode;
-      actor.node.title = `${room.title} · ${room.presence?.label || "일상 연출"} · ${actor.purpose}`;
-      actor.node.setAttribute("aria-label", `${officeCast[room.id].name}와 대화하기 · ${room.title}`);
+      actor.node.title = mode === "resting" ? `${room.title} · ${restLabel}` : `${room.title} · ${room.presence?.label || "일상 연출"} · ${actor.purpose}`;
+      const name = officeCast[room.id].name;
+      actor.node.setAttribute("aria-label", mode === "resting" ? `${name} · ${restLabel}` : `${name}와 대화하기 · ${room.title}`);
       paint(actor);
     }
     // Stable actor nodes retain positions, keyboard focus and animation on polling.
-    renderUserActions(visibleRooms);
+    renderUserActions(rooms.filter(room => !room.automation_paused));
     renderRewards(rewards);
-    $("office-roster").innerHTML = visibleRooms.map(room => {
+    $("office-roster").innerHTML = rooms.map(room => {
+      const name = esc(officeCast[room.id]?.name || room.title);
+      if (room.automation_paused) return `<button class="outline" data-cast="${esc(room.id)}"><b>${name}</b><small lang="en">${restLabel}</small></button>`;
       const action = room.action || {title: "다음 행동", detail: "작업실 열기"};
-      return `<button class="outline" data-cast="${esc(room.id)}"><b>${esc(officeCast[room.id]?.name || room.title)}</b><small>${esc(room.subtitle)}</small><span class="roster-action"><strong>${esc(action.title)}</strong><em>${esc(action.detail)}</em></span></button>`;
+      return `<button class="outline" data-cast="${esc(room.id)}"><b>${name}</b><small>${esc(room.subtitle)}</small><span class="roster-action"><strong>${esc(action.title)}</strong><em>${esc(action.detail)}</em></span></button>`;
     }).join("");
     $("office-roster").querySelectorAll("[data-cast]").forEach(button => {
       button.onclick = () => officeCast[button.dataset.cast] ? select(button.dataset.cast) : openWorkbench(button.dataset.cast);
@@ -389,7 +395,8 @@ window.sharedOffice = (() => {
   }
   function celebrateReward(rewards, earned) {
     const latest = (rewards.recent || []).find(item => item.kind === "activity") || rewards.recent?.[0];
-    const room = rewardRooms[latest?.category] || "hq";
+    const owner = rewardRooms[latest?.category];
+    const room = isOfficeActive(owner) ? owner : "hq";
     const actor = actors.get(room), leader = actors.get("hq");
     const shower = $("reward-shower"), floor = document.querySelector(".shared-floor");
     if (shower) shower.innerHTML = Array.from({length: 14}, (_, index) => `<i style="--coin:${index}">$</i>`).join("");
@@ -509,9 +516,13 @@ window.sharedOffice = (() => {
     left.node.classList.add("bubble-shift-left");
     right.node.classList.add("bubble-shift-right");
   }
-  function showBubble(room, text, kind) {
+  function isOfficeActive(room) {
     const actor = actors.get(room);
-    if (!actor) return false;
+    return Boolean(actor && actor.mode !== "resting");
+  }
+  function showBubble(room, text, kind) {
+    if (!isOfficeActive(room)) return false;
+    const actor = actors.get(room);
     const bubble = actor.node.querySelector(".walk-bubble");
     bubble.textContent = text;
     bubble.dataset.kind = kind;
@@ -544,17 +555,18 @@ window.sharedOffice = (() => {
     return `최근 · ${recent}\nDavid 다음 · ${action.title} · ${action.detail}`;
   }
   function showHoverNotice(room) {
-    if (state.replay) return;
+    if (state.replay || !isOfficeActive(room)) return;
     const actor = actors.get(room);
-    if (!actor || actor.node.classList.contains("is-speaking")) return;
+    if (actor.node.classList.contains("is-speaking")) return;
     const bubble = actor.node.querySelector(".walk-bubble");
     bubble.textContent = hoverNoticeLine(room);
     bubble.dataset.kind = "notice";
     actor.node.classList.add("is-hovering");
   }
   function speakNotification() {
-    const rooms = [...actors.keys()].filter(room => room !== selected && room !== lastNoticeRoom);
-    const room = randomItem(rooms.length ? rooms : [...actors.keys()].filter(item => item !== selected));
+    const eligible = [...actors.keys()].filter(room => room !== selected && isOfficeActive(room));
+    const rooms = eligible.filter(room => room !== lastNoticeRoom);
+    const room = randomItem(rooms.length ? rooms : eligible);
     if (!room) return;
     lastNoticeRoom = room;
     speak(room, notificationLine(room), 4300, "notice");
@@ -562,7 +574,7 @@ window.sharedOffice = (() => {
   function speakDialogue() {
     const scenes = dialogueScenes.filter(scene => scene !== lastDialogue
       && !scene.rooms.includes(selected)
-      && scene.rooms.every(room => actors.has(room)));
+      && scene.rooms.every(isOfficeActive));
     const scene = randomItem(scenes);
     if (!scene) return speakNotification();
     lastDialogue = scene;
@@ -576,7 +588,7 @@ window.sharedOffice = (() => {
   }
   function startLeaderSmallTalk(partner) {
     const variants = leaderSmallTalk[partner];
-    if (!variants || !actors.has(partner) || selected || state.replay || document.hidden || state.view !== "office") return;
+    if (!variants || !isOfficeActive(partner) || selected || state.replay || document.hidden || state.view !== "office") return;
     const previous = lastLeaderTalk.get(partner);
     const choices = variants.filter(lines => lines !== previous);
     const lines = randomItem(choices.length ? choices : variants);
@@ -590,7 +602,7 @@ window.sharedOffice = (() => {
     finishTalk(11800);
   }
   function speakAmbient() {
-    const rooms = [...actors.keys()].filter((room) => room !== selected && room !== lastAmbientRoom);
+    const rooms = [...actors.keys()].filter(room => room !== selected && room !== lastAmbientRoom && isOfficeActive(room));
     if (!rooms.length) return;
     const room = randomItem(rooms);
     lastAmbientRoom = room;
@@ -609,9 +621,9 @@ window.sharedOffice = (() => {
     return result;
   }
   function nextLeaderVisit() {
-    visitDeck = visitDeck.filter(visit => actors.has(visit.room));
+    visitDeck = visitDeck.filter(visit => isOfficeActive(visit.room));
     if (!visitDeck.length) {
-      visitDeck = shuffled(leaderVisits).filter(visit => actors.has(visit.room));
+      visitDeck = shuffled(leaderVisits).filter(visit => isOfficeActive(visit.room));
       if (visitDeck[0]?.room === lastVisitRoom && visitDeck.length > 1)
         [visitDeck[0], visitDeck[1]] = [visitDeck[1], visitDeck[0]];
     }
