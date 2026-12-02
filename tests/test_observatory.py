@@ -15,6 +15,7 @@ import pytest
 import observatory as observatory_module
 from observatory import (Observatory, date_range, make_handler,
                          notification_excerpt, redact, room_for)
+from test_coding_navigation_display import render
 
 
 @pytest.fixture
@@ -317,10 +318,12 @@ def test_office_reward_hud_opens_cash_earning_guide():
 
 
 def test_design_workbench_does_not_render_coding_only_leetcode_card():
-    workbench = (Path(__file__).resolve().parents[1] /
-                 'browser/observatory/workbench.js').read_text()
-
-    assert 'const lcSummary = d.room === "coding" && !a?.blind ? codingReviewCard(d) : ""' in workbench
+    html = render('designDesk', {'room': 'design', 'track': 'system_design', 'pending': [
+        {'id': 'design:today', 'date': '2026-12-01',
+         'item': {'name': 'Feature pipeline', 'prompt': 'Make features available to online models'}}],
+        'coding_reviews': {'items': [], 'ready_count': 0}})
+    assert 'Feature pipeline' in html and '면접 진행' in html
+    assert '풀이 기록' not in html and 'LeetCode' not in html
 
 
 def test_office_randomizes_short_next_action_conversations():

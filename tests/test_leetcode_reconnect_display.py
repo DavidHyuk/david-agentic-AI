@@ -14,8 +14,7 @@ def test_expired_session_guidance_uses_the_current_dashboard_connection_controls
         'username': 'david_choi', 'solution_sync_status': 'reauth_required'}})
     assert 'LeetCode 재로그인 필요' in html
     assert 'id="leetcode-reconnect-settings"' in html
-    assert '맨 아래 계정·연결 설정' in html
-    assert '공개 완료 기록과 이미 저장된 코드는 유지' in html
+    assert '계정 연결 설정으로 이동' in html
     assert '위의 계정' not in html and 'python3' not in html and 'DGX 터미널' not in html
 
 

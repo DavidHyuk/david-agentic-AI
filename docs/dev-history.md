@@ -3,6 +3,14 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.61.4 — 2026-12-01 (patch: focus Jun's workbench on the current attempt)
+
+- Open Jun on the current problem, problem link, and timer. Keep feedback and
+  practice options one click away, with editable minutes from the timer.
+- Give the curriculum, submitted code and study notes, and Premium data and
+  account settings their own keyboard-accessible tabs. Keep Blind Review focused
+  on the problem and feedback to preserve the challenge.
+
 ## v1.61.3 — 2026-12-01 (patch: refresh seven Core representatives using direct Premium exports)
 
 - Compare same-period Premium exports across 14 companies using company

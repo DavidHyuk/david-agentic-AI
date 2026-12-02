@@ -38,6 +38,12 @@ elements['timer-reset'].onclick();
 assert.equal(elements['study-time'].textContent,'00:00:00');
 assert.equal(context.localRead(key).elapsed,0);
 assert.equal(context.localRead(key).started,null);
+vm.runInContext('bench.data.pending_reviews=[{id:"blind-review", scheduled:true}];',context);
+context.wireTimer('blind-review');
+assert.equal(elements['timer-toggle'].textContent,'타이머 시작');
+elements['timer-toggle'].onclick();
+now+=1000;tick();
+assert.equal(elements['study-time'].textContent,'00:00:01');
 '''
     subprocess.run(['node', '-e', script, str(source)], capture_output=True,
                    text=True, check=True, timeout=10)

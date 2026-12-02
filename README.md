@@ -905,9 +905,16 @@ coding, and system-design progress.
 
 ### Interview study coach
 
+**Jun** opens on **오늘 학습** with the current problem, LeetCode link, and timer.
+Open **풀이 결과 기록** after an attempt. A running or paused timer can prefill
+the elapsed minutes in the editable form. **복습·실전 연습** opens regular review,
+Blind Review, and the unseen-problem diagnostic when available. Use **커리큘럼**
+to switch topics, **풀이 기록** for Accepted code and study notes, and
+**기업 자료 · 설정** for company exports and account connections.
+
 #### LeetCode Premium company evidence
 
-Open **Jun → LeetCode Premium 출제 제보 → Chrome Export 가져오기**. In the
+Open **Jun → 기업 자료 · 설정 → Chrome Export 가져오기**. In the
 Chrome browser where you use Premium, install the Extension and choose
 **Google → 3 months → Get Questions**. Its save dialog names the file
 `leetcode_google-three-months_MMDDYYYY.csv`. Keep the original filename.
@@ -1061,7 +1068,7 @@ scored independence, time, and variant performance.
 
 In **Jun → LeetCode Gym**, **잠시 스킵 · 다음 문제** records the current unfinished
 problem and opens the next available one, continuing to the next topic when
-needed. **스킵 기록 → 다시 풀기** reopens the original assignment with its hints
+needed. **커리큘럼 → 스킵 기록 → 다시 풀기** reopens the original assignment with its hints
 and solution exposure intact. Skips never count as completion or mastery; the
 history remains after eventual completion and records repeat skips.
 **Core Curriculum** and **Optional Curriculum** show each topic, problem, difficulty and status.
@@ -1238,15 +1245,10 @@ retries do nothing; conflicting imports fail without partial changes. Known
 curriculum problems advance and close outstanding new assignments, while
 explicit reviews remain open. Extra practice stays visible without adding slots.
 Missing time, confidence, numeric hint level or independence remain unknown and
-do not affect graded review statistics. The existing LeetCode workbench shows
-the next assignment first, imported hints/lessons with source messages and links,
-and days since the last verified completion below Jun's greeting. This practice
-gap uses Los Angeles dates and is not a scheduled deadline. The redundant
-“대화 이어가기” companion button is removed; the existing conversation remains.
-Jun's greeting also shows total LeetCode solves and the Easy / Medium / Hard
-breakdown from the linked account snapshot, alongside the practice gap. These
-counts move out of the lower account card and update whenever the workbench
-refreshes; source-sync status and recent accepted problems remain below.
+do not affect graded review statistics. Jun shows Core progress in the header
+and the next assignment in **오늘 학습**. The linked account's LeetCode solve
+counts and difficulty breakdown appear in **풀이 기록** alongside submitted code
+and study notes with source links.
 All workbenches use one compact heading such as **Jun과 함께하는 LeetCode Gym**,
 with history/refresh controls and existing learning metrics in the same frame.
 Entering any workbench hides the LLM conversation so current work uses the full
@@ -1363,8 +1365,8 @@ The token is entered through a hidden prompt and is stored only at
 separate owner-only snapshot (including submitted source code) is
 `~/.hermes/data/interview/leetcode_history.json`.
 
-For a DGX without a monitor, use **Jun → 풀이 기록 → 계정 연결 설정으로 이동**,
-then **LeetCode 다시 연결** in the account settings at the bottom of the workbench.
+For a DGX without a monitor, open **Jun → 기업 자료 · 설정 → 계정·연결 설정**,
+then choose **LeetCode 다시 연결**.
 After a few seconds, follow **로그인 창 열기** from Chrome/Chromium on Windows or Mac. The temporary
 Chromium runs on DGX and its screen/input use the dashboard's existing address;
 no HDMI connection or extra SSH port forwarding is needed. Complete LeetCode

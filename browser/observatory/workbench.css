@@ -703,10 +703,6 @@
 .bench-heading .bench-toolbar button { font-size: 10px; padding: 8px 10px; }
 #bench-companion .cast-art { width: 40px; height: 96px; }
 #bench-companion .cast-art[data-character="english"] { width: 62px; height: 96px; }
-#bench-summary .bench-pace { font-size: 11px; color: var(--muted); margin: 0; }
-#bench-summary .bench-progress { margin: 10px 0 0; gap: 8px 20px; }
-#bench-summary .bench-progress b { font-size: 20px; }
-#bench-summary .bench-progress span { font-size: 9px; }
 .bench-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
 .bench-chat-open .bench-workspace { grid-template-columns: minmax(360px, 1.12fr) minmax(0, 1.28fr); }
 #bench-character { position: sticky; top: 20px; min-width: 0; }
@@ -733,7 +729,50 @@
   .bench-heading .bench-toolbar { margin-top: 10px; }
   #bench-companion .cast-art { width: 32px; height: 78px; }
   #bench-companion .cast-art[data-character="english"] { width: 50px; height: 78px; }
-  #bench-summary .bench-progress { gap: 8px 14px; }
+}
+
+/* Jun keeps study, curriculum, and account tasks in separate views. */
+.jun-workbench .bench-heading { margin-bottom: 18px; }
+.jun-progress { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 6px 12px; }
+.jun-progress span { font-size: 11px; color: var(--muted); }
+.jun-progress b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.jun-progress progress { grid-column: 1 / -1; width: 100%; height: 7px; accent-color: var(--link); }
+.jun-tabs { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.jun-tabs button { padding: 10px 8px; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font-size: 13px; }
+.jun-tabs button[aria-selected="true"] { border-bottom-color: var(--link); color: var(--ink); font-weight: 650; }
+.jun-tabs button:hover { color: var(--ink); }
+.jun-tabs button:focus-visible, .jun-panel:focus-visible, .jun-disclosure > summary:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.jun-panel { display: grid; gap: 12px; min-width: 0; }
+.jun-panel[hidden] { display: none; }
+.jun-panel > .desk-card { padding: 20px 24px; }
+.jun-panel h2 { margin: 0 0 10px; }
+.jun-session h2 { margin: 0; font-size: clamp(24px, 3vw, 36px); }
+.jun-session-mode { margin: 0 0 5px; color: var(--link); font-weight: 650; }
+.jun-session-meta { margin: 4px 0 0; color: var(--muted); }
+.jun-start { align-items: center; gap: 12px 22px; margin: 17px 0 8px; }
+.jun-start > .primary { font-size: 13px; }
+.jun-start .study-timer { padding: 0; margin: 0; gap: 10px; background: transparent; }
+.jun-start .study-timer > span { font: 600 19px/1.35 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.jun-guidance { margin: 8px 0 0; }
+.jun-session .desk-help { margin: 9px 0 0; }
+.jun-session > .text-button { margin-top: 8px; padding: 6px 0; font-size: 12px; }
+.jun-panel > .jun-disclosure { padding-block: 14px; }
+.jun-disclosure > summary { font-size: 14px; font-weight: 650; cursor: pointer; }
+.jun-disclosure .desk-actions { margin-bottom: 0; }
+.jun-disclosure .account-settings { margin-top: 10px; }
+.jun-disclosure .account-row { padding-inline: 0; }
+@media (max-width: 650px) {
+  .jun-workbench .bench-heading { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .jun-workbench #bench-companion, .jun-workbench #bench-home { display: none; }
+  .jun-workbench #bench-summary { grid-column: 1; }
+  .jun-workbench #bench-status:empty { flex-basis: 0; }
+  .jun-progress { display: flex; align-items: center; flex-wrap: wrap; }
+  .jun-progress progress { width: 65px; }
+  .jun-tabs { gap: 2px 8px; }
+  .jun-tabs button { font-size: 12px; padding-inline: 4px; }
+  .jun-panel > .desk-card { padding: 15px 16px; }
+  .jun-start { gap: 9px 12px; }
+  .jun-panel .feedback-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .interview-script { margin-top: 20px; padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }

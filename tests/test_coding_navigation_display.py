@@ -53,10 +53,10 @@ def test_mission_shows_skip_only_for_new_problem_and_keeps_topic_controls():
     data = {'room': 'coding', 'track': 'coding', 'pending': [assignment], 'completed': [],
             'coding_reviews': {'items': [], 'ready_count': 0}, 'coding_navigation': {
                 'topics': [{'name': 'Two Pointers', 'completed_count': 0, 'problems': []}]}}
-    assert '잠시 스킵 · 다음 문제' in render('coachDesk', data)
+    assert '잠시 스킵 · 다음 문제' in render('junDesk', data)
     assignment['session_type'] = 'review'
-    assert '잠시 스킵 · 다음 문제' not in render('coachDesk', data)
-    assert '최신 문제로 돌아가기' in render('coachDesk', data)
+    assert '잠시 스킵 · 다음 문제' not in render('junDesk', data)
+    assert '최신 문제로 돌아가기' in render('junDesk', data)
 
 
 def test_curricula_and_scheduled_blind_review_hide_revealing_material():
@@ -75,10 +75,24 @@ def test_curricula_and_scheduled_blind_review_hide_revealing_material():
     assert all(tier in tiers for tier in ('Core Curriculum', 'Optional Curriculum', 'Deferred Curriculum'))
     assert '23 / 54' in tiers and 'Dynamic Programming · 비활성' in tiers
     assert 'Practical Coding · 별도 실무형 코딩 트랙' in tiers
-    html = render('coachDesk', data)
+    html = render('junDesk', data)
     assert 'Blind Review' in html and 'A specific problem' in html and 'leetcode.com' in html
     assert all(value not in html for value in
-               ('Specific pattern', 'A revealing objective', 'neetcode.io', 'Core Curriculum', '풀이 기록'))
+               ('Specific pattern', 'A revealing objective', 'neetcode.io', 'Core Curriculum', '풀이 기록', 'role="tab"'))
+
+
+def test_jun_study_default_keeps_feedback_compact_and_other_views_available():
+    problem = {'name': 'Sample problem', 'difficulty': 'Medium', 'pattern': 'Stack',
+               'leetcode_url': 'https://leetcode.com/problems/daily-temperatures/'}
+    data = {'room': 'coding', 'pending': [{'id': 'coding:today', 'item': problem, 'session_type': 'new'}],
+            'coding_navigation': {'review_available': True, 'diagnostic_available': True}, 'completed': []}
+    html = render('junDesk', data)
+    assert 'id="jun-tab-study" aria-controls="jun-panel-study" data-jun-view="study" aria-selected="true"' in html
+    for view in ('curriculum', 'records', 'settings'):
+        assert f'aria-labelledby="jun-tab-{view}" tabindex="0" hidden' in html
+    assert 'data-assignment="coding:today">\n    <summary>풀이 결과 기록' in html
+    assert 'class="primary desk-link" href="https://leetcode.com/problems/daily-temperatures/"' in html
+    assert '복습·실전 연습' in html and '처음 보는 문제 진단' in html
 
 
 def test_hq_connection_card_distinguishes_delivery_failure_and_unverified_recovery():

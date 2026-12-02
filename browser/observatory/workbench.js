@@ -6,6 +6,7 @@ let bench = {
   request: 0,
   busy: false,
   focusAssignment: null,
+  junView: "study",
 };
 const deskTitles = {
   papers: "Frontier Radar",
@@ -38,9 +39,9 @@ function localWrite(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {}
 }
-function safeLink(url, label) {
+function safeLink(url, label, style = "outline") {
   return /^https?:\/\//i.test(url || "")
-    ? `<a class="outline desk-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`
+    ? `<a class="${style} desk-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`
     : "";
 }
 async function openWorkbench(room, historyMode = "push") {
@@ -48,7 +49,9 @@ async function openWorkbench(room, historyMode = "push") {
   bench.room = room;
   bench.data = null;
   bench.focusAssignment = null;
+  bench.junView = "study";
   setWorkbenchChatOpen(false);
+  $("workbench-view").classList.toggle("jun-workbench", room === "coding");
   view("workbench", historyMode, { room });
   $("bench-title").textContent = deskTitles[room] || roomName(room);
   $("bench-subtitle").textContent =
@@ -117,6 +120,7 @@ async function deskAction(body, success = "저장했습니다.") {
     if (result.reward?.earned)
       success = `Career Cash +$${result.reward.earned} · 잔액 $${result.reward.balance}`;
     if (room === bench.room) {
+      if (["coding_resume", "coding_topic"].includes(body.action)) bench.junView = "study";
       await loadWorkbench();
       $("bench-status").textContent = success;
     }
@@ -188,7 +192,7 @@ async function loadAccountSettings(room) {
       await loadWorkbench();
       return;
     }
-    $("account-settings").innerHTML = '<h2>계정·연결 설정</h2>' + data.accounts.map(account => {
+    $("account-settings").innerHTML = (room === "coding" ? "" : '<h2>계정·연결 설정</h2>') + data.accounts.map(account => {
       if (account.service === "kakao") return `<section class="account-row"><div><b>카카오톡 챗봇</b><p class="muted">수집 서버 ${account.webhook_running ? "실행 중" : "중지"} · 공개 연결 ${account.fixed_origin_configured ? "고정 주소 설정됨" : account.tunnel_running ? "임시 터널 실행 중" : "중지"}</p></div><div class="desk-actions">${safeLink(account.manager_url, "챗봇 관리자센터 열기")}${safeLink(account.channel_url, "카카오톡 채널 관리")}<button class="outline" id="kakao-setup-copy" ${account.skill_url_available ? "" : "disabled"}>스킬 URL 복사</button></div><details class="desk-help"><summary>챗봇 설정 순서</summary><p>관리자센터에서 English Feedback Intake 스킬의 URL에 복사한 값을 넣고 저장하세요. 폴백 블록에서 이 스킬을 선택하고 봇 응답을 ‘스킬데이터로 사용’으로 설정한 뒤, David English Feed 운영 채널에 연결하고 배포합니다.</p><p class="muted">카카오 쪽 배포·채널 연결은 관리자센터에서 확인하세요. 여기에 표시되는 상태는 DGX 수집 서버 상태입니다.</p></details></section>`;
       const waiting = ["starting", "awaiting_login", "verifying"].includes(account.status);
       const link = account.status === "awaiting_login" ? `<a class="outline desk-link" href="${esc(account.url)}" target="_blank" rel="noopener noreferrer">로그인 창 열기 ↗</a>` : "";
@@ -207,7 +211,7 @@ async function loadAccountSettings(room) {
     if ($("kakao-setup-copy")) $("kakao-setup-copy").onclick = copyKakaoSetupUrl;
     if (data.accounts.some(account => ["starting", "awaiting_login", "verifying"].includes(account.status))) bench.accountTimer = setTimeout(() => loadAccountSettings(room), 5000);
   } catch (error) {
-    if (bench.room === room && $("account-settings")) $("account-settings").innerHTML = `<h2>계정·연결 설정</h2><p>${esc(error.message)}</p>`;
+    if (bench.room === room && $("account-settings")) $("account-settings").innerHTML = `${room === "coding" ? "" : '<h2>계정·연결 설정</h2>'}<p>${esc(error.message)}</p>`;
   }
 }
 async function copyKakaoSetupUrl() {
@@ -295,7 +299,12 @@ function codingReviewCard(d) {
     const summary = r.summary;
     return `<details class="solution-review" name="jun-solution-reviews"><summary><span><b>${esc(r.title)}</b><small>${r.accepted_at ? when(new Date(r.accepted_at).getTime() / 1000) : esc(r.date || "완료 기록")} · ${r.code ? "Accepted 코드" : "제출 코드 미확보"}</small></span><span class="review-status">${summary ? "요약 보기" : needsLogin && !r.code ? "LeetCode 재연결 필요" : "요약 준비 중"}</span></summary><div class="review-body">${codingReviewBody(r, needsLogin)}${(r.notes || []).map((n) => `<details class="desk-help"><summary>기록된 배움과 실제 힌트 · ${esc(n.date || "")}</summary>${n.lesson ? `<p class="completion-lesson">${esc(n.lesson)}</p>` : ""}${n.hint_notes ? `<p class="completion-lesson">${esc(n.hint_notes)}</p>` : ""}${n.source?.url ? safeLink(n.source.url, n.source.title || "근거 대화") : ""}</details>`).join("")}${safeLink(`https://leetcode.com/problems/${encodeURIComponent(r.slug)}/`, "LeetCode 문제")}</div></details>`;
   }).join("");
-  return `<article class="desk-card coding-reviews"><span class="tag">JUN · 풀이 복습</span><h2>풀이 기록${reviews.items.length ? ` ${reviews.items.length}문제` : ""}</h2><p class="muted">최근 푼 문제를 선택하면 실제 Accepted 코드로 미리 정리한 정답·접근법·복습용 힌트와 면접관에게 그대로 말할 영어 스크립트·암기 표현을 볼 수 있습니다. 요약 ${Number(reviews.ready_count)}개 준비됨.</p>${lc ? `<p class="muted">${esc(lc.username)} · ${esc(d.leetcode_refresh?.message || "LeetCode 계정 기준")} · ${esc(lc.synced_at || "")}</p>${needsLogin ? `<div class="review-connection" role="status"><b>LeetCode 재로그인 필요</b><p>LeetCode가 저장된 로그인 세션을 인정하지 않아 새 제출 코드를 가져오지 못했습니다. 공개 완료 기록과 이미 저장된 코드는 유지됩니다.</p><button class="outline" id="leetcode-reconnect-settings">계정 연결 설정으로 이동</button><details class="desk-help"><summary>계정 재연결 방법</summary><p>이 작업실 맨 아래 계정·연결 설정에서 ‘LeetCode 다시 연결’을 누른 뒤 ‘로그인 창 열기’를 선택하세요. 열린 창에서 직접 로그인하면 실제 Accepted 코드와 요약을 갱신하고 이 화면도 자동으로 갱신합니다.</p><p>Google 로그인이 거부되면 같은 설정의 ‘Google 로그인 거부 시 · PC 브라우저 세션 연결’을 펼쳐 평소 쓰는 PC 브라우저의 세션을 연결하세요. 터미널 작업 없이 이 화면에서 연결할 수 있습니다.</p></details></div>` : lc.solution_sync_error ? '<p class="muted">제출 코드 갱신 실패 · 계정 연결을 확인해 주세요. 저장된 코드는 보관됩니다.</p>' : ""}` : '<p class="muted">LeetCode 계정을 연결하면 실제 Accepted 코드도 함께 모입니다.</p>'}${reviews.unavailable ? '<p class="muted">풀이 요약을 불러오지 못했습니다. 새로고침해 주세요.</p>' : list || '<p class="muted">최근 푼 문제의 코드나 학습 기록이 모이면 이곳에 표시됩니다.</p>'}</article>`;
+  const accountIssue = needsLogin || lc?.solution_sync_error || !lc;
+  const difficulty = lc?.solved_by_difficulty;
+  return `<article class="desk-card coding-reviews"><h2>풀이 기록</h2>
+    <p class="muted">${lc ? `LeetCode ${Number(lc.total_solved || 0)}문제 해결 · ` : ""}요약 ${Number(reviews.ready_count)}개 준비됨${difficulty ? ` · Easy ${Number(difficulty.easy || 0)} / Medium ${Number(difficulty.medium || 0)} / Hard ${Number(difficulty.hard || 0)}` : ""}</p>
+    ${accountIssue ? `<div class="review-connection"><p>${needsLogin ? "LeetCode 재로그인 필요" : lc ? "제출 코드 갱신 실패" : "LeetCode를 연결하면 Accepted 코드를 가져올 수 있어요."}</p><button class="outline" id="leetcode-reconnect-settings">계정 연결 설정으로 이동</button></div>` : ""}
+    ${reviews.unavailable ? '<p class="muted">풀이 요약을 불러오지 못했어요. 새로고침해 주세요.</p>' : list || '<p class="muted">저장된 풀이가 아직 없어요.</p>'}</article>`;
 }
 function codingNavigationCard(d) {
   const navigation = d.coding_navigation;
@@ -317,11 +326,11 @@ function codingNavigationCard(d) {
   const deferred = navigation.deferred_topics || [];
   const total = navigation.core_total ?? navigation.topics.reduce((sum, topic) => sum + topic.problems.length, 0);
   const done = navigation.core_completed ?? navigation.topics.reduce((sum, topic) => sum + topic.completed_count, 0);
-  return `<article class="desk-card coding-navigation"><h2>Core Curriculum</h2><p><b>${Number(done)} / ${Number(total)}</b> 대표 문제 완료 · 핵심 변형 ${Number(navigation.variant_completed || 0)}문제 완료</p><p class="muted">대표 문제 이후에는 핵심 복습과 새 변형 문제를 이어갑니다. 주제별 가중치는 개인 복습의 초깃값입니다.</p>${navigation.previous_topic && navigation.previous_topic !== navigation.selected_topic ? `<div class="desk-actions"><button class="outline" data-coding-topic="${esc(navigation.previous_topic)}">이전 주제 · ${esc(navigation.previous_topic)}로 돌아가기</button></div>` : ""}<div class="coding-topics">${renderTopics(navigation.topics)}</div>
-  ${optional.length ? `<section class="curriculum-tier"><h2>Optional Curriculum</h2><p><b>${optionalDone} / ${optionalTotal}</b> 완료</p><p class="muted">주제를 직접 선택해 시작할 수 있습니다.${navigation.optional_ready ? " 핵심 유형의 숙련 기준을 충족했습니다." : ""}</p><div class="coding-topics">${renderTopics(optional)}</div></section>` : ""}
-  ${deferred.length ? `<section class="curriculum-tier"><h2>Deferred Curriculum</h2><ul>${deferred.map(topic => `<li>${esc(topic.name)} · ${topic.status === "disabled" ? "비활성" : "별도 실무형 코딩 트랙"}</li>`).join("")}</ul></section>` : ""}
+  return `<article class="desk-card coding-navigation"><h2>Core Curriculum</h2><p><b>${Number(done)} / ${Number(total)}</b> 대표 문제 완료 · 핵심 변형 ${Number(navigation.variant_completed || 0)}문제 완료</p>${navigation.previous_topic && navigation.previous_topic !== navigation.selected_topic ? `<div class="desk-actions"><button class="outline" data-coding-topic="${esc(navigation.previous_topic)}">이전 주제 · ${esc(navigation.previous_topic)}로 돌아가기</button></div>` : ""}<div class="coding-topics">${renderTopics(navigation.topics)}</div>
+  ${optional.length ? `<details class="coding-skip-history"><summary><b>Optional Curriculum</b><span>${optionalDone} / ${optionalTotal} 완료</span></summary>${navigation.optional_ready ? '<p class="muted">핵심 유형의 숙련 기준을 충족했어요.</p>' : ""}<div class="coding-topics">${renderTopics(optional)}</div></details>` : ""}
+  ${deferred.length ? `<details class="coding-skip-history"><summary><b>Deferred Curriculum</b></summary><ul>${deferred.map(topic => `<li>${esc(topic.name)} · ${topic.status === "disabled" ? "비활성" : "별도 실무형 코딩 트랙"}</li>`).join("")}</ul></details>` : ""}
   ${navigation.paused_variants?.length ? `<details class="coding-skip-history"><summary>보관된 핵심 변형 문제</summary>${navigation.paused_variants.map(row => `<div class="coding-problem"><b>${esc(row.name)}</b><button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button></div>`).join("")}</details>` : ""}
-  <details class="coding-skip-history" ${!d.pending?.length && history.some(row => row.status === "skipped") ? "open" : ""}><summary><b>스킵 기록 · ${history.length}문제</b><span>나중에 다시 풀기</span></summary><p class="muted">스킵은 학습 완료로 계산되지 않습니다. 다시 풀 때도 기존 힌트와 해설 열람 기록을 이어갑니다.</p>${history.map(row => `<div class="coding-problem"><div><b>${esc(row.name)}</b><small>${esc(row.topic || "")} · ${esc(row.difficulty)} · ${labels[row.status]}<br>최근 스킵 ${esc(row.skip_dates.at(-1))} · ${row.skip_dates.length}회</small></div>${!row.diagnostic && ["skipped", "paused"].includes(row.status) ? `<button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button>` : ""}</div>`).join("") || '<p class="muted">스킵한 문제가 아직 없습니다.</p>'}</details></article>`;
+  ${history.length ? `<details class="coding-skip-history" ${!d.pending?.length && history.some(row => row.status === "skipped") ? "open" : ""}><summary><b>스킵 기록 · ${history.length}문제</b><span>나중에 다시 풀기</span></summary>${history.map(row => `<div class="coding-problem"><div><b>${esc(row.name)}</b><small>${esc(row.topic || "")} · ${esc(row.difficulty)} · ${labels[row.status]}<br>최근 스킵 ${esc(row.skip_dates.at(-1))} · ${row.skip_dates.length}회</small></div>${!row.diagnostic && ["skipped", "paused"].includes(row.status) ? `<button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button>` : ""}</div>`).join("")}</details>` : ""}</article>`;
 }
 function codingReviewButtons(d) {
   const review = d.coding_navigation?.review_available ?? Boolean(d.completed?.length);
@@ -603,35 +612,100 @@ function wirePremiumPriority() {
     deskAction({action: "leetcode_priority_weights", room: "coding", reset: true}, "기본 가중치를 적용했습니다.");
 }
 
-function coachDesk(d) {
-  const a = activeCoachAssignment(d);
-  const lcSummary = d.room === "coding" && !a?.blind ? codingReviewCard(d) : "";
-  const premium = d.room === "coding" && !a?.blind ? premiumCompanyCard(d.coding_navigation?.premium_priority) : "";
+function studyTimer(compact = false) {
+  return `<div class="study-timer"><span id="study-time" aria-label="경과 시간">00:00:00</span><div><button class="outline" id="timer-toggle">타이머 시작</button><button class="text-button" id="timer-reset">초기화</button></div>${compact ? "" : "<small>이 브라우저에서 이어집니다 · 타이머 종료는 완료 처리되지 않습니다</small>"}</div>`;
+}
+
+function codingFeedback(assignment) {
+  return `<details class="desk-card jun-disclosure" id="jun-feedback" data-assignment="${esc(assignment.id)}">
+    <summary>풀이 결과 기록</summary>
+    <form id="coach-feedback"><div class="feedback-grid">
+      ${field("걸린 시간 (분)", "duration", "number", 'min="1" max="1440"')}
+      ${selectField("자신감", "confidence", [1, 2, 3, 4, 5].map(n => [n, n + " / 5"]))}
+      ${selectField(assignment.diagnostic ? "힌트·AI 없이 풀었나요?" : "독립적으로 풀었나요?", "independent", yesNo)}
+      ${selectField("정답·해설을 봤나요?", "solution_viewed", yesNo)}
+      ${selectField("사용한 힌트 단계", "hint_level", [0, 1, 2, 3].map(n => [n, String(n)]))}
+      <label class="desk-field">영어로 설명했나요?<select name="english_explained"><option value="">기록 안 함</option><option value="true">예</option><option value="false">아니오</option></select></label>
+    </div><label class="desk-field">배운 점 또는 실수<textarea name="lesson" required maxlength="16000" rows="2"></textarea></label>
+    <button class="primary">결과 저장</button></form></details>`;
+}
+
+function codingStudyDesk(d, a) {
   if (!a) {
-    const design = d.track === "system_design";
-    return `<article class="desk-card"><span class="tag">TODAY</span><h2>${design && d.today_assignment?.completed ? "이번 주 인터뷰를 완료했습니다" : "이어갈 미완료 과제가 없습니다"}</h2><p>${design ? "새 인터뷰는 ISO 주당 하나만 열립니다. 추가 연습은 채팅의 /review로 짧게 진행하세요." : "<b>작업 이어가기</b>로 다음 새 문제를 열거나, 주제 목록과 스킵 기록에서 이어갈 문제를 선택하세요. 완료한 문제는 <b>복습하기</b>로 다시 연습할 수 있습니다."} 과제 배정은 학습 완료로 기록되지 않습니다.</p><div class="desk-actions"><button id="desk-plan" class="primary" ${!d.catalog_available ? "disabled" : ""}>${design ? "주간 인터뷰 열기" : "작업 이어가기"}</button>${!design && d.catalog_available ? codingReviewButtons(d) : ""}</div>${!d.catalog_available ? "<p>커리큘럼 카탈로그가 아직 설치되지 않았습니다.</p>" : ""}</article>` + (design ? "" : codingNavigationCard(d)) + lcSummary + premium;
+    const practice = d.catalog_available ? codingReviewButtons(d) : "";
+    return `<article class="desk-card jun-session"><h2>다음 문제</h2><div class="desk-actions"><button id="desk-plan" class="primary" ${!d.catalog_available ? "disabled" : ""}>새 문제 열기</button></div>${!d.catalog_available ? "<p>커리큘럼을 불러올 수 없어요.</p>" : ""}</article>${practice ? `<details class="desk-card jun-disclosure"><summary>복습·실전 연습</summary><div class="desk-actions">${practice}</div></details>` : ""}`;
   }
-  const item = a.item,
-    coding = d.track === "coding",
-    blind = coding && a.blind;
-  return `<article class="desk-card mission"><span class="tag">이어하기 · ${esc(a.date)} 배정 · ${coding ? (a.diagnostic ? "처음 보는 Medium 진단" : blind ? "Blind Review" : a.variant ? "핵심 변형" : a.session_type === "review" ? "복습" : "새 과제") : esc(a.phase || "problem")}</span><h2>${esc(item.name || a.item_id)}</h2>${blind ? "" : `<p>${esc(coding ? item.goal : item.prompt)}</p>`}<div class="desk-tags">${blind ? "" : `<span>${esc(item.pattern || item.track || "System design")}</span>`}<span>목표 ${coding ? 35 : item.target_minutes}분</span><span>결과 미입력</span>${coding ? `<span>기록된 힌트 ${a.hint_level} / 3</span>` : `<span>난이도 ${Number(a.difficulty_level || 2)} / 4</span>`}</div>
-    <div class="desk-actions">${coding ? safeLink(item.leetcode_url, "LeetCode 문제") + (!blind && item.neetcode_url ? safeLink(item.neetcode_url, "NeetCode 문제") : "") : ""} ${a.diagnostic ? '<button id="desk-skip" class="outline">이미 본 문제 · 제외</button>' : coding && a.session_type !== "review" ? '<button id="desk-skip" class="outline">잠시 스킵 · 다음 문제</button>' : ""}${coding && (a.session_type === "review" || a.diagnostic) ? '<button id="desk-current" class="primary">최신 문제로 돌아가기</button>' : coding ? codingReviewButtons(d) : ""}</div>
-     ${a.diagnostic ? '<p class="muted">35분 동안 힌트와 AI 없이 풀어 보세요. 접근법, 테스트와 복잡도를 영어로 설명해 보세요.</p>' : coding ? '<p class="muted">처음 20분은 스스로 풀고 35분 안에 마쳐 보세요. 코딩하면서 접근법과 경계 조건, 시간·공간 복잡도를 영어로 설명해 보세요.</p>' : `<h3>먼저 생각할 명확화 질문</h3><ul class="desk-focus">${(item.clarification_questions || []).map((q) => `<li>${esc(q)}</li>`).join("")}</ul><p class="muted">솔루션은 피드백 저장 후에만 열립니다.</p>`}
-    <div class="study-timer"><span id="study-time">00:00:00</span><div><button class="outline" id="timer-toggle">타이머 시작</button><button class="text-button" id="timer-reset">초기화</button></div><small>이 브라우저에서 이어집니다 · 타이머 종료는 완료 처리되지 않습니다</small></div>
-  </article>${d.room === "coding" ? "" : telegramComposer(d, `현재 ${item.name || a.item_id} 과제를 공부 중이야. 과제 ID는 ${a.id}야. ${coding ? "내 접근 방법을 먼저 물어보고, 요청하면 현재 힌트 단계 다음의 힌트 하나만 줘. 정답부터 보여주지 마." : "명확화 질문부터 시작할게. 내 설계를 /answer로 보내면 면접관 추가 질문을 하나씩 줘. /feedback 전에는 솔루션을 보여주지 마."}`)}
-  ${coding && !blind ? codingNavigationCard(d) : ""}
-  ${coding ? `<article class="desk-card"><h2>실제 학습 결과 남기기</h2><p class="muted">본인이 보고한 결과만 저장합니다. 저장하면 다음 복습과 주간 리뷰에 반영됩니다.</p><form id="coach-feedback"><div class="feedback-grid">
-    ${field("공부한 시간 (분)", "duration", "number", 'min="1" max="1440"')}${selectField(
-      "자신감",
-      "confidence",
-      [1, 2, 3, 4, 5].map((n) => [n, n + " / 5"]),
-    )}${selectField(a.diagnostic ? "힌트·AI 없이 풀었나요?" : "독립적으로 풀었나요?", "independent", yesNo)}${selectField("정답·해설을 봤나요?", "solution_viewed", yesNo)}${selectField(
-      "가장 높은 힌트 단계",
-      "hint_level",
-      [0, 1, 2, 3].map((n) => [n, String(n)]),
-    )}
-    <label class="desk-field">영어로 설명했나요?<select name="english_explained"><option value="">기록 안 함</option><option value="true">예</option><option value="false">아니오</option></select></label>
-    </div><label class="desk-field">배운 점 또는 실수<textarea name="lesson" required maxlength="16000" rows="4" placeholder="구체적인 경험을 남겨주세요."></textarea></label><button class="primary">결과 저장 · 완료 기록</button></form></article>` : `<article class="desk-card"><h2>면접 진행</h2><p><code>/answer</code>로 설계를 제출하고, 추가 질문에 답한 뒤 <code>/feedback</code>을 요청하세요. 피드백이 저장되면 <code>/solution</code>이 열립니다.</p><p class="muted">현재 단계: ${esc(a.phase || "problem")} · 저장된 추가 질문 ${(a.followups || []).length}개</p></article>`}` + lcSummary + premium;
+  const {item, blind, diagnostic} = a;
+  const review = a.session_type === "review";
+  const mode = blind ? "Blind Review" : diagnostic ? "처음 보는 Medium 진단" : review ? "복습" : a.variant ? "핵심 변형" : "현재 문제";
+  const practice = review || diagnostic ? "" : codingReviewButtons(d);
+  const guidance = blind || diagnostic ? "35분 안에 힌트 없이 풀고, 접근법과 복잡도를 영어로 설명해 보세요." : "접근법, 경계 조건, 시간·공간 복잡도를 영어로 설명해 보세요.";
+  const metadata = [...(blind ? [] : [item.difficulty, item.pattern]), "목표 35분",
+    a.hint_level > 0 ? `힌트 ${Number(a.hint_level)}/3` : ""].filter(Boolean).join(" · ");
+  return `<article class="desk-card jun-session">
+    <p class="jun-session-mode">${mode}</p>
+    <h2>${esc(item.name || a.item_id)}</h2>
+    <p class="jun-session-meta">${esc(metadata)}</p>
+    <div class="desk-actions jun-start">${safeLink(item.leetcode_url, "LeetCode 문제 열기", "primary")}${studyTimer(true)}</div>
+    <p class="muted jun-guidance">${guidance}</p>
+    ${!blind && (item.goal || item.neetcode_url) ? `<details class="desk-help"><summary>문제 정보·참고 링크</summary>${item.goal ? `<p>${esc(item.goal)}</p>` : ""}${safeLink(item.neetcode_url, "NeetCode 문제")}</details>` : ""}
+    ${diagnostic || !review ? `<button id="desk-skip" class="text-button">${diagnostic ? "이미 본 문제 · 제외" : "잠시 스킵 · 다음 문제"}</button>` : ""}
+    ${review || diagnostic ? '<button id="desk-current" class="text-button">최신 문제로 돌아가기</button>' : ""}
+    </article>${codingFeedback(a)}${practice ? `<details class="desk-card jun-disclosure"><summary>복습·실전 연습</summary><div class="desk-actions">${practice}</div></details>` : ""}`;
+}
+
+const junViews = {study: "오늘 학습", curriculum: "커리큘럼", records: "풀이 기록", settings: "기업 자료 · 설정"};
+
+function junDesk(d, accountSettings = "") {
+  const assignment = activeCoachAssignment(d);
+  if (assignment?.blind) return `<div class="jun-panel">${codingStudyDesk(d, assignment)}</div>`;
+  const views = {
+    study: codingStudyDesk(d, assignment),
+    curriculum: codingNavigationCard(d) || '<article class="desk-card"><p>커리큘럼을 불러올 수 없어요.</p></article>',
+    records: codingReviewCard(d) + `<details class="desk-card jun-disclosure"><summary>학습 완료 기록</summary>${learningHistory(d, false)}</details>`,
+    settings: premiumCompanyCard(d.coding_navigation?.premium_priority) +
+      `<details class="desk-card jun-disclosure" id="jun-account"><summary>계정·연결 설정</summary>${accountSettings}</details>`,
+  };
+  return `<div class="jun-tabs" role="tablist" aria-label="Jun 학습 화면">${Object.entries(junViews).map(([id, label]) =>
+    `<button role="tab" id="jun-tab-${id}" aria-controls="jun-panel-${id}" data-jun-view="${id}" aria-selected="${bench.junView === id}" tabindex="${bench.junView === id ? 0 : -1}">${label}</button>`).join("")}</div>
+    ${Object.entries(views).map(([id, body]) => `<section class="jun-panel" id="jun-panel-${id}" role="tabpanel" aria-labelledby="jun-tab-${id}" tabindex="0" ${bench.junView === id ? "" : "hidden"}>${body}</section>`).join("")}`;
+}
+
+function setJunView(id, focus = false) {
+  bench.junView = id;
+  for (const tab of document.querySelectorAll("[data-jun-view]")) {
+    const selected = tab.dataset.junView === id;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $(tab.getAttribute("aria-controls")).hidden = !selected;
+    if (selected && focus) tab.focus();
+  }
+}
+
+function wireJunTabs() {
+  const ids = Object.keys(junViews);
+  for (const tab of document.querySelectorAll("[data-jun-view]")) {
+    const id = tab.dataset.junView;
+    tab.onclick = () => setJunView(id);
+    tab.onkeydown = event => {
+      const index = ids.indexOf(id);
+      const destinations = {Home: 0, End: ids.length - 1,
+        ArrowLeft: (index + ids.length - 1) % ids.length, ArrowRight: (index + 1) % ids.length};
+      if (!Object.hasOwn(destinations, event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      setJunView(ids[destinations[event.key]], true);
+    };
+  }
+}
+
+function designDesk(d) {
+  const a = activeCoachAssignment(d);
+  if (!a) return `<article class="desk-card"><span class="tag">TODAY</span><h2>${d.today_assignment?.completed ? "이번 주 인터뷰를 완료했습니다" : "이어갈 미완료 과제가 없습니다"}</h2><p>새 인터뷰는 ISO 주당 하나만 열립니다. 추가 연습은 채팅의 /review로 짧게 진행하세요. 과제 배정은 학습 완료로 기록되지 않습니다.</p><div class="desk-actions"><button id="desk-plan" class="primary" ${!d.catalog_available ? "disabled" : ""}>주간 인터뷰 열기</button></div>${!d.catalog_available ? "<p>커리큘럼 카탈로그가 아직 설치되지 않았습니다.</p>" : ""}</article>`;
+  const item = a.item;
+  return `<article class="desk-card mission"><span class="tag">이어하기 · ${esc(a.date)} 배정 · ${esc(a.phase || "problem")}</span><h2>${esc(item.name || a.item_id)}</h2><p>${esc(item.prompt)}</p><div class="desk-tags"><span>${esc(item.pattern || item.track || "System design")}</span><span>목표 ${item.target_minutes}분</span><span>결과 미입력</span><span>난이도 ${Number(a.difficulty_level || 2)} / 4</span></div>
+    <h3>먼저 생각할 명확화 질문</h3><ul class="desk-focus">${(item.clarification_questions || []).map(q => `<li>${esc(q)}</li>`).join("")}</ul><p class="muted">솔루션은 피드백 저장 후에만 열립니다.</p>
+    ${studyTimer()}</article>${telegramComposer(d, `현재 ${item.name || a.item_id} 과제를 공부 중이야. 과제 ID는 ${a.id}야. 명확화 질문부터 시작할게. 내 설계를 /answer로 보내면 면접관 추가 질문을 하나씩 줘. /feedback 전에는 솔루션을 보여주지 마.`)}
+    <article class="desk-card"><h2>면접 진행</h2><p><code>/answer</code>로 설계를 제출하고, 추가 질문에 답한 뒤 <code>/feedback</code>을 요청하세요. 피드백이 저장되면 <code>/solution</code>이 열립니다.</p><p class="muted">현재 단계: ${esc(a.phase || "problem")} · 저장된 추가 질문 ${(a.followups || []).length}개</p></article>`;
 }
 function englishDesk(d) {
   return `<div class="desk-metrics"><div><b>${d.due_count}</b><span>오늘 복습할 카드</span></div><div><b>${d.total_cards}</b><span>전체 교정 카드</span></div></div><article class="desk-card"><h2>오늘의 영어 복습</h2><p class="muted">먼저 문장을 고쳐 말해보세요. 정답은 각 문장 바로 아래에 있습니다. 자기 채점 결과를 저장하면 다음 복습일이 바뀝니다.</p>${d.due.length ? d.due.map((c, i) => `<section class="srs-card"><span class="tag">${i + 1} · Box ${c.box} · ${esc(c.due)}</span><h3>${esc(c.wrong)}</h3><p class="srs-answer"><b>정답</b> ${esc(c.correct)}</p>${englishExplanation(c)}<div class="desk-actions"><button class="outline" data-srs="${i}" data-result="wrong">다시 연습할래요</button><button class="primary" data-srs="${i}" data-result="correct">맞혔어요</button></div></section>`).join("") : '<div class="empty">오늘 복습할 카드를 모두 마쳤습니다.</div>'}${d.due_count > 30 ? "<p>한 번에 30개씩 표시합니다. 복습하면 다음 카드가 나타납니다.</p>" : ""}</article>`;
@@ -726,7 +800,7 @@ function hqDesk(d) {
       .join("")}</div></article><section id="mission-detail"></section>
     <article class="desk-card"><span class="tag">YOUR NEXT MOVE</span><h2>직접 확인할 학습</h2><div class="pending-list">${d.pending.map((a) => `<button data-open-desk="${a.track === "coding" ? "coding" : "design"}"><span>${a.track === "coding" ? "⌨" : "🏗"} ${esc(a.item_id)}</span><small>${esc(a.date)} · 결과 미입력 →</small></button>`).join("")}<button data-open-desk="english"><span>💬 영어 복습 ${d.due_count}개</span><small>교정 문장 연습 →</small></button><button data-open-desk="papers"><span>🔭 읽기 대기 ${d.reading_count}편</span><small>논문 읽기 목록 →</small></button></div></article>`;
 }
-function learningHistory(d) {
+function learningHistory(d, showHeading = true) {
   if (!d.completed) return "";
   const records = d.completed.map((r) => ({ ...r }));
   for (const imported of d.external_learning || []) {
@@ -746,7 +820,8 @@ function learningHistory(d) {
     records.push({item_id: accepted.slug, problem: accepted.title, date: `${part("year")}-${part("month")}-${part("day")}`, lesson: "완료는 확인됐지만 풀이 과정과 배운 점은 아직 기록되지 않았습니다."});
   }
   records.sort((a, b) => b.date.localeCompare(a.date));
-  return `<article class="desk-card"><h2>학습 완료 기록 ${records.length}개</h2>${records.map((r) => `<details class="desk-help"><summary>${esc(r.problem || r.topic)} · ${esc(r.date)}</summary><p class="completion-lesson">${esc(r.lesson || r.next_improvement)}</p>${r.imported_lesson && r.imported_lesson !== r.lesson ? `<p class="completion-lesson">${esc(r.imported_lesson)}</p>` : ""}${r.hint_notes ? `<h3>힌트와 배운 점</h3><p class="completion-lesson">${esc(r.hint_notes)}</p>` : ""}${r.duration != null ? `<p>${Number(r.duration)}분 · 자신감 ${Number(r.confidence)}/5 · 다음 복습 ${esc(r.next_review_date)}</p>` : '<p class="muted">LeetCode Accepted로 완료 확인 · 시간과 자신감은 기록 없음</p>'}${r.source ? safeLink(r.source.url, r.source.title || "대화 원문") + `<details><summary>근거 대화 보기</summary>${(r.source.messages || []).map((m) => `<p class="completion-lesson"><b>${m.role === "user" ? "내 질문" : "받은 힌트"}</b><br>${esc(m.text)}</p>`).join("")}</details>` : ""}</details>`).join("") || '<p class="muted">완료한 문제의 배움이 여기에 쌓입니다.</p>'}</article>`;
+  const entries = records.map((r) => `<details class="desk-help"><summary>${esc(r.problem || r.topic)} · ${esc(r.date)}</summary><p class="completion-lesson">${esc(r.lesson || r.next_improvement)}</p>${r.imported_lesson && r.imported_lesson !== r.lesson ? `<p class="completion-lesson">${esc(r.imported_lesson)}</p>` : ""}${r.hint_notes ? `<h3>힌트와 배운 점</h3><p class="completion-lesson">${esc(r.hint_notes)}</p>` : ""}${r.duration != null ? `<p>${Number(r.duration)}분 · 자신감 ${Number(r.confidence)}/5 · 다음 복습 ${esc(r.next_review_date)}</p>` : '<p class="muted">LeetCode Accepted로 완료 확인 · 시간과 자신감은 기록 없음</p>'}${r.source ? safeLink(r.source.url, r.source.title || "대화 원문") + `<details><summary>근거 대화 보기</summary>${(r.source.messages || []).map((m) => `<p class="completion-lesson"><b>${m.role === "user" ? "내 질문" : "받은 힌트"}</b><br>${esc(m.text)}</p>`).join("")}</details>` : ""}</details>`).join("") || '<p class="muted">완료한 문제의 배움이 여기에 쌓입니다.</p>';
+  return showHeading ? `<article class="desk-card"><h2>학습 완료 기록 ${records.length}개</h2>${entries}</article>` : entries;
 }
 function careerPlanCard(plan) {
   if (!plan) return "";
@@ -757,10 +832,18 @@ function careerPlanCard(plan) {
   </article>`;
 }
 function renderWorkbench(d) {
-  window.sharedOffice?.learningPace(d.learning_pace);
-  window.sharedOffice?.leetcodeStats(d.leetcode_history);
+  const coding = d.room === "coding";
+  const feedback = $("jun-feedback");
+  const openFeedback = feedback?.open ? feedback.dataset.assignment : null;
+  const openAccount = coding && $("jun-account")?.open;
   let body;
-  if (["coding", "design"].includes(d.room)) body = coachDesk(d);
+  if (coding) {
+    const nav = d.coding_navigation;
+    const summary = $("bench-summary");
+    summary.hidden = !nav?.core_total;
+    summary.innerHTML = nav?.core_total ? `<div class="jun-progress"><span>Core 진행률</span><b>${Number(nav.core_completed)} / ${Number(nav.core_total)}</b><progress aria-label="Core 진행률" value="${Number(nav.core_completed)}" max="${Number(nav.core_total)}"></progress></div>` : "";
+  }
+  else if (d.room === "design") body = designDesk(d);
   else if (d.room === "english") body = englishDesk(d);
   else if (d.room === "podcast") body = podcastDesk(d);
   else if (d.room === "papers") body = papersDesk(d);
@@ -774,20 +857,25 @@ function renderWorkbench(d) {
     body = '<article class="desk-card"><h2>정기 알림 일시 중지</h2><p>저장된 학습 자료를 여기에서 볼 수 있습니다.</p></article>' + body;
   if (!["coding", "design"].includes(d.room) && d.telegram_chat?.available)
     body += telegramComposer(d);
-  const accountSettings = ["coding", "hq", "podcast", "english"].includes(d.room)
-    ? '<article class="desk-card account-settings" id="account-settings"><h2>계정·연결 설정</h2><p class="muted">연결 상태를 확인하고 있어요…</p></article>' : "";
-  if (d.room !== "coding") body = accountSettings + body;
-  const editable = d.room !== "coding" && Boolean(deskTitles[d.room]);
+  const accountSettings = coding ? '<div class="account-settings" id="account-settings"><p class="muted">연결 상태 확인 중…</p></div>'
+    : ["hq", "podcast", "english"].includes(d.room) ? '<article class="desk-card account-settings" id="account-settings"><h2>계정·연결 설정</h2><p class="muted">연결 상태를 확인하고 있어요…</p></article>' : "";
+  const editable = !coding && Boolean(deskTitles[d.room]);
   const draft = localRead(draftKey(d.room), null);
-  $("bench-content").innerHTML =
-    `<div class="workbench-grid"><div class="desk-main">${body}</div><aside class="desk-side">${editable ? `<article class="desk-card"><h2>${d.room === "interview" ? "내 답변 · 회고" : "작업실 노트"}</h2><form id="desk-note-form"><textarea id="desk-note" rows="10" maxlength="16000" required placeholder="오늘의 생각, 다음에 이어갈 내용을 남겨주세요.">${esc(draft ?? d.note)}</textarea><p class="muted">초안은 이 브라우저에 보관됩니다. 저장한 노트는 다른 기기에서도 이어볼 수 있습니다.</p><button class="primary">노트 저장</button></form></article>` : ""}${d.room === "coding" ? "" : `<article class="desk-card"><h2>최근 기록</h2>${d.recent.map((s, i) => `<button class="desk-history" data-desk-session="${i}"><b>${esc(s.title)}</b><small>${when(s.started_at)}</small></button>`).join("") || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>`}${activeCoachAssignment(d)?.blind ? "" : learningHistory(d)}${d.room === "coding" ? "" : `<article class="desk-card"><h2>작업실 활동</h2>${d.events.map((e) => `<div class="desk-event"><b>${esc({ note: "노트 저장", bookmark: "읽기 목록 추가", paper_read: "읽기 상태 변경" }[e.action] || e.action)}</b><small>${when(e.time)}</small>${e.note ? `<details><summary>이 버전 보기</summary><p class="saved-note">${esc(e.note)}</p></details>` : ""}</div>`).join("") || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article>`}</aside></div>${d.room === "coding" ? accountSettings : ""}`;
+  $("bench-content").innerHTML = coding ? junDesk(d, accountSettings) :
+    `<div class="workbench-grid"><div class="desk-main">${accountSettings}${body}</div><aside class="desk-side">${editable ? `<article class="desk-card"><h2>${d.room === "interview" ? "내 답변 · 회고" : "작업실 노트"}</h2><form id="desk-note-form"><textarea id="desk-note" rows="10" maxlength="16000" required placeholder="오늘의 생각, 다음에 이어갈 내용을 남겨주세요.">${esc(draft ?? d.note)}</textarea><p class="muted">초안은 이 브라우저에 보관됩니다. 저장한 노트는 다른 기기에서도 이어볼 수 있습니다.</p><button class="primary">노트 저장</button></form></article>` : ""}<article class="desk-card"><h2>최근 기록</h2>${d.recent.map((s, i) => `<button class="desk-history" data-desk-session="${i}"><b>${esc(s.title)}</b><small>${when(s.started_at)}</small></button>`).join("") || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>${learningHistory(d)}<article class="desk-card"><h2>작업실 활동</h2>${d.events.map((e) => `<div class="desk-event"><b>${esc({ note: "노트 저장", bookmark: "읽기 목록 추가", paper_read: "읽기 상태 변경" }[e.action] || e.action)}</b><small>${when(e.time)}</small>${e.note ? `<details><summary>이 버전 보기</summary><p class="saved-note">${esc(e.note)}</p></details>` : ""}</div>`).join("") || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article></aside></div>`;
+  if (coding) {
+    if (openFeedback && $("jun-feedback")?.dataset.assignment === openFeedback) $("jun-feedback").open = true;
+    if (openAccount && $("jun-account")) $("jun-account").open = true;
+    wireJunTabs();
+  }
   if ($("account-settings")) loadAccountSettings(d.room);
   wirePremiumPriority();
   wireCompanyExports();
   if ($("leetcode-reconnect-settings")) $("leetcode-reconnect-settings").onclick = () => {
-    const settings = $("account-settings");
-    settings.scrollIntoView({ behavior: "smooth", block: "start" });
-    settings.querySelector("a, button, input")?.focus({ preventScroll: true });
+    setJunView("settings");
+    const settings = $("jun-account");
+    settings.open = true;
+    settings.querySelector("summary").focus();
   };
   if (editable) {
     $("desk-note").oninput = () =>
@@ -1009,6 +1097,16 @@ function wireCoach(d) {
   for (const el of form.elements)
     if (el.name && draft[el.name] !== undefined) el.value = draft[el.name];
   form.oninput = () => localWrite(key, Object.fromEntries(new FormData(form)));
+  $("jun-feedback").ontoggle = event => {
+    const duration = form.elements.duration;
+    if (!event.currentTarget.open || duration.value) return;
+    const elapsed = studyElapsed(localRead("hermes-timer:" + assignment.id, {elapsed: 0, started: null}));
+    const minutes = Math.ceil(elapsed / 60000);
+    if (minutes > 0 && minutes <= 1440) {
+      duration.value = minutes;
+      form.oninput();
+    }
+  };
   form.onsubmit = async (e) => {
     e.preventDefault();
     const values = Object.fromEntries(new FormData(form)),
@@ -1087,6 +1185,10 @@ function wireTelegramChat(d) {
     }
   };
 }
+function studyElapsed(timer) {
+  return timer.elapsed + (timer.started ? Date.now() - timer.started : 0);
+}
+
 function wireTimer(id) {
   const key = "hermes-timer:" + id;
   const read = () => localRead(key, { elapsed: 0, started: null });
@@ -1104,15 +1206,13 @@ function wireTimer(id) {
     paintTimer();
   };
   function paintTimer() {
-    if (!$("study-time") || bench.data?.pending?.[0]?.id !== id) return;
+    if (!$("study-time") || activeCoachAssignment(bench.data || {})?.id !== id) return;
     const t = read(),
-      seconds = Math.floor(
-        (t.elapsed + (t.started ? Date.now() - t.started : 0)) / 1000,
-      );
+      seconds = Math.floor(studyElapsed(t) / 1000);
     $("study-time").textContent =
       [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
         .map((part) => String(part).padStart(2, "0")).join(":");
-    $("timer-toggle").textContent = t.started ? "일시정지" : "타이머 이어가기";
+    $("timer-toggle").textContent = t.started ? "일시정지" : t.elapsed ? "타이머 이어가기" : "타이머 시작";
   }
   paintTimer();
   clearInterval(window.hermesStudyClock);

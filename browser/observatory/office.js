@@ -761,36 +761,15 @@ window.sharedOffice = (() => {
     companion.replaceChildren();
     companion.hidden = !officeCast[room];
     summary.replaceChildren();
-    summary.hidden = room !== "coding";
+    summary.hidden = true;
     if (!officeCast[room]) return;
     const cast = officeCast[room];
     $("bench-title").textContent = `${cast.name}${room === "coding" ? "과" : "와"} 함께하는 ${deskTitles[room] || roomName(room)}`;
     companion.innerHTML = sprite(room);
-    if (room === "coding") summary.innerHTML = '<p class="bench-pace" id="bench-pace" aria-live="polite">다음 한 걸음을 준비하고 있어요.</p><div class="bench-progress" id="bench-progress" aria-label="LeetCode 풀이 기록" aria-live="polite" hidden></div>';
-
     select(room, true);
     $("conversation-workbench").hidden = true;
   }
-  function learningPace(pace) {
-    const target = $("bench-pace");
-    if (!target) return;
-    const days = pace?.days_since_completion;
-    target.textContent = days == null
-      ? "첫 번째 기록을 기다리고 있어요. 오늘, 한 문제부터."
-      : days === 0
-        ? "오늘도 한 걸음 쌓았어요. 다음 문제도 함께 가요."
-        : `마지막 풀이 이후 ${days}일. 다음 한 걸음은 오늘부터.`;
-    target.title = pace?.last_completed_date ? `마지막 확인된 완료: ${pace.last_completed_date}` : "";
-  }
-  function leetcodeStats(history) {
-    const target = $("bench-progress");
-    if (!target) return;
-    target.hidden = !history;
-    if (!history) { target.replaceChildren(); return; }
-    target.innerHTML = `<div><b>${Number(history.total_solved || 0)}</b><span>LeetCode 전체 해결 문제</span></div><div><b>${Number(history.solved_by_difficulty?.easy || 0)} <i>/</i> ${Number(history.solved_by_difficulty?.medium || 0)} <i>/</i> ${Number(history.solved_by_difficulty?.hard || 0)}</b><span>Easy / Medium / Hard</span></div>`;
-    target.title = history.synced_at ? `마지막 갱신: ${history.synced_at}` : "갱신 시각 미확인";
-  }
   document.addEventListener("visibilitychange", visibility);
   reduced.addEventListener("change", visibility);
-  return {render, visibility, select, workbench, learningPace, leetcodeStats, setZoom: setOfficeZoom};
+  return {render, visibility, select, workbench, setZoom: setOfficeZoom};
 })();
