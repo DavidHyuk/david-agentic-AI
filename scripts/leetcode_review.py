@@ -53,7 +53,7 @@ def save_json(path, value):
         Path(temporary).unlink(missing_ok=True)
 
 
-def review_sources(snapshot, state):
+def review_sources(snapshot, state, ask_leet=None):
     """Combine solved problems only, taking the latest submission and real notes."""
     sources = {}
     for row in snapshot.get('recent_accepted', []):
@@ -86,6 +86,9 @@ def review_sources(snapshot, state):
         if note not in item['notes']:
             item['notes'].append(note)
         item['date'] = row.get('date') or ''
+    for slug, row in (ask_leet or {}).items():
+        if slug in sources and row['conversations']:
+            sources[slug]['ask_leet'] = row['conversations']
     return sorted(sources.values(), key=lambda r: r.get('accepted_at') or r.get('date') or '', reverse=True)
 
 
@@ -142,6 +145,21 @@ def summarize(source, home):
     parsed = urlsplit(endpoint)
     if parsed.scheme != 'http' or parsed.hostname not in ('127.0.0.1', 'localhost', '::1') or parsed.username or parsed.password:
         raise ValueError('Review generation requires the configured local model provider.')
+    if source.get('ask_leet'):
+        # Keep the full transcripts in the workbench and bound their model context.
+        remaining = 18_000
+        conversations = []
+        for conversation in source['ask_leet']:
+            messages = []
+            for message in reversed(conversation['messages']):
+                if remaining <= 0:
+                    break
+                body = message['text'][:min(remaining, 4000)]
+                messages.append({'role': message['role'], 'text': body})
+                remaining -= len(body)
+            if messages:
+                conversations.append({'title': conversation['title'], 'messages': messages[::-1]})
+        source = {**source, 'ask_leet': conversations}
     # Bound input without silently explaining a truncated implementation.
     if len(json.dumps(source, ensure_ascii=False)) > 60000:
         raise ValueError('Review source is too large.')
@@ -169,6 +187,9 @@ def summarize(source, home):
         'in the script) and korean (a short Korean meaning). '
         'Explain the actual Accepted implementation provided, never substitute a canonical solution. '
         'Recorded learning is supplementary context, not a substitute for the supplied code. '
+        'Ask Leet transcripts show actual questions and assistance; distinguish David\'s '
+        'messages from Ask Leet\'s replies. Use them to choose relevant review prompts and '
+        'explain tradeoffs while grounding the implementation in the accepted code. '
         'Do not invent an answer, personal mistakes, '
         'received hints, independence or timing. hints are NEW review prompts, not historical coaching. '
         'pitfalls are code-derived edge cases to check, not claims about mistakes David made. '
@@ -200,7 +221,14 @@ def load_sources(home):
     history_path, state_path, _ = paths(home)
     snapshot = read_json(history_path, {})
     state = read_json(state_path, {})
-    return snapshot.get('username') or '', review_sources(snapshot, state)
+    username = snapshot.get('username') or ''
+    try:
+        archive = read_json(history_path.with_name('leetcode_ask_leet.json'), {})
+    except (OSError, ValueError):
+        archive = {}
+    ask_leet = archive.get('problems') if (username and archive.get('version') == 1
+                                          and archive.get('username', '').lower() == username.lower()) else None
+    return username, review_sources(snapshot, state, ask_leet)
 
 
 def list_reviews(home):

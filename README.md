@@ -142,8 +142,8 @@ Local DGX Spark (Strata behind :8003, Qwen3.8 Flash-Next FP4-Local, 2 × 128K sl
 | `scripts/papers_digest.py` | Read-only recommended/recent/trending paper digest |
 | `scripts/interview_progress.py` | Concrete study messages, feedback, hints, adaptive reviews, weekly metrics |
 | `scripts/reward_system.py` | Evidence-backed Career Cash, streaks, weekly missions, and virtual offer unlocks |
-| `scripts/leetcode_sync.py` | Owner-only LeetCode session link and read-only solved-history snapshot |
-| `scripts/chatgpt_project_sync.sh` | Daily selected-project browser observation and atomic local RAG refresh |
+| `scripts/leetcode_sync.py` | Owner-only LeetCode session link, Accepted history and problem-scoped Ask Leet transcript sync |
+| `scripts/chatgpt_project_sync.sh` | Paused scheduled refresh of the selected ChatGPT project and its local RAG index |
 | `skills/career/interview-prep/references/coach_catalog.json` | Curated coding curriculum plus General/ML/Agent design interviews |
 | `skills/career/interview-prep/references/system-design-interviewer.md` | Stateful interview flow, commands, rubric, and solution gate |
 | `skills/career/interview-prep/references/company-coding-strategy.md` | Company-aware LeetCode/practical-coding preparation strategy |
@@ -895,7 +895,7 @@ coding, and system-design progress.
 | Job | When (local) | What |
 |---|---|---|
 | `papers-digest` | 08:50 Tue/Fri | Dedicated paper group: three hottest LLM/LVM papers after 08:00 ingestion |
-| `chatgpt-project-sync` | Daily 03:17 LA | Local script only: refresh Silicon Valley Career 2027 observations and RAG; no notification |
+| `chatgpt-project-sync` | Paused (03:17 LA when enabled) | Local refresh of the archived ChatGPT project and RAG |
 | `leetcode-company-import` | Every 15 minutes | Jun reads completed Chrome exports and reports changes or refresh reminders |
 | `interview-prep` | 07:00 daily | Interview group: 180-minute job-search plan, with a focused MLE drill on Mon/Wed/Fri |
 | `coding-coach` | 12:10 Tue/Thu/Sat | LeetCode group: 35-minute Core practice and an unseen Medium diagnostic every other Saturday when eligible |
@@ -1231,7 +1231,8 @@ chronological. Identical completion retries are ignored; conflicting feedback
 for the same assignment fails explicitly. Locked atomic writes preserve concurrent
 updates, and corrupt state is retained for recovery instead of silently reset.
 
-To import actual hints and learning from a cached ChatGPT project conversation,
+To import historical hints and learning from a cached ChatGPT project conversation
+after resuming that workflow,
 prepare a **private** JSON file with `chat_id` and an `entries` array. Each entry
 contains `slug`, the exact `accepted_at` from your saved LeetCode snapshot,
 zero-based `message_indices`, and source-grounded `lesson` / `hint_notes`:
@@ -1336,7 +1337,25 @@ latest saved practice remains visible under **최신 저장 문장 연습** with
 date. It also displays the sentences in weekend review sources. The dashboard
 reads saved caption records. The podcast delivery jobs are paused.
 
-### LeetCode account history (optional, read-only)
+### LeetCode account history and Ask Leet (read-only)
+
+Starting with the December 2, 2026 Min Stack Accepted submission, Jun reads
+Ask Leet conversations for that problem and later Accepted problems. The
+existing 06:35 LeetCode job and Jun's background refresh check for transcripts
+before preparing reviews. Open **Jun → 풀이 기록 → Min Stack → Ask Leet** to read
+your messages and Ask Leet's replies. Jun also uses the matching conversation
+when you ask about your hints or learning for that problem.
+
+To refresh one eligible problem immediately, run:
+
+```bash
+python3 ~/.hermes/scripts/leetcode_sync.py ask-leet --problem min-stack
+```
+
+Transcripts are stored in the owner-only
+`~/.hermes/data/interview/leetcode_ask_leet.json` cache. If a refresh fails,
+Jun retains the last saved transcript. Accepted evidence still governs solve
+history and the transcript gives Jun context for review.
 
 The Coding Coach can use your solved totals, recent accepted submissions, and
 the latest actual Accepted source for each recent problem as supplementary
@@ -1990,15 +2009,14 @@ token-bounded search chunks. Other account chats are excluded from this index.
 These are browser observations, so unrendered historical turns or source files
 are not claimed collected. The official full-account export is still unconfirmed.
 
-The selected project is refreshed **daily at 03:17 America/Los_Angeles**, before
-the 06:35 LeetCode sync and the other scheduled study jobs. `chatgpt-project-sync`
-is a Hermes **script-only** cron job (`--no-agent`, local delivery): no model call,
-new bot/profile, VNC server or Telegram notification is needed. It temporarily
-reuses the saved ChatGPT browser login, refreshes the project list and each chat,
-and rebuilds local vectors without downloading another model.
+The selected project's automatic refresh is **paused**. The project cache,
+local index, and browser login remain available. To resume the daily 03:17
+America/Los_Angeles run, change `chatgpt-project-sync` to `enabled: true` in
+`cron/jobs.yaml` and register the job again. Its script-only refresh reuses
+the saved ChatGPT browser login and rebuilds the local index.
 
 ```bash
-python bootstrap/register_cron.py --name chatgpt-project-sync
+python3 bootstrap/register_cron.py --name chatgpt-project-sync
 ~/.hermes/venvs/youtube-history/bin/python ~/.hermes/scripts/chatgpt_archive.py sync-daily
 ```
 
@@ -2013,7 +2031,7 @@ Continuity comparisons tolerate extra empty lines added by ChatGPT's rendered
 message bubbles. Saved original text, indentation, horizontal whitespace and
 literal spaces remain unchanged; content or code changes still fail the overlap
 check. This prevents harmless display spacing from aborting the entire daily sync.
-HQ shows the daily schedule, latest attempt and last successful refresh from
+HQ shows the job's pause state and last successful refresh from
 `data/chatgpt/daily-sync.json`; the job is routed to the existing HQ room.
 This is internal source maintenance, so it does not create a separate room.
 

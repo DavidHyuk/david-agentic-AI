@@ -114,6 +114,13 @@ def collect_connections(home: Path, *, runner=subprocess.run, now: datetime | No
     results = []
     root = home / 'data'
     paused = paused_english_connections(home)
+    try:
+        jobs = read_json(home / 'cron/jobs.json').get('jobs', [])
+        if any(job.get('name') == 'chatgpt-project-sync' and job.get('enabled') is False for job in jobs):
+            paused.update(('chatgpt_account', 'chatgpt_sync'))
+            results.append(observation('chatgpt_sync', 'paused'))
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
     for service, directory, login_name in (
             ('chatgpt_account', 'chatgpt', 'browser-status.json'),
             ('youtube', 'youtube-history', 'login-status.json')):

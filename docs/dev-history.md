@@ -3,6 +3,16 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.62.0 — 2026-12-02 (minor: use Ask Leet for Jun learning)
+
+- Start at the December 2 Min Stack Accepted submission and fetch the
+  problem-scoped Ask Leet conversation for that and later Accepted problems.
+  Store learner messages and replies in an account-scoped private cache and
+  expose them alongside Accepted code in Jun's 풀이 기록 and review context.
+- Reuse Jun's LeetCode Gym, profile and existing 06:35 source-refresh job.
+  Pause the ChatGPT project refresh and its alerts in place so its archive and
+  scheduler can be resumed later.
+
 ## v1.61.8 — 2026-12-01 (patch: use neutral labels in Theo’s Practice Room)
 
 - Rename Theo’s room and lead with **Today’s Plan**, technical practice blocks,

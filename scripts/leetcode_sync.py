@@ -13,6 +13,7 @@ argument, and is written with owner-only permissions.
 Usage:
   python3 leetcode_sync.py connect --username <leetcode-handle>
   python3 leetcode_sync.py sync
+  python3 leetcode_sync.py ask-leet [--problem PROBLEM_SLUG]
   python3 leetcode_sync.py status
   python3 leetcode_sync.py disconnect
 """
@@ -48,6 +49,9 @@ MAX_SOLUTION_CODE_CHARS = 200_000
 DEFAULT_CDP_URL = 'http://127.0.0.1:19222'
 DEFAULT_CHROMIUM_EXECUTABLE = '/snap/bin/chromium'
 AUTO_LOGIN_RETRY_SECONDS = 3600
+ASK_LEET_START = datetime.fromisoformat('2026-12-02T20:29:35+00:00')  # Min Stack Accepted
+ASK_LEET_SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+ASK_LEET_ID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', re.I)
 
 USER_STATUS_QUERY = '''query userStatus { userStatus { username } }'''
 HISTORY_QUERY = '''query history($username: String!, $limit: Int!) {
@@ -66,6 +70,17 @@ SUBMISSION_DETAILS_QUERY = '''query submissionDetails($submissionId: Int!) {
     code timestamp statusCode
     lang { name verboseName }
     question { title titleSlug }
+  }
+}'''
+ASK_LEET_LIST_QUERY = '''query chatSessionsWithGroups($limit: Int, $questionSlug: String, $skip: Int) {
+  chatSessionsWithGroups(limit: $limit, questionSlug: $questionSlug, skip: $skip) {
+    sessions { id linkedQuestionSlug title updatedAt currentMessageId }
+  }
+}'''
+ASK_LEET_DETAIL_QUERY = '''query chatSession($sessionId: ID!) {
+  chatSession(sessionId: $sessionId) {
+    id updatedAt currentMessageId
+    messages { id parent role content createdAt }
   }
 }'''
 
@@ -452,6 +467,112 @@ def public_status(connection_path: Path, snapshot_path: Path) -> dict:
     } if isinstance(snapshot, dict) and snapshot else None}
 
 
+def ask_leet_targets(snapshot: dict) -> dict:
+    """Select recent Accepted problems from Min Stack's first accepted timestamp."""
+    targets = {}
+    for row in snapshot.get('recent_accepted', []) + snapshot.get('accepted_solutions', []):
+        slug = row.get('slug', '')
+        try:
+            accepted = datetime.fromisoformat(row.get('accepted_at') or '')
+        except (ValueError, TypeError):
+            continue
+        if (ASK_LEET_SLUG.fullmatch(slug) and accepted.tzinfo is not None
+                and accepted >= ASK_LEET_START):
+            targets.setdefault(slug, {'title': row.get('title') or slug})
+    return targets
+
+
+def ask_leet_sessions(slug: str, connection: dict) -> list[dict]:
+    """Read the Ask Leet History list scoped to one problem."""
+    sessions = {}
+    page_size = 10
+    for offset in range(0, 500, page_size):
+        page = graphql(ASK_LEET_LIST_QUERY, {
+            'questionSlug': slug, 'limit': page_size, 'skip': offset,
+        }, connection)['chatSessionsWithGroups']
+        if not isinstance(page, list):
+            raise LeetCodeSyncError('Ask Leet returned an invalid conversation list.')
+        rows = [session for group in page for session in group['sessions']]
+        for row in rows:
+            identifier = row['id']
+            if (row['linkedQuestionSlug'] != slug or not ASK_LEET_ID.fullmatch(identifier)
+                    or identifier in sessions):
+                raise LeetCodeSyncError('Ask Leet conversation scope or pagination changed.')
+            sessions[identifier] = row
+        if len(rows) < page_size:
+            return list(sessions.values())
+    raise LeetCodeSyncError('Ask Leet history reached the pagination limit.')
+
+
+def ask_leet_transcripts(slug: str, connection: dict, previous: list[dict]) -> list[dict]:
+    """Keep available user and assistant messages, including alternate branches."""
+    saved = {row['id']: row for row in previous}
+    transcripts = []
+    for row in ask_leet_sessions(slug, connection):
+        identifier = row['id']
+        prior = saved.get(identifier, {})
+        revision = {key: row[key] for key in ('updatedAt', 'currentMessageId')}
+        if prior.get('revision') == revision and prior.get('title') == row['title']:
+            transcripts.append(prior)
+            continue
+        detail = graphql(ASK_LEET_DETAIL_QUERY, {'sessionId': identifier}, connection)['chatSession']
+        if (detail['id'] != identifier
+                or any(detail[key] != value for key, value in revision.items())
+                or not isinstance(detail['messages'], list)):
+            raise LeetCodeSyncError('Ask Leet conversation changed while it was being read.')
+        messages = []
+        for message in sorted(detail['messages'], key=lambda item: item['createdAt']):
+            role, body = message['role'], message['content']
+            if role in ('USER', 'ASSISTANT') and isinstance(body, str) and body.strip():
+                messages.append({'id': message['id'], 'parent': message['parent'],
+                                 'role': role.lower(), 'text': body})
+        transcripts.append({'id': identifier, 'title': row['title'], 'revision': revision,
+                            'messages': messages})
+    return transcripts
+
+
+def sync_ask_leet(connection_path: Path, snapshot_path: Path, slug: str | None = None) -> dict:
+    """Refresh the private transcript cache, retaining each problem on read failure."""
+    connection = load_connection(connection_path)
+    snapshot = read_json(snapshot_path, {})
+    username = connection['username']
+    if snapshot.get('version') != 1 or snapshot.get('username', '').lower() != username.lower():
+        raise LeetCodeSyncError('Ask Leet requires an Accepted snapshot for the linked account.')
+    path = snapshot_path.with_name('leetcode_ask_leet.json')
+    existing = read_json(path, {})
+    previous = existing.get('problems', {}) if (
+        existing.get('version') == 1 and existing.get('username', '').lower() == username.lower()
+    ) else {}
+    targets = ask_leet_targets(snapshot)
+    if slug:
+        if slug not in targets and slug not in previous:
+            raise LeetCodeSyncError('Choose an Accepted problem from Min Stack onward.')
+        targets = {slug: targets[slug] if slug in targets else previous[slug]}
+    else:
+        recent = {row['slug'] for row in snapshot.get('recent_accepted', [])}
+        targets = {problem: target for problem, target in targets.items()
+                   if problem in recent or problem not in previous}
+    if not targets:
+        return {'status': 'ok', 'problems': {}, 'failed': 0}
+    verify_connection(connection)
+    problems = dict(previous)
+    results = {}
+    for problem, target in targets.items():
+        try:
+            conversations = ask_leet_transcripts(problem, connection, previous.get(problem, {}).get('conversations', []))
+        except (LeetCodeSyncError, KeyError, TypeError, ValueError):
+            results[problem] = {'status': 'error'}
+            continue
+        problems[problem] = {'title': target['title'], 'conversations': conversations}
+        results[problem] = {'status': 'ok', 'conversations': len(conversations),
+                            'messages': sum(len(row['messages']) for row in conversations)}
+    failed = sum(result['status'] == 'error' for result in results.values())
+    status = 'error' if failed else 'ok'
+    save_private_json(path, {'version': 1, 'username': username, 'synced_at': utc_now(),
+                             'status': status, 'problems': problems})
+    return {'status': status, 'problems': results, 'failed': failed}
+
+
 def read_session_from_terminal(stdin: bool) -> str:
     if stdin:
         return validate_session(sys.stdin.read())
@@ -725,6 +846,8 @@ def parse_args(argv=None) -> argparse.Namespace:
                          help='reuse unchanged accepted code and retain older downloaded problems')
     syncing.add_argument('--stats-only', action='store_true',
                          help='refresh account counts and recent accepts without fetching source')
+    ask_leet = sub.add_parser('ask-leet', help='refresh private Ask Leet history from Min Stack onward')
+    ask_leet.add_argument('--problem', help='refresh only this Accepted problem slug')
     sub.add_parser('status', help='show connection and snapshot metadata without secrets')
     sub.add_parser('disconnect', help='remove only the saved session; retain history')
     return parser.parse_args(argv)
@@ -788,11 +911,13 @@ def main(argv=None) -> int:
                           'solution_sync_error': snapshot.get('solution_sync_error')}
             elif args.command == 'status':
                 output = public_status(session_path, snapshot_path)
+            elif args.command == 'ask-leet':
+                output = sync_ask_leet(session_path, snapshot_path, args.problem)
             else:
                 session_path.unlink(missing_ok=True)
                 output = {'disconnected': True, 'history_retained': snapshot_path.exists()}
         print(json.dumps(output, ensure_ascii=False, indent=2))
-        return 0
+        return 1 if args.command == 'ask-leet' and output['failed'] else 0
     except (LeetCodeSyncError, OSError, ValueError) as exc:
         print(f'LeetCode sync error: {exc}', file=sys.stderr)
         return 1

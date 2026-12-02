@@ -14,6 +14,7 @@ defaults:
 jobs:
   - name: chatgpt-project-sync
     schedule: "17 3 * * *"         # 03:17 LA daily; before 06:35 account sync
+    enabled: false
     deliver: local
     script: chatgpt_project_sync.sh
     no_agent: true
@@ -30,9 +31,10 @@ jobs:
     skills: [interview-prep]
     prompt: >
       Refresh the opt-in LeetCode history snapshot for the Coding Coach. Run
-      python3 ~/.hermes/scripts/leetcode_sync.py sync --missing-only, then
+      python3 ~/.hermes/scripts/leetcode_sync.py sync --missing-only and
+      python3 ~/.hermes/scripts/leetcode_sync.py ask-leet, then
       python3 ~/.hermes/scripts/leetcode_review.py prepare to precompute private
-      Jun solution reviews from actual Accepted code and recorded learning.
+      Jun solution reviews from actual Accepted code and Ask Leet learning.
       Retain prior sources and prepared reviews if account access or local
       inference fails. Never expose, request, or transmit a session token.
       This is a read-only sync: do not submit code or edit the LeetCode account.

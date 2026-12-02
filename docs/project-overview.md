@@ -6,6 +6,8 @@ David Choi의 David 및 English Hermes profile을 버전 관리하는
 `stage_english_profile.py`는 tutor와 podcast skill을 함께 가진 English
 profile을 `~/.hermes/profiles/english`로 동기화합니다.
 
+2026년 12월 2일 Ask Leet 연동 기준으로 `pytest -q` 1,067개가 통과했습니다.
+
 ---
 
 ## Codex 사용량 제한 자동 복구
@@ -171,7 +173,8 @@ DOM과 이전 DOM을 지원하고 저장 전 선택한 대화 ID를 재검증합
 9개 대화의 본문만 수집하고, 기존 scroll 관찰 완료 cache를 재수집하지 않습니다.
 현재 메시지 116개를 로컬에 저장했고, 전체 계정 또는 모든 turn의 완료를 뜻하지 않습니다.
 
-선택 프로젝트의 일일 갱신은 `chatgpt-project-sync`로 매일 03:17 LA에 동작합니다.
+선택 프로젝트의 `chatgpt-project-sync`와 연결 알림은 일시 중지 상태입니다.
+아카이브와 벡터 색인은 보관하며, 스케줄을 재개하면 매일 03:17 LA에 갱신합니다.
 `chatgpt_project_sync.sh` → `chatgpt_archive.py sync-daily`가 기존 로그인 profile로
 임시 브라우저만 실행하고 프로젝트 목록·본문·벡터 색인을 함께 준비한 뒤 게시합니다.
 Hermes `--no-agent` script cron + local delivery로 LLM과 Telegram 알림을 사용하지
@@ -408,9 +411,9 @@ history/search·알림 제어의 이점이 있으면 같은 bot을 별도 Telegr
 | `papers_ingest.py` | arXiv 4개 카테고리 + HF Daily Papers 메타데이터 수집, source/run provenance 저장 |
 | `papers_digest.py` | SQLite 카탈로그 읽기 전용 조회 → 추천/최신/인기 digest |
 | `interview_progress.py` | 코딩 커리큘럼 + 적응형 설계 인터뷰 선택/단계 gate/답변·평가 저장/주간 통계 |
-| `leetcode_sync.py` | 로컬 브라우저 로그인·숨김 세션 입력·검증, 선택적 환경변수 기반 세션 만료 자동 로그인(시간당 1회·90초 제한·동일 계정 검증), owner-only 저장, solved/최근 정답·실제 Accepted 코드 snapshot 갱신 |
+| `leetcode_sync.py` | 로컬 브라우저 로그인·숨김 세션 입력·검증, 선택적 세션 복구, owner-only Accepted 코드와 Min Stack 이후 문제별 Ask Leet 대화 갱신 |
 | `leetcode_review.py` | Accepted 코드와 기록된 배움으로 접근법·정답·복잡도·복습 힌트·경계 조건 및 그대로 말할 영어 면접 스크립트·한글 뜻을 붙인 암기 표현을 사전 요약. loopback 모델 background admission 사용, 근거 fingerprint로 변경 감지, owner-only 원자 저장, `list`는 cache만 조회 |
-| `leetcode_refresh.sh` | 기존 06:35 LeetCode 유지보수 cron에서 증분 source sync 후 요약 준비. outer agent·Telegram 전달 없이 기존 coding room·소유 profile 유지 |
+| `leetcode_refresh.sh` | 기존 06:35 LeetCode 유지보수 cron에서 Accepted 코드와 Ask Leet 대화를 갱신하고 요약 준비. 기존 coding room·소유 profile 사용 |
 | `account_login.py` | Jun/HQ ChatGPT·Rina Google/YouTube 계정 재연결을 기존 helper와 bounded transient unit으로 시작·재사용·종료. 서비스별 준비 상태만 노출하고 Ellie의 카카오 스킬 URL은 명시적 복사 요청에만 반환 |
 | `leetcode_browser_login.py` | 기존 임시 desktop runtime과 Jun 재연결 버튼을 사용. bounded transient user unit으로 실행하고 대시보드가 loopback noVNC :18782 화면·WebSocket을 중계. 15분 로그인 제한·별도 임시 profile·계정 검증 후 세션 저장, desktop 종료 후 실제 코드·요약 갱신 |
 | `interview_trends.py` | HN·GitHub·논문 DB에서 실시간 인터뷰 트렌드 수집·캐시 |
@@ -437,11 +440,11 @@ Calendar 연동을 재개할 때까지 `morning-brief`는 등록하지 않습니
 | 잡 | 시간 | 내용 |
 |----|------|------|
 | `papers-digest` | 08:50 화/금 | 전용 Telegram 논문 그룹: 가장 핫한 LLM/LVM 논문 3편 |
-| `chatgpt-project-sync` | 매일 03:17 LA | 전송 없음: Silicon Valley Career 2027 대화 관찰·로컬 RAG 갱신 |
+| `chatgpt-project-sync` | 일시 중지 (재개 시 매일 03:17 LA) | 전송 없음: Silicon Valley Career 2027 아카이브·로컬 RAG 갱신 |
 | `leetcode-company-import` | 15분마다 | Jun의 로컬 Chrome Export 확인과 실제 등록·갱신 알림 |
 | `interview-prep` | 매일 07:00 LA | Interview 그룹과 Practice Room: 180분 이직 계획. 월/수/금 Staff MLE 드릴 포함 |
 | `coding-coach` | 12:10 화/목/토 | 전용 LeetCode 그룹: 35분 Core 과제와 가능한 경우 격주 토요일 처음 보는 Medium 진단 |
-| `leetcode-history-sync` | 매일 06:35 | 전송 없음: 연결된 LeetCode 세션의 읽기 전용 풀이 이력 snapshot 갱신 |
+| `leetcode-history-sync` | 매일 06:35 | 전송 없음: 읽기 전용 Accepted 풀이 이력·Ask Leet 대화 갱신 및 요약 준비 |
 | `system-design-coach` | 12:15 일요일 | 전용 System Design 그룹: 주 1회 45분 General/ML/Agent 인터뷰 |
 | `career-rewards-daily` | 매일 21:25 | David bot: 새 Career Cash가 있을 때만 잔액·연속 달성·주간 진척 요약 |
 | `weekly-review` | 18:05 일요일 | David bot: 코딩 진단과 설계 피드백, 다음 주 연습 및 지원 단계 |
@@ -1112,7 +1115,13 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   날짜와 함께 보여주고, 현재 자료와 별도 필드로 구분합니다. 준비 실패 시에도 유효한
   최신 보관 자료를 읽습니다. 주말 복습 영상의 원문 문장도 작업실에 표시합니다.
   화면 조회는 기존 자료만 읽으며 새 영상·대본 다운로드나 일정 변경을 유발하지 않습니다.
-- `import-coding-history --file PRIVATE_JSON`은 선택 프로젝트에 속한 ChatGPT
+- 2026년 12월 2일 Min Stack Accepted부터 문제별 Ask Leet의 사용자 메시지와 답변을
+  `data/interview/leetcode_ask_leet.json`에 계정별 근거로 저장합니다. 기존 06:35
+  LeetCode 갱신과 Jun의 백그라운드 갱신이 이후 Accepted 문제를 확인합니다.
+  **Jun → 풀이 기록 → 문제 → Ask Leet**에서 원문을 볼 수 있으며, Jun은 문제별
+  복습과 관련 질문에 이 대화와 실제 제출 코드를 사용합니다. 갱신 실패 시 저장된
+  원문을 보존합니다.
+- 레거시 `import-coding-history --file PRIVATE_JSON`은 선택 프로젝트에 속한 ChatGPT
   cache의 질문·힌트와 LeetCode의 실제 Accepted 시각을 검증해 `external_coding`에
   배운 점·원문·출처를 저장합니다. 알려진 커리큘럼 문제는 완료 처리하고 다음 신규
   문제 선택과 선행 조건에 반영합니다. 명시적 복습 과제와 기존 평가 이력은 보존하며,

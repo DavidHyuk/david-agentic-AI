@@ -48,6 +48,15 @@ def test_chatgpt_sync_and_auth_failures_are_fixed_descriptions(tmp_path):
     assert 'private' not in message + json.dumps(state)
 
 
+def test_paused_chatgpt_job_suppresses_old_connection_alerts(tmp_path):
+    write(tmp_path, 'cron/jobs.json', {'jobs': [{'name': 'chatgpt-project-sync', 'enabled': False}]})
+    write(tmp_path, 'data/chatgpt/daily-sync.json', {'status': 'error', 'error_code': 'reauth_required'})
+    rows = health.collect_connections(tmp_path, now=NOW)
+    assert {row['service']: row['status'] for row in rows if row['service'].startswith('chatgpt')} == {
+        'chatgpt_account': 'paused', 'chatgpt_sync': 'paused'}
+    assert health.update_incidents({}, rows, NOW) == []
+
+
 @pytest.mark.parametrize('status,reason', [('reauth_required', 'reauth_required'), ('error', 'sync_failed')])
 def test_leetcode_source_failure(tmp_path, status, reason):
     write(tmp_path, 'data/interview/leetcode_history.json', {'solution_sync_status': status})

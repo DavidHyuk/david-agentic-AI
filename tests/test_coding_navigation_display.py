@@ -105,6 +105,17 @@ def test_hq_connection_card_distinguishes_delivery_failure_and_unverified_recove
     assert 'Hermes Telegram 채팅룸' in html and '최근 장애·복구 기록 1건' in html
 
 
+def test_ask_leet_transcripts_render_by_speaker_as_plain_text():
+    html = render('codingReviewCard', {'coding_reviews': {'ready_count': 0, 'items': [
+        {'slug': 'min-stack', 'title': 'Min Stack', 'ask_leet': [
+            {'title': 'Stack <help>', 'messages': [{'role': 'user', 'text': 'Why <here>?'},
+                                                  {'role': 'assistant', 'text': 'Use two stacks.'}]}]}]}})
+    assert 'Ask Leet · Stack &lt;help&gt; · 2개 메시지' in html
+    assert '<b>내 메시지</b><br>Why &lt;here&gt;?' in html
+    assert '<b>Ask Leet 답변</b><br>Use two stacks.' in html
+    assert '<here>' not in html
+
+
 def test_practice_room_plan_shows_timed_blocks_links_and_diagnostic_progress():
     html = render('careerPlanCard', {'date': '2026-12-06', 'minutes': 180,
         'core_completed': 15, 'core_total': 54, 'diagnostic_results': {

@@ -66,6 +66,20 @@ def test_cached_reviews_use_actual_source_and_never_modify_progress(home):
     assert cache.stat().st_mode & 0o777 == 0o600
 
 
+def test_ask_leet_is_review_evidence_only_for_the_snapshot_account(home):
+    review.prepare(home, generator=lambda *_: SUMMARY)
+    path = review.paths(home)[0].with_name('leetcode_ask_leet.json')
+    transcript = [{'title': 'Approach', 'messages': [{'role': 'user', 'text': '<actual question>'}]}]
+    archive = {'version': 1, 'username': 'other-account',
+               'problems': {'valid-anagram': {'conversations': transcript}}}
+    path.write_text(json.dumps(archive))
+    assert review.list_reviews(home)['ready_count'] == 1
+    path.write_text(json.dumps(archive | {'username': 'DAVID'}))
+    current = review.list_reviews(home)
+    assert current['ready_count'] == 0
+    assert next(row for row in current['items'] if row['slug'] == 'valid-anagram')['ask_leet'] == transcript
+
+
 @pytest.mark.parametrize('change', ['code', 'notes', 'username'])
 def test_source_changes_hide_stale_summary_until_rebuilt(home, change):
     review.prepare(home, generator=lambda *_: SUMMARY)

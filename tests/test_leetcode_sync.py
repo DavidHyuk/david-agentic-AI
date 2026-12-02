@@ -44,6 +44,71 @@ def recent_submissions_data():
     ]}
 
 
+def test_ask_leet_reads_only_new_problems_and_reuses_unchanged_transcripts(tmp_path, monkeypatch):
+    session, snapshot = tmp_path / 'session.json', tmp_path / 'leetcode_history.json'
+    ls.save_private_json(session, connection())
+    ls.save_private_json(snapshot, {'version': 1, 'username': 'david_choi',
+        'recent_accepted': [
+            {'slug': 'daily-temperatures', 'accepted_at': '2026-12-02T17:00:00+00:00'},
+            {'slug': 'min-stack', 'title': 'Min Stack', 'accepted_at': ls.ASK_LEET_START.isoformat()},
+            {'slug': 'next-problem', 'accepted_at': '2026-12-03T17:00:00+00:00'}]})
+    identifier = '00000000-0000-4000-8000-000000000001'
+    calls = []
+    def graphql(query, variables, credentials):
+        assert credentials['username'] == 'david_choi'
+        calls.append(query)
+        if query == ls.USER_STATUS_QUERY:
+            return {'userStatus': {'username': 'david_choi'}}
+        if query == ls.ASK_LEET_LIST_QUERY:
+            slug = variables['questionSlug']
+            assert slug in ('min-stack', 'next-problem')
+            rows = [{'id': identifier, 'linkedQuestionSlug': slug, 'title': 'Stack help',
+                     'updatedAt': 'latest', 'currentMessageId': 'answer'}] if slug == 'min-stack' else []
+            return {'chatSessionsWithGroups': [{'sessions': rows}]}
+        assert variables == {'sessionId': identifier}
+        return {'chatSession': {'id': identifier, 'updatedAt': 'latest', 'currentMessageId': 'answer',
+            'messages': [
+                {'id': 'answer', 'parent': 'question', 'role': 'ASSISTANT', 'createdAt': '3',
+                 'content': 'Use two stacks.', 'thinkingContent': 'PRIVATE'},
+                {'id': 'meta', 'parent': 'question', 'role': 'TOOL', 'createdAt': '2', 'content': 'PRIVATE'},
+                {'id': 'question', 'parent': None, 'role': 'USER', 'createdAt': '1', 'content': 'Why?' }]}}
+    monkeypatch.setattr(ls, 'graphql', graphql)
+    result = ls.sync_ask_leet(session, snapshot)
+    assert result['problems'] == {'min-stack': {'status': 'ok', 'conversations': 1, 'messages': 2},
+                                  'next-problem': {'status': 'ok', 'conversations': 0, 'messages': 0}}
+    path = tmp_path / 'leetcode_ask_leet.json'
+    cache = ls.read_json(path)
+    assert [m['text'] for m in cache['problems']['min-stack']['conversations'][0]['messages']] == [
+        'Why?', 'Use two stacks.']
+    assert 'PRIVATE' not in path.read_text() and path.stat().st_mode & 0o777 == 0o600
+    assert ls.sync_ask_leet(session, snapshot)['failed'] == 0
+    assert calls.count(ls.ASK_LEET_DETAIL_QUERY) == 1
+
+    previous = cache['problems']['min-stack']
+    def wrong_scope(query, variables, credentials):
+        if query == ls.USER_STATUS_QUERY:
+            return graphql(query, variables, credentials)
+        return {'chatSessionsWithGroups': [{'sessions': [{'id': identifier, 'linkedQuestionSlug': 'other'}]}]}
+    monkeypatch.setattr(ls, 'graphql', wrong_scope)
+    assert ls.sync_ask_leet(session, snapshot, 'min-stack')['failed'] == 1
+    assert ls.read_json(path)['problems']['min-stack'] == previous
+    with pytest.raises(ls.LeetCodeSyncError, match='from Min Stack'):
+        ls.sync_ask_leet(session, snapshot, 'daily-temperatures')
+
+
+def test_ask_leet_paginates_within_the_named_problem(monkeypatch):
+    calls = []
+    def graphql(_query, variables, _connection):
+        offset = variables['skip']
+        calls.append(offset)
+        return {'chatSessionsWithGroups': [{'sessions': [
+            {'id': f'00000000-0000-4000-8000-{i:012}', 'linkedQuestionSlug': variables['questionSlug']}
+            for i in range(offset, min(12, offset + variables['limit']))]}]}
+    monkeypatch.setattr(ls, 'graphql', graphql)
+    assert len(ls.ask_leet_sessions('min-stack', {})) == 12
+    assert calls == [0, 10]
+
+
 def submission_details_data():
     return {'submissionDetails': {
         'code': 'class Solution:\n    pass\n', 'timestamp': '1789387200', 'statusCode': 10,

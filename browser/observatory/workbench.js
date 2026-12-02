@@ -297,7 +297,14 @@ function codingReviewCard(d) {
   const needsLogin = lc?.solution_sync_status === "reauth_required";
   const list = reviews.items.map((r) => {
     const summary = r.summary;
-    return `<details class="solution-review" name="jun-solution-reviews"><summary><span><b>${esc(r.title)}</b><small>${r.accepted_at ? when(new Date(r.accepted_at).getTime() / 1000) : esc(r.date || "완료 기록")} · ${r.code ? "Accepted 코드" : "제출 코드 미확보"}</small></span><span class="review-status">${summary ? "요약 보기" : needsLogin && !r.code ? "LeetCode 재연결 필요" : "요약 준비 중"}</span></summary><div class="review-body">${codingReviewBody(r, needsLogin)}${(r.notes || []).map((n) => `<details class="desk-help"><summary>기록된 배움과 실제 힌트 · ${esc(n.date || "")}</summary>${n.lesson ? `<p class="completion-lesson">${esc(n.lesson)}</p>` : ""}${n.hint_notes ? `<p class="completion-lesson">${esc(n.hint_notes)}</p>` : ""}${n.source?.url ? safeLink(n.source.url, n.source.title || "근거 대화") : ""}</details>`).join("")}${safeLink(`https://leetcode.com/problems/${encodeURIComponent(r.slug)}/`, "LeetCode 문제")}</div></details>`;
+    const askLeet = (r.ask_leet || []).map((chat) => {
+      const messages = chat.messages.map((message) => {
+        const speaker = message.role === "user" ? "내 메시지" : "Ask Leet 답변";
+        return `<p class="completion-lesson"><b>${speaker}</b><br>${esc(message.text)}</p>`;
+      }).join("");
+      return `<details class="desk-help"><summary>Ask Leet · ${esc(chat.title)} · ${chat.messages.length}개 메시지</summary>${messages}</details>`;
+    }).join("");
+    return `<details class="solution-review" name="jun-solution-reviews"><summary><span><b>${esc(r.title)}</b><small>${r.accepted_at ? when(new Date(r.accepted_at).getTime() / 1000) : esc(r.date || "완료 기록")} · ${r.code ? "Accepted 코드" : "제출 코드 미확보"}</small></span><span class="review-status">${summary ? "요약 보기" : needsLogin && !r.code ? "LeetCode 재연결 필요" : "요약 준비 중"}</span></summary><div class="review-body">${codingReviewBody(r, needsLogin)}${askLeet}${(r.notes || []).map((n) => `<details class="desk-help"><summary>기록된 배움과 실제 힌트 · ${esc(n.date || "")}</summary>${n.lesson ? `<p class="completion-lesson">${esc(n.lesson)}</p>` : ""}${n.hint_notes ? `<p class="completion-lesson">${esc(n.hint_notes)}</p>` : ""}${n.source?.url ? safeLink(n.source.url, n.source.title || "근거 대화") : ""}</details>`).join("")}${safeLink(`https://leetcode.com/problems/${encodeURIComponent(r.slug)}/`, "LeetCode 문제")}</div></details>`;
   }).join("");
   const accountIssue = needsLogin || lc?.solution_sync_error || !lc;
   const difficulty = lc?.solved_by_difficulty;
@@ -769,12 +776,15 @@ function hqDesk(d) {
   const o = d.orchestration;
   const archive = d.chatgpt_archive || {};
   const dailySync = archive.daily_sync;
+  const dailySyncLabel = dailySync?.status === "paused"
+    ? "프로젝트 자동 갱신 일시 중지"
+    : `프로젝트 자동 갱신: ${esc(dailySync?.schedule)} · ${{pending: "첫 실행 대기", running: "갱신 중", ok: "최근 갱신 완료", error: "갱신 실패 · 기존 자료 보존"}[dailySync?.status] || "상태 확인 중"}`;
   const rag = d.chatgpt_project_rag || {};
   const archiveStates = {not_started: "연결 전", starting: "브라우저 준비 중", awaiting_login: "직접 로그인 대기", authenticated: "브라우저 로그인 확인", closed: "브라우저 닫힘"};
   const exportStates = {not_requested: "", requesting: "내보내기 요청 중", requested: "내보내기 요청 확인 · 이메일/SMS 대기", needs_browser_review: "브라우저에서 내보내기 상태 확인 필요", awaiting_verification: "ChatGPT 앱 또는 이메일 본인 인증 대기", verification_loop: "내보내기 인증 반복 · 요청 중단"};
   const sidebarSummary = archive.sidebar_conversation_count ? `<p>화면에서 읽은 제목·링크 ${Number(archive.sidebar_conversation_count)}개 · 전체 계정 백업은 아닙니다.</p><small>목록 확인: ${when(archive.sidebar_captured_at)}</small>` : "";
   const ragSummary = rag.project_name ? `<p><b>${esc(rag.project_name)}</b></p><p>${rag.ready ? "로컬 의미 검색 준비됨" : rag.stale ? "프로젝트 자료 변경 · 색인 갱신 필요" : "프로젝트 색인 준비 필요"} · ${Number(rag.conversation_count || 0)}개 대화 · ${Number(rag.message_count || 0)}개 메시지 · ${Number(rag.chunk_count || 0)}개 검색 구간</p><small>화면에서 읽은 본문 기준 · 전체 계정 백업은 아닙니다.${rag.indexed_at ? ` 색인: ${when(rag.indexed_at)}` : ""}</small>` : "";
-  const archiveCard = `<article class="desk-card"><span class="tag">CHATGPT</span><h2>이전 대화 참고 자료</h2>${dailySync ? `<p class="muted">프로젝트 자동 갱신: ${esc(dailySync.schedule)} · ${{pending: "첫 실행 대기", running: "갱신 중", ok: "최근 갱신 완료", error: "갱신 실패 · 기존 자료 보존"}[dailySync.status] || "상태 확인 중"}${dailySync.last_success_at ? " · 마지막 성공 " + when(dailySync.last_success_at) : ""}</p>` : ""}${ragSummary}<p>내보내기 파일: ${Number(archive.conversation_count || 0)}개 대화 · ${Number(archive.message_count || 0)}개 메시지</p>${sidebarSummary}<p class="muted">${esc(archiveStates[archive.browser_status] || "상태 확인 필요")}${exportStates[archive.export_status] ? " · " + esc(exportStates[archive.export_status]) : ""}</p>${archive.imported_at ? `<small>가져온 시각: ${when(archive.imported_at)}</small>` : '<small>HQ에서 프로젝트의 이전 대화를 요청하면 관련 원문을 검색하고 확인해 답합니다.</small>'}${archive.error || rag.error ? '<p class="muted">참고 자료 상태를 확인하지 못했습니다.</p>' : ""}</article>`;
+  const archiveCard = `<article class="desk-card"><span class="tag">CHATGPT</span><h2>이전 대화 참고 자료</h2>${dailySync ? `<p class="muted">${dailySyncLabel}${dailySync.last_success_at ? " · 마지막 성공 " + when(dailySync.last_success_at) : ""}</p>` : ""}${ragSummary}<p>내보내기 파일: ${Number(archive.conversation_count || 0)}개 대화 · ${Number(archive.message_count || 0)}개 메시지</p>${sidebarSummary}<p class="muted">${esc(archiveStates[archive.browser_status] || "상태 확인 필요")}${exportStates[archive.export_status] ? " · " + esc(exportStates[archive.export_status]) : ""}</p>${archive.imported_at ? `<small>가져온 시각: ${when(archive.imported_at)}</small>` : ""}${archive.error || rag.error ? '<p class="muted">참고 자료 상태를 확인하지 못했습니다.</p>' : ""}</article>`;
   const rewards = d.rewards || {};
   const weekly = rewards.weekly || { counts: {}, goals: {} };
   const rewardCard = rewards.available === false
@@ -803,6 +813,7 @@ function hqDesk(d) {
 function learningHistory(d, showHeading = true) {
   if (!d.completed) return "";
   const records = d.completed.map((r) => ({ ...r }));
+  const askLeetProblems = new Set((d.coding_reviews?.items || []).filter((r) => r.ask_leet?.length).map((r) => r.slug));
   for (const imported of d.external_learning || []) {
     const existing = records.find((r) => r.item_id === imported.item_id && r.date === imported.date);
     if (existing) {
@@ -817,7 +828,10 @@ function learningHistory(d, showHeading = true) {
     if (!Number.isFinite(instant.getTime())) continue;
     const parts = new Intl.DateTimeFormat("en", {timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit"}).formatToParts(instant);
     const part = (name) => parts.find((p) => p.type === name)?.value;
-    records.push({item_id: accepted.slug, problem: accepted.title, date: `${part("year")}-${part("month")}-${part("day")}`, lesson: "완료는 확인됐지만 풀이 과정과 배운 점은 아직 기록되지 않았습니다."});
+    const lesson = askLeetProblems.has(accepted.slug)
+      ? "풀이 기록에서 이 문제의 Ask Leet 대화를 볼 수 있습니다."
+      : "완료는 확인됐지만 풀이 과정과 배운 점은 아직 기록되지 않았습니다.";
+    records.push({item_id: accepted.slug, problem: accepted.title, date: `${part("year")}-${part("month")}-${part("day")}`, lesson});
   }
   records.sort((a, b) => b.date.localeCompare(a.date));
   const entries = records.map((r) => `<details class="desk-help"><summary>${esc(r.problem || r.topic)} · ${esc(r.date)}</summary><p class="completion-lesson">${esc(r.lesson || r.next_improvement)}</p>${r.imported_lesson && r.imported_lesson !== r.lesson ? `<p class="completion-lesson">${esc(r.imported_lesson)}</p>` : ""}${r.hint_notes ? `<h3>힌트와 배운 점</h3><p class="completion-lesson">${esc(r.hint_notes)}</p>` : ""}${r.duration != null ? `<p>${Number(r.duration)}분 · 자신감 ${Number(r.confidence)}/5 · 다음 복습 ${esc(r.next_review_date)}</p>` : '<p class="muted">LeetCode Accepted로 완료 확인 · 시간과 자신감은 기록 없음</p>'}${r.source ? safeLink(r.source.url, r.source.title || "대화 원문") + `<details><summary>근거 대화 보기</summary>${(r.source.messages || []).map((m) => `<p class="completion-lesson"><b>${m.role === "user" ? "내 질문" : "받은 힌트"}</b><br>${esc(m.text)}</p>`).join("")}</details>` : ""}</details>`).join("") || '<p class="muted">완료한 문제의 배움이 여기에 쌓입니다.</p>';

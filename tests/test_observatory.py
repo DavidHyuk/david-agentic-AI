@@ -106,6 +106,14 @@ def test_hq_chatgpt_status_reports_corruption_without_exposing_records(store):
     assert 'private' not in json.dumps(result)
 
 
+def test_hq_chatgpt_status_reflects_the_paused_scheduler(store):
+    cron = store.home / 'cron'
+    cron.mkdir(parents=True, exist_ok=True)
+    (cron / 'jobs.json').write_text(json.dumps({'jobs': [
+        {'name': 'chatgpt-project-sync', 'enabled': False}]}))
+    assert store.chatgpt_archive_status()['daily_sync']['status'] == 'paused'
+
+
 def test_project_rag_status_exposes_only_readiness_name_and_counts(store, monkeypatch):
     calls = []
     def helper(name, args, **kwargs):
@@ -1441,8 +1449,30 @@ def test_background_source_refresh_runs_once_and_releases_lock(store, monkeypatc
     store.refresh_leetcode_sources()
     store.refresh_leetcode_sources()
     assert calls == [('leetcode_sync.py', ['sync', '--missing-only'], {'timeout': 180}),
+                     ('leetcode_sync.py', ['ask-leet'], {'timeout': 180}),
                      ('leetcode_review.py', ['prepare', '--limit', '3'], {'timeout': 780})]
     assert not store.leetcode_source_lock.locked()
+
+
+def test_coding_ask_leet_context_is_scoped_to_named_problem_and_account(store):
+    root = store.home / 'data/interview'
+    root.mkdir(parents=True, exist_ok=True)
+    archive = root / 'leetcode_ask_leet.json'
+    snapshot = {'version': 1, 'username': 'david'}
+    (root / 'leetcode_history.json').write_text(json.dumps(snapshot))
+    problems = {
+        'min-stack': {'title': 'Min Stack', 'conversations': [
+            {'messages': [{'role': 'user', 'text': 'actual question'}, {'role': 'assistant', 'text': 'actual hint'}]}]},
+        'daily-temperatures': {'title': 'Daily Temperatures', 'conversations': [
+            {'messages': [{'role': 'user', 'text': 'unrelated transcript'}]}]},
+    }
+    archive.write_text(json.dumps({'version': 1, 'username': 'david', 'problems': problems}))
+    context = store.coding_source_context('Min Stack에서 어떤 힌트를 받았어?')
+    assert 'actual question' in context and 'actual hint' in context
+    assert 'https://leetcode.com/problems/min-stack/' in context
+    assert 'unrelated transcript' not in context
+    assert 'actual question' not in store.coding_source_context('Two Sum은?')
+    assert not store.coding_ask_leet_context(snapshot | {'username': 'other'}, ['Min Stack'])
 
 
 def test_office_stream_forwards_text_without_tool_arguments(store, monkeypatch):
