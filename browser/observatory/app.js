@@ -56,7 +56,7 @@ const officeCast = {
   interview: {
     index: 2,
     name: "Theo",
-    role: "Interview coach",
+    role: "Practice coach",
     activities: [
       ["면접 카드를 정리하는 중", "read"],
       ["좋은 질문을 고민하는 중", "observe"],

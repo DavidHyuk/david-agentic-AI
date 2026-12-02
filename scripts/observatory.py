@@ -37,7 +37,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo('America/Los_Angeles')
 ROOMS = [
     ('papers', 'Frontier Radar', 'Research', '🔭', '#a8d8ac'),
-    ('interview', 'Interview Lab', 'Technical communication', '🎯', '#b6b4eb'),
+    ('interview', 'Practice Room', 'Technical communication', '🎯', '#b6b4eb'),
     ('coding', 'LeetCode Gym', 'Algorithm practice', '⌨', '#efc783'),
     ('design', 'Design Studio', 'Architecture practice', '🏗', '#9bcad8'),
     ('english', 'English Lab', 'English coaching', '💬', '#e7b3c7'),
@@ -1587,7 +1587,7 @@ class Observatory:
                    'detail': f'Open assignments: {len(pending)}' if pending else 'Review what’s next'},
             'papers': {'title': 'Reading List',
                        'detail': f'Unread papers: {reading}' if reading else 'Find a paper to read'},
-            'interview': {'title': 'Interview Lab', 'detail': 'Open the daily plan'},
+            'interview': {'title': 'Today’s Plan', 'detail': 'Open your plan'},
             'coding': {'title': 'Coding Practice',
                        'detail': current_practice('coding', catalog.get('problems', []), 'Open practice')},
             'design': {'title': 'Design Practice',

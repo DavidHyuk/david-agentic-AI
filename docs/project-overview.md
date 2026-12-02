@@ -439,7 +439,7 @@ Calendar 연동을 재개할 때까지 `morning-brief`는 등록하지 않습니
 | `papers-digest` | 08:50 화/금 | 전용 Telegram 논문 그룹: 가장 핫한 LLM/LVM 논문 3편 |
 | `chatgpt-project-sync` | 매일 03:17 LA | 전송 없음: Silicon Valley Career 2027 대화 관찰·로컬 RAG 갱신 |
 | `leetcode-company-import` | 15분마다 | Jun의 로컬 Chrome Export 확인과 실제 등록·갱신 알림 |
-| `interview-prep` | 매일 07:00 LA | Interview 그룹과 Interview Lab: 180분 이직 계획. 월/수/금 Staff MLE 드릴 포함 |
+| `interview-prep` | 매일 07:00 LA | Interview 그룹과 Practice Room: 180분 이직 계획. 월/수/금 Staff MLE 드릴 포함 |
 | `coding-coach` | 12:10 화/목/토 | 전용 LeetCode 그룹: 35분 Core 과제와 가능한 경우 격주 토요일 처음 보는 Medium 진단 |
 | `leetcode-history-sync` | 매일 06:35 | 전송 없음: 연결된 LeetCode 세션의 읽기 전용 풀이 이력 snapshot 갱신 |
 | `system-design-coach` | 12:15 일요일 | 전용 System Design 그룹: 주 1회 45분 General/ML/Agent 인터뷰 |
@@ -450,10 +450,11 @@ Calendar 연동을 재개할 때까지 `morning-brief`는 등록하지 않습니
 기존 English profile과 Telegram 목적지, 학습 기록은 보존합니다. 카카오 수신
 서비스는 중지 상태이며 watchdog은 정지된 카카오·YouTube 연동의 장애 알림을 생략합니다.
 
-매일 코딩 75분, MLE 면접 65분, 지원·네트워킹 40분을 배정합니다. Interview Lab
-계획은 기존 David 프로필의 `interview-prep` 일정과 방문 기록에 연결됩니다. Jun의
+매일 코딩 75분, MLE 면접 65분, 지원·네트워킹 40분을 배정합니다. Practice Room
+**Today’s Plan**에는 활동 이름과 시간만 먼저 표시하고, 세부 지시·연습 자료·노트는
+펼쳐서 봅니다. 계획은 기존 David 프로필의 `interview-prep` 일정과 방문 기록에 연결됩니다. Jun의
 처음 보는 Medium은 12월 5일부터 격주 토요일에 진행 가능한 문제가 있을 때 배정합니다.
-유형을 숨기고 35분 독립 풀이와 영어 설명을 연습합니다. 최근 10회 결과가 Interview Lab과
+유형을 숨기고 35분 독립 풀이와 영어 설명을 연습합니다. 최근 10회 결과가 Practice Room과
 일요일 운영 요약에 표시되며 과제 생성은 학습 완료로 집계하지 않습니다.
 
 `interview-prep`은 회사별 코딩 준비 질문에

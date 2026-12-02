@@ -761,6 +761,17 @@
 .jun-disclosure .desk-actions { margin-bottom: 0; }
 .jun-disclosure .account-settings { margin-top: 10px; }
 .jun-disclosure .account-row { padding-inline: 0; }
+.theo-plan h2 { margin-top: 0; }
+.theo-plan-row { display: flex; align-items: flex-start; gap: 12px; padding-block: 10px; border-top: 1px solid var(--line); }
+.theo-plan-row details { flex: 1; min-width: 0; }
+.theo-plan-row summary { padding: 8px 0; font-size: 14px; cursor: pointer; }
+.theo-plan-row summary span { margin-inline-start: 9px; color: var(--muted); font-size: 11px; }
+.theo-plan-row h3 { margin: 10px 0 4px; font-size: 13px; }
+.theo-plan-row p { margin: 0 0 4px; }
+.theo-disclosure { padding-block: 13px; }
+.theo-disclosure > summary { cursor: pointer; font-size: 14px; font-weight: 650; }
+.theo-disclosure > summary:focus-visible, .theo-plan-row summary:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.theo-disclosure > form { margin-top: 12px; }
 @media (max-width: 650px) {
   .jun-workbench .bench-heading { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .jun-workbench #bench-companion, .jun-workbench #bench-home { display: none; }

@@ -1950,11 +1950,11 @@ def career_plan(state: dict, catalog: dict, today: str, seen: frozenset = frozen
     return {
         'date': today, 'minutes': 180,
         'blocks': [
-            {'room': 'coding', 'minutes': 75, 'title': '코딩 면접',
+            {'room': 'coding', 'activity': 'coding', 'minutes': 75, 'title': '코딩 면접',
              'task': coding_task + ' 나머지 시간에는 테스트, 실수 분석, 해당 부분의 재구현을 하세요.'},
-            {'room': 'design' if weekday == 6 else 'interview', 'minutes': 65,
+            {'room': 'design' if weekday == 6 else 'interview', 'activity': 'technical_practice', 'minutes': 65,
              'title': focus, 'task': mletask},
-            {'room': 'interview', 'minutes': 40, 'title': '지원·네트워킹', 'task': searchtask},
+            {'room': 'interview', 'activity': 'outreach', 'minutes': 40, 'title': '지원·네트워킹', 'task': searchtask},
         ],
         'core_completed': len(coding_completed_ids(state, today) & representative),
         'core_total': len(representative), 'diagnostic_results': diagnosed,

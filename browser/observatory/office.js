@@ -785,7 +785,10 @@ window.sharedOffice = (() => {
     summary.hidden = true;
     if (!officeCast[room]) return;
     const cast = officeCast[room];
-    $("bench-title").textContent = `${cast.name}${room === "coding" ? "과" : "와"} 함께하는 ${deskTitles[room] || roomName(room)}`;
+    const heading = $("bench-title");
+    heading.lang = room === "interview" ? "en" : "ko";
+    heading.textContent = room === "interview" ? `${cast.name}’s ${deskTitles[room]}`
+      : `${cast.name}${room === "coding" ? "과" : "와"} 함께하는 ${deskTitles[room] || roomName(room)}`;
     companion.innerHTML = sprite(room);
     select(room, true);
     $("conversation-workbench").hidden = true;

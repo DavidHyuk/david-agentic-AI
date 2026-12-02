@@ -105,15 +105,17 @@ def test_hq_connection_card_distinguishes_delivery_failure_and_unverified_recove
     assert 'Hermes Telegram 채팅룸' in html and '최근 장애·복구 기록 1건' in html
 
 
-def test_interview_lab_plan_shows_three_blocks_links_and_diagnostic_progress():
+def test_practice_room_plan_shows_timed_blocks_links_and_diagnostic_progress():
     html = render('careerPlanCard', {'date': '2026-12-06', 'minutes': 180,
         'core_completed': 15, 'core_total': 54, 'diagnostic_results': {
             'attempted': 3, 'timed_independent': 2}, 'blocks': [
-            {'title': '코딩 면접', 'minutes': 75, 'task': '문제 풀기', 'room': 'coding'},
-            {'title': '시스템 디자인', 'minutes': 65, 'task': '면접 연습', 'room': 'design'},
-            {'title': '지원·네트워킹', 'minutes': 40, 'task': '지원서 준비', 'room': 'interview'}]})
-    assert '180분' in html and '15/54' in html and '2/3' in html
-    assert '75분' in html and '65분' in html and '40분' in html
+            {'activity': 'coding', 'title': '코딩 면접', 'minutes': 75, 'task': '문제 풀기', 'room': 'coding'},
+            {'activity': 'technical_practice', 'title': '시스템 디자인', 'minutes': 65, 'task': '면접 연습', 'room': 'design'},
+            {'activity': 'outreach', 'title': '지원·네트워킹', 'minutes': 40, 'task': '지원서 준비', 'room': 'interview'}]})
+    assert 'Today’s Plan' in html and '180 min' in html and '15/54' in html and '2/3' in html
+    assert '<details data-theo-panel="coding"><summary lang="en"><b>LeetCode</b><span>75 min</span>' in html
+    assert '<summary lang="en"><b>System Design</b><span>65 min</span>' in html
+    assert '<summary lang="en"><b>Outreach</b><span>40 min</span></summary><h3>지원·네트워킹</h3>' in html
     assert 'data-open-desk="coding"' in html and 'data-open-desk="design"' in html
 
 

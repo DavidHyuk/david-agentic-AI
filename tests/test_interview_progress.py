@@ -848,6 +848,7 @@ def test_career_plan_is_read_only_and_routes_existing_daily_work(catalog):
     monday = ip.career_plan(state, catalog, '2026-11-30')
     sunday = ip.career_plan(state, catalog, '2026-12-06')
     assert [block['minutes'] for block in monday['blocks']] == [75, 65, 40]
+    assert [block['activity'] for block in monday['blocks']] == ['coding', 'technical_practice', 'outreach']
     assert monday['minutes'] == sum(block['minutes'] for block in monday['blocks']) == 180
     assert monday['blocks'][1]['room'] == 'interview'
     assert sunday['blocks'][1]['room'] == 'design'

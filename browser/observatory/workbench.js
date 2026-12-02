@@ -10,7 +10,7 @@ let bench = {
 };
 const deskTitles = {
   papers: "Frontier Radar",
-  interview: "Interview Lab",
+  interview: "Practice Room",
   coding: "LeetCode Gym",
   design: "Design Studio",
   english: "English Lab",
@@ -19,7 +19,7 @@ const deskTitles = {
 };
 const deskSubtitles = {
   papers: "관심 논문을 모으고, 읽은 내용을 나만의 지식으로.",
-  interview: "가장 최근 드릴에서 시작해 내 답변을 다듬어 보세요.",
+  interview: "Today’s exercises and reflections.",
   coding: "풀던 문제를 이어서. 실제 풀이 결과로 다음 과제를 준비합니다.",
   design: "요구사항부터 실패 시나리오까지, 설명할 수 있는 설계로.",
   english: "실제 교정 문장을 복습하고 다음 복습 날짜를 정합니다.",
@@ -826,13 +826,44 @@ function learningHistory(d, showHeading = true) {
 function careerPlanCard(plan) {
   if (!plan) return "";
   const diagnostic = plan.diagnostic_results;
-  return `<article class="desk-card"><h2>오늘의 이직 준비 · ${Number(plan.minutes)}분</h2>
-    <p class="muted">${esc(plan.date)} · Core ${Number(plan.core_completed)}/${Number(plan.core_total)} · 최근 10회 이내 처음 보는 Medium 35분 내 독립 풀이 ${Number(diagnostic.timed_independent)}/${Number(diagnostic.attempted)}</p>
-    ${plan.blocks.map(block => `<section class="curriculum-tier"><h3>${Number(block.minutes)}분 · ${esc(block.title)}</h3><p>${esc(block.task)}</p>${block.room === "coding" || block.room === "design" ? `<button class="outline" data-open-desk="${esc(block.room)}">${block.room === "coding" ? "Jun 열기" : "Design Studio 열기"}</button>` : ""}</section>`).join("")}
+  const labels = {coding: "LeetCode", technical_practice: "Technical Practice", outreach: "Outreach"};
+  const progress = [esc(plan.date), `${Number(plan.minutes)} min`, `Core ${Number(plan.core_completed)}/${Number(plan.core_total)}`];
+  if (diagnostic?.attempted) progress.push(`Timed Medium ${Number(diagnostic.timed_independent)}/${Number(diagnostic.attempted)}`);
+  return `<article class="desk-card theo-plan"><h2 lang="en">Today’s Plan</h2>
+    <p class="muted" lang="en">${progress.join(" · ")}</p>
+    ${plan.blocks.map(block => {
+      const title = block.room === "design" ? "System Design" : labels[block.activity] || "Practice";
+      const link = {coding: "Open LeetCode", design: "Open System Design"}[block.room];
+      return `<div class="theo-plan-row"><details data-theo-panel="${esc(block.activity || block.room)}"><summary lang="en"><b>${title}</b><span>${Number(block.minutes)} min</span></summary><h3>${esc(block.title)}</h3><p>${esc(block.task)}</p></details>${link ? `<button class="outline" lang="en" data-open-desk="${esc(block.room)}">${link}</button>` : ""}</div>`;
+    }).join("")}
   </article>`;
+}
+
+function theoDisclosure(label, content) {
+  return `<details class="desk-card theo-disclosure" data-theo-panel="${esc(label)}"><summary lang="en">${esc(label)}</summary>${content}</details>`;
+}
+
+function theoPracticeDesk(d) {
+  const materials = d.drill ? `${d.drill_session ? `<p class="muted">${when(d.drill_session.started_at)}</p>` : ""}<div class="drill-body">${linkedText(d.drill)}</div>`
+    : '<p class="muted" lang="en">No saved exercises yet.</p>';
+  return careerPlanCard(d.career_plan) + theoDisclosure("Practice Materials", materials)
+    + (d.telegram_chat?.available ? theoDisclosure("Practice Chat", telegramComposer(d)) : "");
+}
+
+function workbenchSidebar(d, draft, editable) {
+  const theo = d.room === "interview";
+  const note = editable ? `<form id="desk-note-form"><textarea id="desk-note" rows="10" maxlength="16000" required aria-label="${theo ? "Practice notes" : "작업실 노트"}" ${theo ? 'lang="en"' : 'placeholder="오늘의 생각, 다음에 이어갈 내용을 남겨주세요."'}>${esc(draft ?? d.note)}</textarea>${theo ? "" : '<p class="muted">초안은 이 브라우저에 보관됩니다. 저장한 노트는 다른 기기에서도 이어볼 수 있습니다.</p>'}<button class="primary" ${theo ? 'lang="en"' : ""}>${theo ? "Save note" : "노트 저장"}</button></form>` : "";
+  const recent = d.recent.map((s, i) => `<button class="desk-history" data-desk-session="${i}"><b>${esc(s.title)}</b><small>${when(s.started_at)}</small></button>`).join("");
+  const activity = d.events.map((e) => `<div class="desk-event"><b>${esc({ note: "노트 저장", bookmark: "읽기 목록 추가", paper_read: "읽기 상태 변경" }[e.action] || e.action)}</b><small>${when(e.time)}</small>${e.note ? `<details><summary>이 버전 보기</summary><p class="saved-note">${esc(e.note)}</p></details>` : ""}</div>`).join("");
+  if (theo) return theoDisclosure("Notes", note) + theoDisclosure("Activity History", recent + activity || '<p lang="en">No saved activity yet.</p>');
+  return (note ? `<article class="desk-card"><h2>작업실 노트</h2>${note}</article>` : "")
+    + `<article class="desk-card"><h2>최근 기록</h2>${recent || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>${learningHistory(d)}<article class="desk-card"><h2>작업실 활동</h2>${activity || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article>`;
 }
 function renderWorkbench(d) {
   const coding = d.room === "coding";
+  const theo = d.room === "interview";
+  const openTheoPanels = theo && new Set(Array.from(document.querySelectorAll("[data-theo-panel][open]"),
+    panel => panel.dataset.theoPanel));
   const feedback = $("jun-feedback");
   const openFeedback = feedback?.open ? feedback.dataset.assignment : null;
   const openAccount = coding && $("jun-account")?.open;
@@ -848,25 +879,29 @@ function renderWorkbench(d) {
   else if (d.room === "podcast") body = podcastDesk(d);
   else if (d.room === "papers") body = papersDesk(d);
   else if (d.room === "hq") body = hqDesk(d);
-  else if (d.room === "interview")
-    body = careerPlanCard(d.career_plan) + `<article class="desk-card"><span class="tag">최근 저장된 드릴${d.drill_session ? " · " + when(d.drill_session.started_at) : ""}</span><h2>최근 면접 자료</h2><p class="muted">답변이나 지원 준비 결과를 메모에 남기거나 이 작업실 채팅에서 피드백을 요청하세요.</p><div class="drill-body">${linkedText(d.drill || "아직 드릴 기록이 없습니다. 다음 알림이 도착하면 이곳에 표시됩니다.")}</div></article>`;
+  else if (theo) body = theoPracticeDesk(d);
   else
     body =
       '<article class="desk-card"><h2>프로필 활동</h2><p>이 독립 프로필의 대화·작업 기록을 확인할 수 있습니다.</p></article>';
   if (d.automation_paused)
     body = '<article class="desk-card"><h2>정기 알림 일시 중지</h2><p>저장된 학습 자료를 여기에서 볼 수 있습니다.</p></article>' + body;
-  if (!["coding", "design"].includes(d.room) && d.telegram_chat?.available)
+  if (!theo && !["coding", "design"].includes(d.room) && d.telegram_chat?.available)
     body += telegramComposer(d);
   const accountSettings = coding ? '<div class="account-settings" id="account-settings"><p class="muted">연결 상태 확인 중…</p></div>'
     : ["hq", "podcast", "english"].includes(d.room) ? '<article class="desk-card account-settings" id="account-settings"><h2>계정·연결 설정</h2><p class="muted">연결 상태를 확인하고 있어요…</p></article>' : "";
   const editable = !coding && Boolean(deskTitles[d.room]);
   const draft = localRead(draftKey(d.room), null);
   $("bench-content").innerHTML = coding ? junDesk(d, accountSettings) :
-    `<div class="workbench-grid"><div class="desk-main">${accountSettings}${body}</div><aside class="desk-side">${editable ? `<article class="desk-card"><h2>${d.room === "interview" ? "내 답변 · 회고" : "작업실 노트"}</h2><form id="desk-note-form"><textarea id="desk-note" rows="10" maxlength="16000" required placeholder="오늘의 생각, 다음에 이어갈 내용을 남겨주세요.">${esc(draft ?? d.note)}</textarea><p class="muted">초안은 이 브라우저에 보관됩니다. 저장한 노트는 다른 기기에서도 이어볼 수 있습니다.</p><button class="primary">노트 저장</button></form></article>` : ""}<article class="desk-card"><h2>최근 기록</h2>${d.recent.map((s, i) => `<button class="desk-history" data-desk-session="${i}"><b>${esc(s.title)}</b><small>${when(s.started_at)}</small></button>`).join("") || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>${learningHistory(d)}<article class="desk-card"><h2>작업실 활동</h2>${d.events.map((e) => `<div class="desk-event"><b>${esc({ note: "노트 저장", bookmark: "읽기 목록 추가", paper_read: "읽기 상태 변경" }[e.action] || e.action)}</b><small>${when(e.time)}</small>${e.note ? `<details><summary>이 버전 보기</summary><p class="saved-note">${esc(e.note)}</p></details>` : ""}</div>`).join("") || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article></aside></div>`;
+    `<div class="workbench-grid"><div class="desk-main">${accountSettings}${body}</div><aside class="desk-side">${workbenchSidebar(d, draft, editable)}</aside></div>`;
   if (coding) {
     if (openFeedback && $("jun-feedback")?.dataset.assignment === openFeedback) $("jun-feedback").open = true;
     if (openAccount && $("jun-account")) $("jun-account").open = true;
     wireJunTabs();
+  }
+  if (openTheoPanels?.size) {
+    for (const panel of document.querySelectorAll("[data-theo-panel]")) {
+      panel.open = openTheoPanels.has(panel.dataset.theoPanel);
+    }
   }
   if ($("account-settings")) loadAccountSettings(d.room);
   wirePremiumPriority();

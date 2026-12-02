@@ -5,7 +5,7 @@ A personalized, always-on AI partner for **David Choi**, built on the
 (Nous Research). It learns David's life and goals over time and proactively helps
 with the Silicon Valley Staff/Senior MLE job search and related research.
 
-1. **Daily job-search preparation** — a three-hour plan at 07:00 Pacific in the existing Interview group and Interview Lab.
+1. **Daily job-search preparation** — a three-hour plan at 07:00 Pacific in the existing Interview group and Practice Room.
 2. **Interview coaching** — Core coding, unseen timed diagnostics, MLE drills, and weekly adaptive system design. Spoken English is part of the interview practice.
 3. **LLM/LVM research** — daily arXiv and Hugging Face ingestion and a personalized twice-weekly digest.
 
@@ -845,7 +845,7 @@ Sunday review stays in the existing private chat:
 | Destination | Suggested name | Jobs |
 |---|---|---|
 | Research | **Frontier Radar** | `papers-digest` |
-| MLE interviews | **Interview Lab** | `interview-prep` |
+| MLE interviews | **Practice Room** | `interview-prep` |
 | System design | **System Design Studio** | `system-design-coach` |
 | Coding | **LeetCode Gym** | `coding-coach` |
 | Podcast English | **🎧 Morning Echo** | `english-podcast-daily` |
@@ -1012,18 +1012,20 @@ due dates, and in-progress assignments continue to guide eligibility.
 
 #### Daily interview preparation
 
-Open **Interview Lab** for the daily **75-minute coding, 65-minute MLE, and
-40-minute application or networking** plan. The Interview Telegram group gets
+Open **Practice Room** for the daily **75-minute coding, 65-minute MLE, and
+40-minute application or networking** plan. In **Today’s Plan**, expand a block
+to read its instructions. **Practice Materials**, **Notes**, and **Activity History**
+also open on demand. The Interview Telegram group gets
 the same time blocks at 07:00 Pacific. Reply with the block you want to start or
 paste an interview answer, résumé bullet, or draft for feedback. Ask for shorter
-blocks when needed. Use the Interview Lab note for actual applications, recruiter
+blocks when needed. Use the Practice Room note for actual applications, recruiter
 steps and practice results that you want reflected in the weekly review.
 
 In Jun, choose **처음 보는 문제 진단** to try a fresh Medium from covered Core
 topics with the pattern hidden. From Dec 5, the scheduled Saturday slot offers
 this every other week while a suitable variant is available. After 35 minutes
 without hints or AI, record the actual result. Use **이미 본 문제 · 제외** if
-you recognize the prompt. Interview Lab and the weekly review show the last
+you recognize the prompt. Practice Room and the weekly review show the last
 ten diagnostic results. You can preview today's plan on the command line.
 
 ```bash

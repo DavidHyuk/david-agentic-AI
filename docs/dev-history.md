@@ -3,6 +3,13 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.61.8 — 2026-12-01 (patch: use neutral labels in Theo’s Practice Room)
+
+- Rename Theo’s room and lead with **Today’s Plan**, technical practice blocks,
+  and direct workroom links. Keep detailed instructions, materials, notes, and
+  history behind disclosures. The plan’s time allocation and delivery stay in
+  the existing interview workflow.
+
 ## v1.61.7 — 2026-12-01 (patch: open Forge Ahead over HTTPS)
 
 - Redirect browser entry pages on the direct Tailscale HTTP listener to the
