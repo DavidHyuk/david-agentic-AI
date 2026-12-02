@@ -214,6 +214,10 @@ function nextRoomJob(room) {
 }
 function drawOverview() {
   const d = state.overview;
+  for (const room of d.rooms) {
+    const focus = $("focus-" + room.id);
+    if (focus && room.action?.detail) focus.textContent = room.action.detail;
+  }
   const alive = d.profiles.filter((p) => p.alive).length;
   const cards = [
     [
@@ -242,16 +246,19 @@ function drawOverview() {
         `<div class="stat"><label>${esc(label)}</label><span class="stat-icon">${icon}</span><strong>${esc(n)}</strong><small>${esc(note)}</small></div>`,
     )
     .join("");
-  $("team").innerHTML = d.profiles
+  const pausedProfiles = new Set(d.rooms.filter(room => room.automation_paused).map(room => room.profile));
+  for (const room of d.rooms) if (!room.automation_paused) pausedProfiles.delete(room.profile);
+  $("team").innerHTML = d.profiles.filter(profile => !pausedProfiles.has(profile.profile))
     .map(
       (p) =>
         `<div class="team-item" title="${esc(`gateway 보고 시각: ${when(p.updated_at)}`)}"><span class="dot ${p.alive ? "on" : ""}"></span>${esc(p.profile === "david" ? "David / Hermes" : p.profile)}<small>${p.alive ? (p.active_agents ? `작업 ${p.active_agents}개` : "대기") : "확인 필요"}</small></div>`,
     )
     .join("");
   window.sharedOffice.render(d.rooms, d.rewards);
+  const pausedRooms = new Set(d.rooms.filter(room => room.automation_paused).map(room => room.id));
+  const recent = d.recent.filter(session => !pausedRooms.has(session.room)).slice(0, 7);
   $("recent").innerHTML =
-    d.recent
-      .slice(0, 7)
+    recent
       .map(
         (s, i) =>
           `<button class="activity-item" data-recent="${i}"><span class="activity-symbol">${esc(roomIcon(s.room))}</span><span class="activity-text"><strong>${esc(roomName(s.room))}</strong><p>${esc(s.title)}</p><time>${when(s.started_at)} · ${s.ended_at ? "세션 종료" : "종료 미기록"}</time></span></button>`,
@@ -261,7 +268,7 @@ function drawOverview() {
     .querySelectorAll("[data-recent]")
     .forEach(
       (b) =>
-        (b.onclick = () => openSession(d.recent[Number(b.dataset.recent)])),
+        (b.onclick = () => openSession(recent[Number(b.dataset.recent)])),
     );
   $("schedule-list").innerHTML = d.jobs
     .map(
@@ -509,6 +516,13 @@ $("sidebar-toggle").onclick = () => {
 renderSidebar();
 $("all-history").onclick = () => view("sessions");
 $("refresh").onclick = () => window.location.reload();
+document.querySelectorAll("[data-practice-room]").forEach(link => {
+  link.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openWorkbench(link.dataset.practiceRoom);
+  };
+});
 $("search-form").onsubmit = (e) => {
   e.preventDefault();
   state.sessionsOffset = 0;

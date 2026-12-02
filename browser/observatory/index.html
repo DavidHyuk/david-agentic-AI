@@ -7,12 +7,12 @@
     <meta name="theme-color" content="#0d1117" />
     <meta name="color-scheme" content="dark" />
     <title>Hermes HQ · Agent Observatory</title>
-    <link rel="stylesheet" href="style.css?v=1.48.2" />
-    <script src="app.js?v=1.46.0" defer></script>
+    <link rel="stylesheet" href="style.css?v=1.61.5" />
+    <script src="app.js?v=1.61.5" defer></script>
     <script src="workbench.js?v=1.61.4" defer></script>
     <link rel="stylesheet" href="workbench.css?v=1.61.4" />
-    <link rel="stylesheet" href="office.css?v=1.61.4" />
-    <script src="office.js?v=1.61.4" defer></script>
+    <link rel="stylesheet" href="office.css?v=1.61.5" />
+    <script src="office.js?v=1.61.5" defer></script>
   </head>
   <body>
     <aside class="sidebar" id="sidebar">
@@ -60,30 +60,35 @@
       <div class="content">
         <div id="error" role="alert" hidden></div>
         <section id="office-view">
-          <div class="page-heading">
-            <div>
-              <div class="eyebrow">A LIVING OFFICE FOR BIG IDEAS</div>
-              <h1>Your agents, alive<span class="heading-star">✦</span></h1>
-              <p>일상은 자연스럽게. 실제 작업은 정확하게.</p>
+          <section class="office-focus" lang="en" aria-labelledby="office-focus-title">
+            <h1 id="office-focus-title">Forge Ahead</h1>
+            <div class="office-practice">
+              <a class="practice-card" href="#workbench?room=coding" data-practice-room="coding">
+                <span class="practice-icon" aria-hidden="true">&lt;/&gt;</span>
+                <span><strong>LeetCode</strong><small id="focus-coding">Open practice</small></span>
+                <span class="practice-arrow" aria-hidden="true">→</span>
+              </a>
+              <a class="practice-card" href="#workbench?room=design" data-practice-room="design">
+                <span class="practice-icon" aria-hidden="true">◇</span>
+                <span><strong>System Design</strong><small id="focus-design">Open practice</small></span>
+                <span class="practice-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
-            <button class="outline" id="refresh">↻ 새로고침</button>
-          </div>
-          <div class="stats" id="stats"></div>
+          </section>
           <div class="office-layout">
             <div>
               <div class="section-heading">
-                <h2>우리의 사무실</h2>
-                <span>캐릭터를 누르면 그 자리에서 대화가 시작됩니다</span>
+                <h2 lang="en">The Office</h2>
               </div>
               <div class="replay-controls">
                 <input
                   type="date"
                   id="replay-date"
                   aria-label="리플레이 날짜"
-                /><button id="replay-start">▷ 하루 리플레이</button
-                ><button id="replay-stop" hidden>■ 멈추기</button
-                ><span id="replay-label">저장된 세션을 시간순으로 재생</span>
-                <button id="office-motion" aria-pressed="false">움직임 멈추기</button>
+                /><button id="replay-start" lang="en">▷ Replay</button
+                ><button id="replay-stop" lang="en" hidden>■ Stop</button
+                ><span id="replay-label" role="status"></span>
+                <button id="office-motion" lang="en" aria-pressed="false">Pause motion</button>
                 <span class="office-zoom-controls" aria-label="사무실 확대 및 축소">
                   <button id="office-zoom-out" aria-label="사무실 축소">−</button>
                   <output id="office-zoom-label">100%</output>
@@ -92,37 +97,26 @@
               </div>
               <div class="office-floor">
                 <div class="floor-label">
-                  <span>✦ HERMES OFFICE</span><span>ONE ROOM · SEVEN MINDS</span>
+                  <span lang="en">HERMES OFFICE</span>
                 </div>
                 <div class="rooms" id="rooms"></div>
                 <div id="office-roster" aria-label="캐릭터 바로 선택"></div>
-                <div class="floor-bottom">
-                  <span>🌿 A quiet place to make progress.</span
-                  ><span>AMBIENT + 실제 상태 · 10초 갱신</span>
-                </div>
               </div>
             </div>
+          </div>
+          <details class="workspace-status">
+            <summary lang="en">Workspace Status</summary>
+            <div class="stats" id="stats"></div>
             <aside class="activity-panel">
               <div class="section-heading">
-                <h2>최근 활동</h2>
+                <h2 lang="en">Recent Activity</h2>
                 <span class="live-dot"></span>
               </div>
               <div id="recent"></div>
-              <button class="text-button" id="all-history">
-                모든 기록 보기 →
-              </button>
+              <button class="text-button" id="all-history" lang="en">View all history →</button>
             </aside>
-          </div>
-          <div class="coverage">
-            <span>ⓘ</span>
-            <div>
-              일상 연출과 실제 상태를 구분합니다<small
-                >AMBIENT는 사무실을 살아 있게 보이게 하는 브라우저 연출입니다.
-                LIVE는 gateway 또는 Kanban에서 확인된 작업이고, BLOCKED는
-                실제로 확인이 필요한 임무입니다.</small
-              >
-            </div>
-          </div>
+            <button class="outline" id="refresh" lang="en">Refresh</button>
+          </details>
         </section>
         <section id="workbench-view" hidden>
           <div class="page-heading bench-heading">

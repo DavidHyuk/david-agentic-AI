@@ -37,7 +37,7 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo('America/Los_Angeles')
 ROOMS = [
     ('papers', 'Frontier Radar', '논문 연구', '🔭', '#a8d8ac'),
-    ('interview', 'Interview Lab', 'Staff/Senior MLE · 이직 준비', '🎯', '#b6b4eb'),
+    ('interview', 'Interview Lab', 'Technical communication', '🎯', '#b6b4eb'),
     ('coding', 'LeetCode Gym', '코딩 훈련', '⌨', '#efc783'),
     ('design', 'Design Studio', '시스템 디자인', '🏗', '#9bcad8'),
     ('english', 'English Lab', '영어 코칭 · SRS', '💬', '#e7b3c7'),
@@ -1562,18 +1562,36 @@ class Observatory:
         pending = self.pending_assignments()
         notebook = self.notebook()
         reading = sum(not item.get('read') for item in notebook['papers'].values())
-        coding = next((item for item in pending if item.get('track') == 'coding'), None)
-        design = next((item for item in pending if item.get('track') == 'system_design'), None)
+        catalog = read_json(self.catalog_path(), {}) or {}
+        today = datetime.now(TZ).date().isoformat()
+
+        def current_practice(track, items, fallback):
+            rows = [item for item in pending if item['track'] == track]
+            diagnostic = next((item for item in rows if item.get('diagnostic') and item.get('scheduled')
+                               and item.get('scheduled_date') == today), None)
+            if diagnostic:
+                return 'Unseen Medium drill'
+            review = max((item for item in rows if item.get('session_type') == 'review'
+                          and item.get('scheduled') and item.get('scheduled_date') == today),
+                         key=lambda item: item['date'], default=None)
+            current = review or max((item for item in rows if item.get('session_type') != 'review'
+                                     and not item.get('diagnostic')), key=lambda item: item['date'], default=None)
+            if not current:
+                return fallback
+            if current.get('blind'):
+                return 'Blind Review'
+            return next((item['name'] for item in items if item['id'] == current['item_id']), fallback)
+
         return {
             'hq': {'title': '오늘의 우선순위',
                    'detail': f'미완료 학습 {len(pending)}개' if pending else '팀의 다음 흐름 확인'},
             'papers': {'title': '읽기 목록',
                        'detail': f'읽기 대기 {reading}편' if reading else '관심 논문 고르기'},
-            'interview': {'title': '오늘의 이직 준비', 'detail': '코딩 · MLE 면접 · 지원 준비 180분'},
+            'interview': {'title': 'Interview Lab', 'detail': 'Open the daily plan'},
             'coding': {'title': '코딩 과제',
-                       'detail': coding.get('item_id', '다음 과제 준비') if coding else '다음 과제 준비'},
+                       'detail': current_practice('coding', catalog.get('problems', []), 'Open practice')},
             'design': {'title': '설계 과제',
-                       'detail': design.get('item_id', '다음 과제 준비') if design else '다음 과제 준비'},
+                       'detail': current_practice('system_design', catalog.get('system_design', []), 'Open practice')},
             'english': {'title': '영어 복습', 'detail': '저장된 튜터 피드백과 복습 카드'},
             'podcast': {'title': '팟캐스트', 'detail': '저장된 시청 기록과 대본 연습'},
         }
@@ -1605,6 +1623,8 @@ class Observatory:
             rooms.append({'id': key, 'title': title, 'subtitle': subtitle, 'icon': icon,
                           'color': color, 'sessions': len(history), 'latest': latest,
                           'jobs': room_jobs, 'notice': self.recent_notification(history),
+                          'automation_paused': (key in ('english', 'podcast') and bool(room_jobs)
+                                                and not any(job['enabled'] for job in room_jobs)),
                           'action': actions.get(key, {'title': '다음 행동', 'detail': '작업실 열기'}),
                           'profile': ROOM_PROFILES.get(key, key),
                           'presence': presence.get(key, {

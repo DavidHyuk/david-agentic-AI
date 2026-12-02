@@ -184,9 +184,9 @@ window.sharedOffice = (() => {
         <div class="furniture archive-shelf" aria-hidden="true"><b>FIELD NOTES</b><i></i><i></i><i></i><span>ARCHIVE</span></div>
         <div class="furniture review-board" aria-hidden="true"><b>REVIEW</b><i></i><i></i><span></span></div>
         <div class="furniture coffee-bar"><b>☕</b><span><strong>COFFEE CLUB</strong><small>ESPRESSO BAR</small></span><i></i><div class="zone-actions" id="english-actions"></div></div>
-        <div class="furniture sofa"><span><strong>ELLIE · ENGLISH LOUNGE</strong><small>TAKE A BREATH · SPEAK EASY</small></span><i></i><i></i><i></i><b>✦</b></div>
+        <div class="furniture sofa"><span><strong>LOUNGE</strong></span><i></i><i></i><i></i><b>✦</b></div>
         <div class="furniture meeting-table"><i></i><span>✦</span><i></i><div class="zone-actions" id="hq-actions"></div></div>
-        <div class="furniture sound-desk"><span><strong>RINA · ON AIR</strong><small>LISTENING STUDIO</small></span><b>▥ ▥ ▥</b><i></i><div class="zone-actions" id="podcast-actions"></div></div>
+        <div class="furniture sound-desk"><span><strong>LISTENING STUDIO</strong></span><b>▥ ▥ ▥</b><i></i><div class="zone-actions" id="podcast-actions"></div></div>
         <div class="furniture green-plant plant-one">✺</div><div class="furniture green-plant plant-two">✺</div>
         <div class="walking-floor" id="walking-floor"></div>
         <div class="shared-floor-caption">일상 연출 <span>캐릭터를 클릭해 작업실을 열어 보세요</span></div>
@@ -282,7 +282,14 @@ window.sharedOffice = (() => {
   function render(rooms, rewards = null) {
     roomData = rooms;
     if (!$("walking-floor")) build();
-    for (const room of rooms) {
+    const visibleRooms = rooms.filter(room => !room.automation_paused);
+    const visibleIds = new Set(visibleRooms.map(room => room.id));
+    for (const [id, actor] of actors) {
+      if (visibleIds.has(id)) continue;
+      actor.node.remove();
+      actors.delete(id);
+    }
+    for (const room of visibleRooms) {
       if (!officeCast[room.id]) continue;
       let actor = actors.get(room.id);
       if (!actor) {
@@ -315,9 +322,9 @@ window.sharedOffice = (() => {
       paint(actor);
     }
     // Stable actor nodes retain positions, keyboard focus and animation on polling.
-    renderUserActions(rooms);
+    renderUserActions(visibleRooms);
     renderRewards(rewards);
-    $("office-roster").innerHTML = rooms.map(room => {
+    $("office-roster").innerHTML = visibleRooms.map(room => {
       const action = room.action || {title: "다음 행동", detail: "작업실 열기"};
       return `<button class="outline" data-cast="${esc(room.id)}"><b>${esc(officeCast[room.id]?.name || room.title)}</b><small>${esc(room.subtitle)}</small><span class="roster-action"><strong>${esc(action.title)}</strong><em>${esc(action.detail)}</em></span></button>`;
     }).join("");
@@ -337,8 +344,8 @@ window.sharedOffice = (() => {
     $("reward-balance").textContent = balance.toLocaleString();
     $("reward-streak").textContent = `CAREER CASH · 🔥 ${Number(rewards.streak || 0)} DAY`;
     $("reward-offer").textContent = rewards.next_offer
-      ? `${rewards.next_offer.label} · $${rewards.next_offer.remaining} 남음`
-      : "ALL VIRTUAL OFFERS UNLOCKED";
+      ? `Next milestone · $${Number(rewards.next_offer.remaining)} to go`
+      : "All milestones unlocked";
     const threshold = Number(rewards.next_offer?.threshold || balance || 1);
     $("reward-progress").style.width = `${Math.min(100, balance / threshold * 100)}%`;
     renderRewardGuide(rewards);
@@ -367,7 +374,8 @@ window.sharedOffice = (() => {
     $("reward-guide-summary").textContent = next
       ? `현재 $${balance.toLocaleString()} / $${Number(next.threshold).toLocaleString()} · ${next.label}까지 $${Number(next.remaining).toLocaleString()} 남았습니다.`
       : `현재 $${balance.toLocaleString()} · 모든 가상 오퍼 카드를 해금했습니다.`;
-    const rows = sources.map(source => {
+    const paused = new Set(roomData.filter(room => room.automation_paused).map(room => room.id));
+    const rows = sources.filter(source => !paused.has(source.room)).map(source => {
       const count = Math.min(Number(weekly.counts?.[source.key] || 0), Number(weekly.goals?.[source.key] || 0));
       const goal = Number(weekly.goals?.[source.key] || 0);
       return `<button class="reward-source" type="button" data-reward-room="${source.room}"><span><b>${source.label}</b><small>이번 주 ${count}/${goal}</small></span><strong>+$${source.amount}</strong><em>작업실 열기 →</em></button>`;
@@ -389,7 +397,7 @@ window.sharedOffice = (() => {
     actor?.node.classList.add("rewarding");
     stopTalk();
     showBubble(room, `미션 완료! Career Cash +$${earned} 🎉`, "reward");
-    if (room !== "hq") replyTimer = setTimeout(() => showBubble("hq", `잘했어요 David! 잔액 $${Number(rewards.balance).toLocaleString()} · 다음 오퍼를 향해 가죠.`, "reward"), 1800);
+    if (room !== "hq") replyTimer = setTimeout(() => showBubble("hq", `잘했어요 David! 잔액 $${Number(rewards.balance).toLocaleString()}`, "reward"), 1800);
     finishTalk(8500);
     setTimeout(() => {
       floor?.classList.remove("reward-party");
@@ -409,9 +417,9 @@ window.sharedOffice = (() => {
     for (const [slotId, roomIds] of Object.entries(slots)) {
       const slot = $(slotId);
       if (!slot) continue;
-      slot.innerHTML = roomIds.map((roomId) => {
-        const room = byId.get(roomId), action = room?.action || {title: "다음 행동", detail: "작업실 열기"};
-        return `<button data-action-room="${esc(roomId)}" title="${esc(room?.title || roomId)} 작업실 열기"><b>${esc(room?.icon || "✦")} ${esc(action.title)}</b><small>${esc(action.detail)}</small></button>`;
+      slot.innerHTML = roomIds.filter(roomId => byId.has(roomId)).map((roomId) => {
+        const room = byId.get(roomId), action = room.action || {title: "다음 행동", detail: "작업실 열기"};
+        return `<button data-action-room="${esc(roomId)}" title="${esc(room.title)} 작업실 열기"><b>${esc(room.icon || "✦")} ${esc(action.title)}</b><small>${esc(action.detail)}</small></button>`;
       }).join("");
       slot.querySelectorAll("[data-action-room]").forEach(button => {
         button.onclick = () => openWorkbench(button.dataset.actionRoom);
@@ -472,7 +480,7 @@ window.sharedOffice = (() => {
     const stop = paused || reduced.matches || document.hidden || state.view !== "office";
     document.querySelector(".shared-floor")?.classList.toggle("motion-paused", stop);
     if ($("office-motion")) {
-      $("office-motion").textContent = paused ? "팀장 이동 재개" : "팀장 이동 멈추기";
+      $("office-motion").textContent = paused ? "Resume motion" : "Pause motion";
       $("office-motion").setAttribute("aria-pressed", String(paused));
     }
     previous = 0;
@@ -568,7 +576,7 @@ window.sharedOffice = (() => {
   }
   function startLeaderSmallTalk(partner) {
     const variants = leaderSmallTalk[partner];
-    if (!variants || selected || state.replay || document.hidden || state.view !== "office") return;
+    if (!variants || !actors.has(partner) || selected || state.replay || document.hidden || state.view !== "office") return;
     const previous = lastLeaderTalk.get(partner);
     const choices = variants.filter(lines => lines !== previous);
     const lines = randomItem(choices.length ? choices : variants);
@@ -601,8 +609,9 @@ window.sharedOffice = (() => {
     return result;
   }
   function nextLeaderVisit() {
+    visitDeck = visitDeck.filter(visit => actors.has(visit.room));
     if (!visitDeck.length) {
-      visitDeck = shuffled(leaderVisits);
+      visitDeck = shuffled(leaderVisits).filter(visit => actors.has(visit.room));
       if (visitDeck[0]?.room === lastVisitRoom && visitDeck.length > 1)
         [visitDeck[0], visitDeck[1]] = [visitDeck[1], visitDeck[0]];
     }

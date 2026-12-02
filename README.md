@@ -2132,9 +2132,12 @@ sudo tailscale serve --bg --https=8443 http://127.0.0.1:8788
 # Then open https://<machine-tailnet-DNS-name>:8443
 ```
 
-The first screen refreshes every ten seconds while preserving character positions.
-Specialists remain at their meaningful workstations while idle; Hermes periodically
-visits a teammate for a short, decorative check-in. Click a character to open their
+The **Forge Ahead** home puts **LeetCode** and **System Design** first. The
+cards show the current practice when one is scheduled or in progress. Open
+**Workspace Status** to see connection totals and recent activity.
+The office refreshes every ten seconds while preserving character positions.
+Specialists stay at their workstations while idle and Hermes periodically
+visits a teammate for a short check-in. Click a character to open their
 workbench directly. Assignments, progress and notes initially fill the workspace.
 Use **LLM 채팅 열기** to reveal the character conversation and focus its composer;
 **LLM 채팅 숨기기** folds it again. On narrow screens the open conversation and
@@ -2142,7 +2145,7 @@ work stack vertically. Entering a room does not send a message.
 The workbench companion is rendered as a complete, uncropped figure. Workbench
 navigation is part of browser history, so Back returns to the prior Observatory
 screen instead of leaving the site.
-**움직임 멈추기** pauses roaming; reduced-motion preferences also stop movement.
+**Pause motion** pauses roaming. Reduced-motion preferences also stop movement.
 
 The office uses a repository-owned transparent character sheet plus Ellie's
 transparent English-tutor cutout under `browser/observatory/assets/`.
@@ -2151,9 +2154,9 @@ the rest of the UI. The 2D cast moves through a zoned studio with paired desks,
 research and review boards, an archive shelf, collaboration commons, coaching
 lounge, coffee bar, and an enclosed acoustic audio booth. High-contrast wall
 plaques identify `IRIS · THEO / RESEARCH · INTERVIEW` and
-`JUN · MINA / CODE · SYSTEM DESIGN` above the character plane. Ellie has a
-separate labeled English Lounge beside Coffee Club, while Rina stands inside
-the `RINA · ON AIR` listening booth rather than alongside it. Mobile
+`JUN · MINA / CODE · SYSTEM DESIGN` above the character plane. The lounge and
+listening booth stay empty while Ellie and Rina's workflows are paused. They
+return when their schedules are enabled. Historical sessions remain searchable. Mobile
 keeps this same room in a horizontally scrollable viewport, with named character
 shortcuts and visible next-action cards beneath it. Browser-only animation is
 intentionally calm: idle specialists stay in their work areas, while Hermes

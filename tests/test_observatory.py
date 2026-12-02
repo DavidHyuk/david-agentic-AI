@@ -193,6 +193,42 @@ def test_overview_exposes_actual_cron_response_as_room_notice(store):
     assert coding['action']['title'] == '코딩 과제'
 
 
+def test_office_practice_names_the_latest_assignments_without_revealing_blind_drills(store, monkeypatch):
+    date = observatory_module.datetime.now(observatory_module.TZ).date().isoformat()
+    catalog = store.catalog_path()
+    catalog.parent.mkdir(parents=True)
+    catalog.write_text(json.dumps({'problems': [{'id': 'stack', 'name': 'Daily Temperatures'}],
+                                  'system_design': [{'id': 'notify', 'name': 'Design a Notification System'}]}))
+    pending = [
+        {'track': 'coding', 'item_id': 'old', 'date': '2020-01-01'},
+        {'track': 'coding', 'item_id': 'stack', 'date': date},
+        {'track': 'system_design', 'item_id': 'notify', 'date': date},
+    ]
+    monkeypatch.setattr(store, 'pending_assignments', lambda: pending)
+    actions = store.office_actions()
+    assert actions['coding']['detail'] == 'Daily Temperatures'
+    assert actions['design']['detail'] == 'Design a Notification System'
+    pending.append({'track': 'coding', 'item_id': 'hidden', 'date': date, 'diagnostic': True,
+                    'scheduled': True, 'scheduled_date': date, 'blind': True})
+    assert store.office_actions()['coding']['detail'] == 'Unseen Medium drill'
+
+
+def test_overview_paused_workflows_stay_discoverable_and_reappear_when_enabled(store):
+    jobs_path = store.home / 'profiles/english/cron/jobs.json'
+    jobs_path.parent.mkdir(parents=True)
+    shutil.copy2(store.home / 'state.db', jobs_path.parent.parent / 'state.db')
+    srs = {'id': 'srs', 'name': 'english-drill', 'enabled': False}
+    podcast = {'id': 'podcast', 'name': 'english-podcast-daily', 'enabled': False}
+    jobs_path.write_text(json.dumps({'jobs': [srs, podcast]}))
+    rooms = {row['id']: row for row in store.overview()['rooms']}
+    assert rooms['english']['automation_paused'] and rooms['podcast']['automation_paused']
+    assert not rooms['coding']['automation_paused'] and not rooms['design']['automation_paused']
+    srs['enabled'] = True
+    jobs_path.write_text(json.dumps({'jobs': [srs, podcast]}))
+    rooms = {row['id']: row for row in store.overview()['rooms']}
+    assert not rooms['english']['automation_paused'] and rooms['podcast']['automation_paused']
+
+
 def test_background_sync_stays_searchable_but_not_in_recent_activity(store):
     jobs_path = store.home / 'cron/jobs.json'
     jobs = json.loads(jobs_path.read_text())

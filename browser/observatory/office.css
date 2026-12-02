@@ -241,7 +241,7 @@
 .walking-agent.replaying { filter: drop-shadow(0 0 9px var(--link)); }
 .motion-paused *, .motion-paused *:before { animation-play-state: paused !important; }
 .shared-floor-caption { position: absolute; bottom: 4%; left: 4%; right: 4%; display: flex; justify-content: space-between; color: var(--muted); font-size: 8px; letter-spacing: 1px; }
-#office-roster { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+#office-roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px; margin-top: 12px; }
 #office-roster button { min-width: 0; min-height: 75px; padding: 9px 10px; text-align: left; background: var(--paper); }
 #office-roster > button > b { display: block; color: var(--ink); font-size: 13px; }
 #office-roster > button > small { display: block; margin-top: 3px; font-size: 9px; color: var(--muted); }

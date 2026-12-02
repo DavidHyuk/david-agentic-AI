@@ -3,6 +3,13 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.61.5 — 2026-12-01 (patch: bring the two practice rooms to the Observatory home)
+
+- Lead with **Forge Ahead** and direct links to the current LeetCode and System
+  Design practice. Move activity and operating counts into **Workspace Status**.
+- Hide paused English and podcast characters and shortcuts on the office floor.
+  When their schedules resume, they reappear with access to their existing records.
+
 ## v1.61.4 — 2026-12-01 (patch: focus Jun's workbench on the current attempt)
 
 - Open Jun on the current problem, problem link, and timer. Keep feedback and
