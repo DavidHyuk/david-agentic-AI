@@ -36,13 +36,13 @@ from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo('America/Los_Angeles')
 ROOMS = [
-    ('papers', 'Frontier Radar', '논문 연구', '🔭', '#a8d8ac'),
+    ('papers', 'Frontier Radar', 'Research', '🔭', '#a8d8ac'),
     ('interview', 'Interview Lab', 'Technical communication', '🎯', '#b6b4eb'),
-    ('coding', 'LeetCode Gym', '코딩 훈련', '⌨', '#efc783'),
-    ('design', 'Design Studio', '시스템 디자인', '🏗', '#9bcad8'),
-    ('english', 'English Lab', '영어 코칭 · SRS', '💬', '#e7b3c7'),
-    ('podcast', 'Morning Echo', '평일 팟캐스트 연습 · 주말 복습', '🎧', '#f0b6a8'),
-    ('hq', 'Hermes HQ', '대화 · 통합 리뷰 · 이전 대화 참고', '✦', '#c4ccaa'),
+    ('coding', 'LeetCode Gym', 'Algorithm practice', '⌨', '#efc783'),
+    ('design', 'Design Studio', 'Architecture practice', '🏗', '#9bcad8'),
+    ('english', 'English Lab', 'English coaching', '💬', '#e7b3c7'),
+    ('podcast', 'Morning Echo', 'Podcast practice', '🎧', '#f0b6a8'),
+    ('hq', 'Hermes HQ', 'Team coordination', '✦', '#c4ccaa'),
 ]
 JOB_ROOMS = {'papers-digest': 'papers', 'interview-prep': 'interview',
              'chatgpt-project-sync': 'hq',
@@ -1583,17 +1583,17 @@ class Observatory:
             return next((item['name'] for item in items if item['id'] == current['item_id']), fallback)
 
         return {
-            'hq': {'title': '오늘의 우선순위',
-                   'detail': f'미완료 학습 {len(pending)}개' if pending else '팀의 다음 흐름 확인'},
-            'papers': {'title': '읽기 목록',
-                       'detail': f'읽기 대기 {reading}편' if reading else '관심 논문 고르기'},
+            'hq': {'title': 'Priorities',
+                   'detail': f'Open assignments: {len(pending)}' if pending else 'Review what’s next'},
+            'papers': {'title': 'Reading List',
+                       'detail': f'Unread papers: {reading}' if reading else 'Find a paper to read'},
             'interview': {'title': 'Interview Lab', 'detail': 'Open the daily plan'},
-            'coding': {'title': '코딩 과제',
+            'coding': {'title': 'Coding Practice',
                        'detail': current_practice('coding', catalog.get('problems', []), 'Open practice')},
-            'design': {'title': '설계 과제',
+            'design': {'title': 'Design Practice',
                        'detail': current_practice('system_design', catalog.get('system_design', []), 'Open practice')},
-            'english': {'title': '영어 복습', 'detail': '저장된 튜터 피드백과 복습 카드'},
-            'podcast': {'title': '팟캐스트', 'detail': '저장된 시청 기록과 대본 연습'},
+            'english': {'title': 'English Review', 'detail': 'Open feedback and review cards'},
+            'podcast': {'title': 'Podcast Practice', 'detail': 'Open saved episodes and transcripts'},
         }
 
     def overview(self):
@@ -1613,7 +1613,7 @@ class Observatory:
         actions = self.office_actions()
         rooms = []
         room_ids = {room[0] for room in ROOMS}
-        definitions = ROOMS + [(n, n.title(), '독립 프로필', '📷', '#d2c3af')
+        definitions = ROOMS + [(n, n.title(), 'Independent profile', '📷', '#d2c3af')
                                for n in self.profiles() if n not in room_ids | {'david'}]
         for key, title, subtitle, icon, color in definitions:
             history = [s for s in sessions['items'] if s['room'] == key]
@@ -1625,7 +1625,7 @@ class Observatory:
                           'jobs': room_jobs, 'notice': self.recent_notification(history),
                           'automation_paused': (key in ('english', 'podcast') and bool(room_jobs)
                                                 and not any(job['enabled'] for job in room_jobs)),
-                          'action': actions.get(key, {'title': '다음 행동', 'detail': '작업실 열기'}),
+                          'action': actions.get(key, {'title': 'Next Step', 'detail': 'Open workroom'}),
                           'profile': ROOM_PROFILES.get(key, key),
                           'presence': presence.get(key, {
                               'mode': 'ambient', 'label': '일상 활동',
@@ -1707,7 +1707,16 @@ class Observatory:
         return page(items, offset, limit)
 
 
-def make_handler(store, assets: Path, hosts):
+def normalize_https_origin(value):
+    if not value:
+        return None
+    origin = value.removesuffix('/')
+    if not re.fullmatch(r'https://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?', origin) or urlsplit(origin).port == 0:
+        raise ValueError('HERMES_OBSERVATORY_HTTPS_ORIGIN must be an HTTPS origin without a path or credentials')
+    return origin
+
+
+def make_handler(store, assets: Path, hosts, *, browser_https_origin=None):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
             # Query strings may contain private search terms.
@@ -1806,6 +1815,17 @@ def make_handler(store, assets: Path, hosts):
                 self.respond(403, {'error': '허용되지 않은 요청입니다.'})
                 return
             url = urlsplit(self.path)
+            if browser_https_origin and url.path in ('/', '/index.html'):
+                destination = browser_https_origin + url.path
+                if url.query:
+                    destination += '?' + url.query
+                self.send_response(302)
+                self.send_header('Location', destination)
+                self.send_header('Cache-Control', 'no-store')
+                self.send_header('Referrer-Policy', 'no-referrer')
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
             if url.path.startswith('/leetcode-login/'):
                 self.login_desktop(url)
                 return
@@ -1933,11 +1953,18 @@ def main():
     parser.add_argument('--tailnet-ip', help='Optional local Tailscale IPv4; also keep loopback listener')
     args = parser.parse_args()
     hosts = {'127.0.0.1', 'localhost', *[h.lower() for h in args.allowed_host]}
+    try:
+        https_origin = normalize_https_origin(os.environ.get('HERMES_OBSERVATORY_HTTPS_ORIGIN'))
+    except ValueError as exc:
+        parser.error(str(exc))
+    if https_origin:
+        hosts.add(urlsplit(https_origin).hostname)
     if args.tailnet_ip:
         if ipaddress.ip_address(args.tailnet_ip) not in ipaddress.ip_network('100.64.0.0/10'):
             parser.error('--tailnet-ip must be a Tailscale IPv4 address')
         hosts.add(args.tailnet_ip)
-        tailnet = ThreadingHTTPServer((args.tailnet_ip, args.port), make_handler(Observatory(args.home), args.assets, hosts))
+        tailnet = ThreadingHTTPServer((args.tailnet_ip, args.port), make_handler(
+            Observatory(args.home), args.assets, hosts, browser_https_origin=https_origin))
         threading.Thread(target=tailnet.serve_forever, daemon=True).start()
     server = ThreadingHTTPServer(('127.0.0.1', args.port), make_handler(Observatory(args.home), args.assets, hosts))
     print(f'Hermes HQ listening on 127.0.0.1:{args.port}; tailnet={args.tailnet_ip or "disabled"}', flush=True)

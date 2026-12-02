@@ -187,10 +187,10 @@ def test_notification_excerpt_uses_first_meaningful_line_and_stays_compact():
 def test_overview_exposes_actual_cron_response_as_room_notice(store):
     hq = next(room for room in store.overview()['rooms'] if room['id'] == 'hq')
     assert hq['notice']['text'] == 'Hello English'
-    assert hq['action'] == {'title': '오늘의 우선순위', 'detail': '팀의 다음 흐름 확인'}
+    assert hq['action'] == {'title': 'Priorities', 'detail': 'Review what’s next'}
     coding = next(room for room in store.overview()['rooms'] if room['id'] == 'coding')
     assert coding['notice'] is None
-    assert coding['action']['title'] == '코딩 과제'
+    assert coding['action']['title'] == 'Coding Practice'
 
 
 def test_office_practice_names_the_latest_assignments_without_revealing_blind_drills(store, monkeypatch):
@@ -673,6 +673,46 @@ def test_http_blocks_untrusted_hosts_cross_site_and_arbitrary_files(store):
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_tailnet_browser_pages_redirect_to_the_configured_https_origin(store):
+    assets = Path(__file__).resolve().parents[1] / 'browser/observatory'
+    origin = 'https://spark.example.ts.net:8443'
+    handler = make_handler(store, assets, {'127.0.0.1'}, browser_https_origin=origin)
+    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            for path in ('/', '/index.html?view=office'):
+                conn = HTTPConnection(*server.server_address, timeout=3)
+                conn.request('GET', path)
+                response = conn.getresponse()
+                assert response.status == 302 and response.getheader('Location') == origin + path
+                assert response.getheader('Cache-Control') == 'no-store'
+                assert response.read() == b''
+                conn.close()
+            conn = HTTPConnection(*server.server_address, timeout=3)
+            conn.request('GET', '/', headers={'Host': 'evil.example'})
+            assert conn.getresponse().status == 403
+            conn.close()
+            conn = HTTPConnection(*server.server_address, timeout=3)
+            conn.request('GET', '/api/overview')
+            assert conn.getresponse().status == 200
+            conn.close()
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)
+
+
+def test_optional_https_origin_rejects_paths_credentials_and_unsafe_headers():
+    normalize = observatory_module.normalize_https_origin
+    assert normalize('') is None
+    assert normalize('https://spark.example.ts.net:8443/') == 'https://spark.example.ts.net:8443'
+    for value in ('http://spark.example', 'https://me@spark.example', 'https://spark.example/setup',
+                  'https://spark.example/?page=home', 'https://spark.example:0', 'https://spark.example:99999',
+                  'https://spark.example\r\nLocation: https://elsewhere.example'):
+        with pytest.raises(ValueError):
+            normalize(value)
 
 
 @pytest.fixture

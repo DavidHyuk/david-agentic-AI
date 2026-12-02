@@ -3,6 +3,14 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.61.7 — 2026-12-01 (patch: open Forge Ahead over HTTPS)
+
+- Redirect browser entry pages on the direct Tailscale HTTP listener to the
+  configured HTTPS origin. Use **Forge Ahead** as the browser tab title.
+- Use English for office status labels and shortcuts, rename Iris and Theo’s
+  shared desk **Research & Reasoning**, and use David’s preferred Korean name
+  particle in Hermes’s scripted line.
+
 ## v1.61.6 — 2026-12-01 (patch: show resting characters in the office)
 
 - Keep Ellie and Rina visible with **On break** while their schedules are

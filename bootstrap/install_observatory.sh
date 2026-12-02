@@ -95,6 +95,7 @@ After=network.target
 Type=simple
 Environment=HERMES_CLI={hermes_cli}
 EnvironmentFile=-{home}/observatory/api.env
+EnvironmentFile=-{home}/observatory/https.env
 ExecStart=/usr/bin/python3 "{home}/scripts/observatory.py" --home "{home}" --assets "{home}/observatory" --allowed-host {host} --tailnet-ip {tailnet_ip}
 Restart=on-failure
 RestartSec=3

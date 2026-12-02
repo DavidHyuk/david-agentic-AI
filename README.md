@@ -2132,6 +2132,13 @@ sudo tailscale serve --bg --https=8443 http://127.0.0.1:8788
 # Then open https://<machine-tailnet-DNS-name>:8443
 ```
 
+Once Serve is working, the Observatory service can redirect old browser
+bookmarks on the direct Tailscale HTTP listener. Set
+`HERMES_OBSERVATORY_HTTPS_ORIGIN=https://<machine-tailnet-DNS-name>:8443` in
+`~/.hermes/observatory/https.env` and restart `hermes-observatory.service`.
+The redirect applies to browser entry pages. Loopback and API routes remain
+available to local tools. Browser drafts and timers are scoped to their origin.
+
 The **Forge Ahead** home puts **LeetCode** and **System Design** first. The
 cards show the current practice when one is scheduled or in progress. Open
 **Workspace Status** to see connection totals and recent activity.
@@ -2153,9 +2160,10 @@ transparent English-tutor cutout under `browser/observatory/assets/`.
 the rest of the UI. The 2D cast moves through a zoned studio with paired desks,
 research and review boards, an archive shelf, collaboration commons, coaching
 lounge, coffee bar, and an enclosed acoustic audio booth. High-contrast wall
-plaques identify `IRIS · THEO / RESEARCH · INTERVIEW` and
+plaques identify `IRIS · THEO / RESEARCH & REASONING` and
 `JUN · MINA / CODE · SYSTEM DESIGN` above the character plane. Ellie and Rina
-remain visible with **On break** while their schedules are paused. Their
+remain visible with **On break** while their schedules are paused. Character
+status labels and office shortcuts are in English. Their
 workrooms still open and historical sessions remain searchable. Mobile
 keeps this same room in a horizontally scrollable viewport, with named character
 shortcuts and visible next-action cards beneath it. Browser-only animation is

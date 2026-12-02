@@ -11,52 +11,52 @@ window.sharedOffice = (() => {
   // arbitrary floor coordinates. Points are feet positions on the shared floor.
   const routines = {
     papers: [
-      {point: homes.papers, label: "논문 정리"},
-      {point: [145, 350], label: "자료 근거 확인"},
-      {point: [430, 400], label: "연구 메모 공유"},
+      {point: homes.papers, label: "Reading papers"},
+      {point: [145, 350], label: "Checking sources"},
+      {point: [430, 400], label: "Sharing research notes"},
     ],
     interview: [
       {point: homes.interview, label: "Organizing notes"},
-      {point: [410, 350], label: "답변 구조화"},
-      {point: [570, 400], label: "모의 답변 검토"},
+      {point: [410, 350], label: "Drafting responses"},
+      {point: [570, 400], label: "Reviewing responses"},
     ],
     coding: [
-      {point: homes.coding, label: "문제 분석"},
-      {point: [690, 350], label: "코드 리뷰"},
-      {point: [520, 400], label: "풀이 검토"},
+      {point: homes.coding, label: "Solving a problem"},
+      {point: [690, 350], label: "Reviewing code"},
+      {point: [520, 400], label: "Checking solutions"},
     ],
     design: [
-      {point: homes.design, label: "다이어그램 작성"},
-      {point: [850, 350], label: "병목 점검"},
-      {point: [680, 400], label: "설계 리뷰"},
+      {point: homes.design, label: "Sketching a system"},
+      {point: [850, 350], label: "Checking bottlenecks"},
+      {point: [680, 400], label: "Reviewing the design"},
     ],
     english: [
-      {point: homes.english, label: "예문 정리"},
-      {point: [335, 440], label: "발음 연습"},
-      {point: [625, 475], label: "표현 맞추기"},
+      {point: homes.english, label: "Preparing examples"},
+      {point: [335, 440], label: "Practicing pronunciation"},
+      {point: [625, 475], label: "Reviewing phrases"},
     ],
     hq: [
-      {point: homes.hq, label: "전체 흐름 정리"},
-      {point: [260, 350], label: "연구 팀 확인"},
-      {point: [745, 350], label: "엔지니어링 팀 확인"},
-      {point: [180, 410], label: "잠깐 재정비"},
+      {point: homes.hq, label: "Coordinating work"},
+      {point: [260, 350], label: "Checking in on research"},
+      {point: [745, 350], label: "Checking in on engineering"},
+      {point: [180, 410], label: "Taking a breather"},
     ],
     podcast: [
-      {point: homes.podcast, label: "레슨 편집"},
-      {point: [770, 440], label: "셰도잉 점검"},
-      {point: [875, 455], label: "녹음 확인"},
+      {point: homes.podcast, label: "Editing lessons"},
+      {point: [770, 440], label: "Reviewing listening practice"},
+      {point: [875, 455], label: "Checking recordings"},
     ],
   };
   // Hermes is the only ambient walker. Visits are randomized so a short glance
   // at the office does not replay the same fixed team route.
   const leaderVisits = [
-    {room: "papers", point: [245, 345], label: "Iris와 연구 이야기"},
-    {room: "interview", point: [455, 345], label: "Theo와 잠깐 이야기"},
-    {room: "coding", point: [555, 345], label: "Jun과 진행 확인"},
-    {room: "design", point: [765, 345], label: "Mina와 설계 이야기"},
-    {room: "english", point: [335, 440], label: "Ellie와 잠깐 이야기"},
-    {room: "podcast", point: [765, 440], label: "Rina와 잠깐 이야기"},
-    {room: "hq", point: homes.hq, label: "전체 흐름 정리"},
+    {room: "papers", point: [245, 345], label: "Talking research with Iris"},
+    {room: "interview", point: [455, 345], label: "Checking in with Theo"},
+    {room: "coding", point: [555, 345], label: "Checking in with Jun"},
+    {room: "design", point: [765, 345], label: "Talking design with Mina"},
+    {room: "english", point: [335, 440], label: "Checking in with Ellie"},
+    {room: "podcast", point: [765, 440], label: "Checking in with Rina"},
+    {room: "hq", point: homes.hq, label: "Coordinating work"},
   ];
   // Scripted small talk is decorative, never a model call or a work-status report.
   const ambientLines = {
@@ -107,7 +107,7 @@ window.sharedOffice = (() => {
       ["Iris, 읽을 순서를 같이 줄여볼까요?", "좋아요. 가장 중요한 근거부터 볼게요.", "그다음은 반례를 확인하면 될까요?", "네, 결론과 한계를 나란히 정리해둘게요."],
     ],
     interview: [
-      ["Theo, 오늘 질문이 너무 어렵진 않죠?", "좋은 질문은 조금 어려워야죠.", "David가 막히면 어디부터 풀어줄까요?", "결론 한 문장부터 세우게 해볼게요."],
+      ["Theo, 오늘 질문이 너무 어렵진 않죠?", "좋은 질문은 조금 어려워야죠.", "David이 막히면 어디부터 풀어줄까요?", "결론 한 문장부터 세우게 해볼게요."],
       ["Theo, 답변 하나만 다듬어볼까요?", "결론부터 또렷하게 만들어보죠.", "근거가 길어지면 무엇을 덜어낼까요?", "상황 설명을 줄이고 판단과 결과를 남길게요."],
       ["Theo, 오늘은 어떤 역량을 보여줄까요?", "영향력과 판단 근거를 연결해볼게요.", "협업 장면도 하나 들어가면 좋겠네요.", "네, 반대 의견을 조율한 순간을 붙여볼게요."],
     ],
@@ -141,6 +141,7 @@ window.sharedOffice = (() => {
   };
   const rewardRooms = {coding: "coding", design: "design", english: "english", paper: "papers", weekly: "hq", combo: "hq"};
   const restLabel = "On break";
+  const presenceLabels = {resting: restLabel, working: "In progress", blocked: "Needs attention"};
   const actors = new Map();
   const conversations = new Map();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -175,7 +176,7 @@ window.sharedOffice = (() => {
         <div class="floor-sign">THE STUDIO <span>↙ LOUNGE · COFFEE ↗</span></div>
         <div class="wall-board research-board" aria-hidden="true"><b>RESEARCH PULSE</b><i></i><i></i><i></i></div>
         <div class="wall-board systems-board" aria-hidden="true"><b>SYSTEM MAP</b><i></i><i></i><i></i></div>
-        <div class="studio-plaque research-plaque"><small>IRIS · THEO</small><b>RESEARCH / INTERVIEW</b><span>PAPERS · ANSWERS · EVIDENCE</span></div>
+        <div class="studio-plaque research-plaque" lang="en"><small>IRIS · THEO</small><b>RESEARCH &amp; REASONING</b><span>READ · THINK · EXPLAIN</span></div>
         <div class="studio-plaque engineering-plaque"><small>JUN · MINA</small><b>CODE / SYSTEM DESIGN</b><span>BUILD · REVIEW · ARCHITECTURE</span></div>
         <div class="ceiling-light light-one" aria-hidden="true"></div><div class="ceiling-light light-two" aria-hidden="true"></div>
         <div class="floor-runner" aria-hidden="true"><span>HERMES COMMONS</span></div>
@@ -296,7 +297,7 @@ window.sharedOffice = (() => {
         const button = document.createElement("button");
         button.className = "walking-agent";
         button.dataset.room = room.id;
-        button.innerHTML = `<span class="walk-bubble" role="status" aria-live="polite"></span>${sprite(room.id)}<span class="walk-name"><b>${officeCast[room.id].name}</b><small class="walk-purpose"></small><i></i></span>`;
+        button.innerHTML = `<span class="walk-bubble" role="status" aria-live="polite"></span>${sprite(room.id)}<span class="walk-name" lang="en"><b>${officeCast[room.id].name}</b><small class="walk-purpose"></small><i></i></span>`;
         button.onclick = () => select(room.id);
         button.addEventListener("pointerenter", () => showHoverNotice(room.id));
         button.addEventListener("pointerleave", () => button.classList.remove("is-hovering"));
@@ -315,14 +316,13 @@ window.sharedOffice = (() => {
           actor.node.classList.remove("is-hovering", "rewarding");
           if (speakingRooms.has(room.id)) stopTalk();
         }
-        setPurpose(actor, mode === "resting" ? restLabel : mode === "ambient"
-          ? routines[room.id][0].label : room.presence?.label || "실제 작업 확인");
+        setPurpose(actor, presenceLabels[mode] || routines[room.id][0].label);
       }
       actor.mode = mode;
       actor.node.dataset.presence = mode;
-      actor.node.title = mode === "resting" ? `${room.title} · ${restLabel}` : `${room.title} · ${room.presence?.label || "일상 연출"} · ${actor.purpose}`;
+      actor.node.title = `${room.title} · ${actor.purpose}${mode === "ambient" ? " (ambient)" : ""}`;
       const name = officeCast[room.id].name;
-      actor.node.setAttribute("aria-label", mode === "resting" ? `${name} · ${restLabel}` : `${name}와 대화하기 · ${room.title}`);
+      actor.node.setAttribute("aria-label", mode === "resting" ? `${name} · ${restLabel}` : `Open ${name}’s workroom · ${room.title}`);
       paint(actor);
     }
     // Stable actor nodes retain positions, keyboard focus and animation on polling.
@@ -331,8 +331,8 @@ window.sharedOffice = (() => {
     $("office-roster").innerHTML = rooms.map(room => {
       const name = esc(officeCast[room.id]?.name || room.title);
       if (room.automation_paused) return `<button class="outline" data-cast="${esc(room.id)}"><b>${name}</b><small lang="en">${restLabel}</small></button>`;
-      const action = room.action || {title: "다음 행동", detail: "작업실 열기"};
-      return `<button class="outline" data-cast="${esc(room.id)}"><b>${name}</b><small>${esc(room.subtitle)}</small><span class="roster-action"><strong>${esc(action.title)}</strong><em>${esc(action.detail)}</em></span></button>`;
+      const action = room.action || {title: "Next Step", detail: "Open workroom"};
+      return `<button class="outline" lang="en" data-cast="${esc(room.id)}"><b>${name}</b><small>${esc(room.subtitle)}</small><span class="roster-action"><strong>${esc(action.title)}</strong><em>${esc(action.detail)}</em></span></button>`;
     }).join("");
     $("office-roster").querySelectorAll("[data-cast]").forEach(button => {
       button.onclick = () => officeCast[button.dataset.cast] ? select(button.dataset.cast) : openWorkbench(button.dataset.cast);
@@ -425,8 +425,8 @@ window.sharedOffice = (() => {
       const slot = $(slotId);
       if (!slot) continue;
       slot.innerHTML = roomIds.filter(roomId => byId.has(roomId)).map((roomId) => {
-        const room = byId.get(roomId), action = room.action || {title: "다음 행동", detail: "작업실 열기"};
-        return `<button data-action-room="${esc(roomId)}" title="${esc(room.title)} 작업실 열기"><b>${esc(room.icon || "✦")} ${esc(action.title)}</b><small>${esc(action.detail)}</small></button>`;
+        const room = byId.get(roomId), action = room.action || {title: "Next Step", detail: "Open workroom"};
+        return `<button lang="en" data-action-room="${esc(roomId)}" title="Open ${esc(room.title)}"><b>${esc(room.icon || "✦")} ${esc(action.title)}</b><small>${esc(action.detail)}</small></button>`;
       }).join("");
       slot.querySelectorAll("[data-action-room]").forEach(button => {
         button.onclick = () => openWorkbench(button.dataset.actionRoom);
@@ -441,7 +441,7 @@ window.sharedOffice = (() => {
     actor.route = [[actor.x, 345], [target[0], 345], target];
     actor.pendingPurpose = purpose;
     actor.visitRoom = visitRoom;
-    setPurpose(actor, purpose + " · 이동 중");
+    setPurpose(actor, purpose + " · on the move");
   }
   function paint(actor) {
     actor.node.style.left = actor.x / 10 + "%";
@@ -550,9 +550,9 @@ window.sharedOffice = (() => {
   }
   function hoverNoticeLine(room) {
     const data = roomData.find((item) => item.id === room);
-    const recent = data?.notice?.text || data?.latest?.title || "최근 기록이 아직 없어요.";
-    const action = data?.action || {title: "다음 행동", detail: "작업실에서 확인하기"};
-    return `최근 · ${recent}\nDavid 다음 · ${action.title} · ${action.detail}`;
+    const recent = data?.notice?.text || data?.latest?.title || "No recent activity";
+    const action = data?.action || {title: "Next Step", detail: "Open workroom"};
+    return `Recent · ${recent}\nUp next · ${action.title} · ${action.detail}`;
   }
   function showHoverNotice(room) {
     if (state.replay || !isOfficeActive(room)) return;
