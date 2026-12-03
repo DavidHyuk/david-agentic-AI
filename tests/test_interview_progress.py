@@ -286,11 +286,37 @@ def complete(state, catalog, day, track='coding', **overrides):
 
 @pytest.mark.parametrize('independent,hint,confidence,solution,days', [
     (True, 0, 5, True, 2), (False, 3, 1, False, 2), (True, 0, 2, False, 2),
-    (False, 2, 4, False, 7), (False, 3, 5, False, 7), (True, 0, 3, False, 7),
+    (False, 2, 4, False, 7), (False, 3, 5, False, 2), (True, 0, 3, False, 7),
     (True, 0, 4, False, 21), (True, 0, 5, False, 21), (False, 1, 4, False, 7),
 ])
 def test_review_intervals(independent, hint, confidence, solution, days):
     assert ip.review_days(independent, hint, confidence, solution) == days
+
+
+def test_refresh_review_dates_only_changes_pending_latest_legacy_rows(catalog, tmp_path):
+    today = '2026-12-03'
+    attempt = {'independent': False, 'hint_level': 3, 'confidence': 5, 'solution_viewed': False}
+    state = ip.empty_state()
+    state['coding'] = [
+        dict(attempt, item_id='maximum-depth-of-binary-tree', date=today, next_review_date='2026-12-10'),
+        dict(attempt, item_id='valid-parentheses', date='2026-11-26', next_review_date=today),
+        dict(attempt, item_id='min-stack', date='2026-12-02', next_review_date='2026-12-09', hint_level=2),
+        dict(attempt, item_id='daily-temperatures', date='2026-12-01', next_review_date='2026-12-08'),
+        dict(attempt, item_id='daily-temperatures', date='2026-12-02', next_review_date='2026-12-23',
+             independent=True, hint_level=0),
+    ]
+    saved = tmp_path / 'state.json'
+    catalog_path = tmp_path / 'catalog.json'
+    catalog_path.write_text(json.dumps(catalog))
+    ip.save_state(saved, state)
+    command = ['--state', str(saved), '--catalog', str(catalog_path), '--date', today,
+               'refresh-coding-review-dates']
+    assert ip.main(command) == 0
+    state['coding'][0]['next_review_date'] = '2026-12-05'
+    assert ip.load_state(saved) == state
+    after = saved.read_bytes()
+    assert ip.main(command) == 0
+    assert saved.read_bytes() == after
 
 
 def test_catalog_is_ordered_and_links_are_problem_specific(catalog):
@@ -636,6 +662,16 @@ def test_feedback_retry_is_idempotent_and_conflicts_are_rejected(catalog):
     assert len(state['coding']) == 1
     with pytest.raises(ValueError, match='different feedback'):
         ip.record_session(state, catalog, row['id'], row['date'], feedback(confidence=3))
+
+
+def test_replaying_hint_three_feedback_keeps_the_original_review_date(catalog):
+    state = ip.empty_state()
+    day = '2026-12-03'
+    result = feedback(hint_level=3, confidence=5)
+    row = complete(state, catalog, day, hint_level=3, confidence=5)
+    assert row['next_review_date'] == '2026-12-05'
+    row['next_review_date'] = '2026-12-10'
+    assert ip.record_session(state, catalog, row['id'], day, result) == row
 
 
 @pytest.mark.parametrize('overrides', [

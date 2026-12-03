@@ -3,6 +3,13 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.62.2 — 2026-12-03 (patch: review level-three hints sooner)
+
+- Schedule the next LeetCode review two days after level-three assistance so
+  David can try the approach unaided sooner. Use the existing coach-state lock
+  to adjust pending dates assigned by the previous policy and keep feedback
+  retries idempotent across the change.
+
 ## v1.62.1 — 2026-12-03 (patch: update the Tree and Graph practice sequences)
 
 - Replace Binary Search Tree Iterator with Diameter of Binary Tree and Find if

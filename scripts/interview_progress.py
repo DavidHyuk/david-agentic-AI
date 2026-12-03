@@ -101,7 +101,7 @@ def save_state(path: Path, state: dict) -> None:
 
 def review_days(independent: bool, hint_level: int, confidence: int,
                 solution_viewed: bool = False) -> int:
-    if solution_viewed or confidence <= 2:
+    if solution_viewed or confidence <= 2 or hint_level == 3:
         return 2
     if hint_level >= 2 or confidence == 3:
         return 7
@@ -116,6 +116,24 @@ def latest_sessions(state: dict, track: str, today: str) -> dict:
         if session['date'] <= today and session.get('item_id'):
             latest[session['item_id']] = session
     return latest
+
+
+def refresh_coding_review_dates(state: dict, today: str) -> list[dict]:
+    """Shorten pending dates assigned by the former level-three hint rule."""
+    changes = []
+    for row in latest_sessions(state, 'coding', today).values():
+        previous = row.get('next_review_date', '')
+        if row.get('hint_level') != 3 or previous <= today:
+            continue
+        completed = date.fromisoformat(row['date'])
+        if previous != (completed + timedelta(days=7)).isoformat():
+            continue
+        interval = review_days(row['independent'], row['hint_level'],
+                               row['confidence'], row['solution_viewed'])
+        due = (completed + timedelta(days=interval)).isoformat()
+        row['next_review_date'] = due
+        changes.append({'item_id': row['item_id'], 'previous_date': previous, 'next_review_date': due})
+    return changes
 
 
 def weakness(session: dict, track: str) -> tuple:
@@ -1849,6 +1867,8 @@ def record_session(state: dict, catalog: dict, assignment_id: str,
         row['session_type'] = existing['session_type']
         if track == 'coding':
             row.update(problem=existing['problem'], pattern=existing['pattern'])
+        # The derived date can change independently of the submitted feedback.
+        row['next_review_date'] = existing['next_review_date']
         if row != existing:
             raise ValueError('This assignment is already logged with different feedback.')
         return existing
@@ -1997,6 +2017,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     follow_up.add_argument('--diagnostic', action='store_true', help='open an unseen Core Medium diagnostic')
     select.add_argument('--format', choices=('text', 'json'), default='text')
     sub.add_parser('coding-navigation')
+    sub.add_parser('refresh-coding-review-dates', help='apply the level-three hint rule to pending legacy reviews')
     sub.add_parser('company-evidence-status')
     company_import = sub.add_parser('import-company-evidence')
     source = company_import.add_mutually_exclusive_group(required=True)
@@ -2208,6 +2229,8 @@ def main(argv=None) -> int:
                 seen = seen_leetcode_problems(path.with_name('leetcode_history.json'))
                 output = json.dumps(coding_navigation_snapshot(state, catalog, args.date, seen),
                                     indent=2, ensure_ascii=False)
+            elif args.command == 'refresh-coding-review-dates':
+                output = json.dumps(refresh_coding_review_dates(state, args.date), indent=2)
             elif args.command == 'career-plan':
                 agenda = career_plan(state, catalog, args.date,
                                      seen_leetcode_problems(path.with_name('leetcode_history.json')))

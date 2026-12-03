@@ -1085,6 +1085,13 @@ or another topic's button to resume saved work. Topic switches pause the old
 assignment and its browser timer. Scheduled coaching respects the selected
 Core problem/topic across dates. Use **복습하기** for a regular review or **Blind Review** to hide the pattern and open the LeetCode statement.
 
+Jun schedules the next coding review 2 days after level-three hints, a viewed
+solution, or confidence of 1–2. Level-two hints, confidence of 3, and other
+assisted attempts use 7 days. Independent solves with confidence of 4–5 use
+21 days. Each date appears in the learning history. To update any pending
+level-three reviews restored from an older backup, run
+`python3 ~/.hermes/scripts/interview_progress.py refresh-coding-review-dates`.
+
 The same state is available through the standalone CLI (get the current ID first):
 
 ```bash
