@@ -313,7 +313,9 @@ def select_new_coding(state: dict, catalog: dict, today: str, topic: str | None 
     if not optional and block and priority_enabled(catalog, (row['problem'] for _, row in remaining)):
         # Keep introductions ahead of Medium and respect ready prerequisites.
         difficulty = by_id[slot['problem']]['difficulty']
+        fixed_order = block in catalog.get('coding_policy', {}).get('fixed_new_order', [])
         ready = [(i, row) for i, row in remaining if row.get('pattern_block') == block
+                 and (not fixed_order or i == index)
                  and by_id[row['problem']]['difficulty'] == difficulty and not missing_for(row['problem'])]
         if ready and priority_enabled(catalog, (row['problem'] for _, row in ready)):
             mastery = core_mastery(state, catalog, today)[block]

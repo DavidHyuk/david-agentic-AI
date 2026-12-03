@@ -3,6 +3,17 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.62.1 — 2026-12-03 (patch: update the Tree and Graph practice sequences)
+
+- Replace Binary Search Tree Iterator with Diameter of Binary Tree and Find if
+  Path Exists in Graph with Number of Provinces. Keep both Core blocks at ten
+  problems and use their revised order for new assignments. Archive the removed
+  problems by their original IDs.
+- December 1 six-month Premium evidence shows 1→6 and 1→4 companies for the
+  two replacements. Coverage across both blocks increases from 18 to 20 for
+  Google and from 89 to 97 company-problem matches across all 14 companies.
+  Existing study state and review weights carry forward.
+
 ## v1.62.0 — 2026-12-02 (minor: use Ask Leet for Jun learning)
 
 - Start at the December 2 Min Stack Accepted submission and fetch the

@@ -179,9 +179,7 @@
       "difficulty": "Easy",
       "neetcode_url": "https://neetcode.io/problems/depth-of-binary-tree/question",
       "leetcode_url": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
-      "prerequisites": [
-        "invert-binary-tree"
-      ],
+      "prerequisites": [],
       "recommended_order": 24,
       "goal": "Compare recursive DFS with level-order BFS and state what each approach stores in memory."
     },
@@ -1046,28 +1044,29 @@
       "goal": "Rebuild a tree from two traversal orders. Keep the subtrees aligned when splitting the inputs."
     },
     {
-      "id": "binary-search-tree-iterator",
-      "leetcode_id": 173,
-      "name": "Binary Search Tree Iterator",
+      "id": "diameter-of-binary-tree",
+      "leetcode_id": 543,
+      "name": "Diameter of Binary Tree",
       "pattern": "Tree / BFS / DFS",
-      "difficulty": "Medium",
-      "leetcode_url": "https://leetcode.com/problems/binary-search-tree-iterator/",
+      "difficulty": "Easy",
+      "neetcode_url": "https://neetcode.io/problems/diameter-of-binary-tree/question",
+      "leetcode_url": "https://leetcode.com/problems/diameter-of-binary-tree/",
       "prerequisites": [
-        "kth-smallest-element-in-a-bst"
+        "maximum-depth-of-binary-tree"
       ],
       "recommended_order": 31,
-      "goal": "Implement an iterator that visits keys in sorted order and advances without materializing the full traversal."
+      "goal": "Solve Diameter of Binary Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
     },
     {
-      "id": "find-if-path-exists-in-graph",
-      "leetcode_id": 1971,
-      "name": "Find if Path Exists in Graph",
+      "id": "number-of-provinces",
+      "leetcode_id": 547,
+      "name": "Number of Provinces",
       "pattern": "Graph / BFS / DFS",
-      "difficulty": "Easy",
-      "leetcode_url": "https://leetcode.com/problems/find-if-path-exists-in-graph/",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/number-of-provinces/",
       "prerequisites": [],
       "recommended_order": 33,
-      "goal": "Check whether two vertices are connected in an undirected graph. Include a cycle and a disconnected case."
+      "goal": "Count connected components in an adjacency matrix and explain why each city is visited once."
     },
     {
       "id": "longest-palindromic-substring",
@@ -1256,67 +1255,67 @@
       "block_size": 4
     },
     {
-      "problem": "invert-binary-tree",
+      "problem": "maximum-depth-of-binary-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 1,
       "block_size": 10
     },
     {
-      "problem": "maximum-depth-of-binary-tree",
+      "problem": "invert-binary-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 2,
       "block_size": 10
     },
     {
-      "problem": "binary-tree-level-order-traversal",
+      "problem": "diameter-of-binary-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 3,
       "block_size": 10
     },
     {
-      "problem": "binary-tree-right-side-view",
+      "problem": "binary-tree-level-order-traversal",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 4,
       "block_size": 10
     },
     {
-      "problem": "path-sum-ii",
+      "problem": "binary-tree-right-side-view",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 5,
       "block_size": 10
     },
     {
-      "problem": "construct-binary-tree-from-preorder-and-inorder-traversal",
+      "problem": "validate-binary-search-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 6,
       "block_size": 10
     },
     {
-      "problem": "validate-binary-search-tree",
+      "problem": "kth-smallest-element-in-a-bst",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 7,
       "block_size": 10
     },
     {
-      "problem": "kth-smallest-element-in-a-bst",
+      "problem": "path-sum-ii",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 8,
       "block_size": 10
     },
     {
-      "problem": "binary-search-tree-iterator",
+      "problem": "lowest-common-ancestor-of-a-binary-tree",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 9,
       "block_size": 10
     },
     {
-      "problem": "lowest-common-ancestor-of-a-binary-tree",
+      "problem": "construct-binary-tree-from-preorder-and-inorder-traversal",
       "pattern_block": "Tree / BFS / DFS",
       "block_index": 10,
       "block_size": 10
     },
     {
-      "problem": "find-if-path-exists-in-graph",
+      "problem": "number-of-provinces",
       "pattern_block": "Graph",
       "block_index": 1,
       "block_size": 10
@@ -1340,31 +1339,31 @@
       "block_size": 10
     },
     {
-      "problem": "surrounded-regions",
+      "problem": "shortest-path-in-binary-matrix",
       "pattern_block": "Graph",
       "block_index": 5,
       "block_size": 10
     },
     {
-      "problem": "course-schedule",
+      "problem": "surrounded-regions",
       "pattern_block": "Graph",
       "block_index": 6,
       "block_size": 10
     },
     {
-      "problem": "course-schedule-ii",
+      "problem": "course-schedule",
       "pattern_block": "Graph",
       "block_index": 7,
       "block_size": 10
     },
     {
-      "problem": "evaluate-division",
+      "problem": "course-schedule-ii",
       "pattern_block": "Graph",
       "block_index": 8,
       "block_size": 10
     },
     {
-      "problem": "shortest-path-in-binary-matrix",
+      "problem": "evaluate-division",
       "pattern_block": "Graph",
       "block_index": 9,
       "block_size": 10
@@ -1585,7 +1584,11 @@
         "NVIDIA"
       ],
       "refresh_days": 14
-    }
+    },
+    "fixed_new_order": [
+      "Tree / BFS / DFS",
+      "Graph"
+    ]
   },
   "coding_optional": [
     {
@@ -1718,18 +1721,17 @@
       "recommended_order": 77
     },
     {
-      "id": "diameter-of-binary-tree",
-      "leetcode_id": 543,
-      "name": "Diameter of Binary Tree",
+      "id": "binary-search-tree-iterator",
+      "leetcode_id": 173,
+      "name": "Binary Search Tree Iterator",
       "pattern": "Tree / BFS / DFS",
-      "difficulty": "Easy",
-      "neetcode_url": "https://neetcode.io/problems/diameter-of-binary-tree/question",
-      "leetcode_url": "https://leetcode.com/problems/diameter-of-binary-tree/",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/binary-search-tree-iterator/",
       "prerequisites": [
-        "maximum-depth-of-binary-tree"
+        "kth-smallest-element-in-a-bst"
       ],
-      "recommended_order": 25,
-      "goal": "Solve Diameter of Binary Tree by recognizing and reproducing the Tree / BFS / DFS invariant; explain boundary cases and time/space complexity."
+      "recommended_order": 31,
+      "goal": "Implement an iterator that visits keys in sorted order and advances without materializing the full traversal."
     },
     {
       "id": "balanced-binary-tree",
@@ -1786,6 +1788,17 @@
       ],
       "recommended_order": 34,
       "goal": "Solve Max Area of Island by recognizing and reproducing the Graph / BFS / DFS invariant; explain boundary cases and time/space complexity."
+    },
+    {
+      "id": "find-if-path-exists-in-graph",
+      "leetcode_id": 1971,
+      "name": "Find if Path Exists in Graph",
+      "pattern": "Graph / BFS / DFS",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/find-if-path-exists-in-graph/",
+      "prerequisites": [],
+      "recommended_order": 33,
+      "goal": "Check whether two vertices are connected in an undirected graph. Include a cycle and a disconnected case."
     }
   ],
   "system_design": [

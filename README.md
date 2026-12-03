@@ -1060,6 +1060,12 @@ Two Pointers and Sliding Window, 8% Heap, 7% Binary Search, and 5% Stack / Queue
 These are initial personal review weights. The review engine adjusts for time
 since practice, weaknesses, independent success, and hint dependence.
 
+Tree and Graph follow the listed order in **Jun → 커리큘럼** for new problems.
+Tree starts with Maximum Depth, Invert Binary Tree, and Diameter of Binary Tree.
+Graph starts with Number of Provinces and Number of Islands. Across these two
+blocks, the December 1 six-month Premium exports show 18 → 20 Google matches
+and 89 → 97 company-problem matches across 14 companies.
+
 After the 54 representatives, scheduled practice mixes fresh Core variants and
 Blind Review. Solve independently within 35 minutes and explain your reasoning
 in English as you code. The eight Optional problems are available by choosing

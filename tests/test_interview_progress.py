@@ -564,7 +564,7 @@ def test_adaptive_review_uses_initial_weight_and_evidence(catalog):
     for topic in ('Graph', 'Stack'):
         assignment = navigate(state, catalog, 'topic', topic=topic, today=day)
         ip.record_session(state, catalog, assignment['id'], day, feedback(confidence=3))
-    assert ip.select_core_review(state, catalog, current)['item_id'] == 'find-if-path-exists-in-graph'
+    assert ip.select_core_review(state, catalog, current)['item_id'] == 'number-of-provinces'
     state['coding'][1].update(independent=False, hint_level=3, confidence=1,
                               next_review_date='2026-10-11')
     assert ip.select_core_review(state, catalog, current)['item_id'] == 'valid-parentheses'
@@ -960,6 +960,45 @@ def priority_fixture(catalog, observations, weights=None):
     if weights:
         store['weights'] = weights
     catalog['_company_priority'] = ip.company_priority_context(catalog, store, '2026-12-01')
+
+
+@pytest.mark.parametrize('topic, expected, retired, added', [
+    ('Tree / BFS / DFS', [
+        'maximum-depth-of-binary-tree', 'invert-binary-tree', 'diameter-of-binary-tree',
+        'binary-tree-level-order-traversal', 'binary-tree-right-side-view', 'validate-binary-search-tree',
+        'kth-smallest-element-in-a-bst', 'path-sum-ii', 'lowest-common-ancestor-of-a-binary-tree',
+        'construct-binary-tree-from-preorder-and-inorder-traversal',
+    ], 'binary-search-tree-iterator', ('diameter-of-binary-tree', 543, 'Easy')),
+    ('Graph', [
+        'number-of-provinces', 'number-of-islands', 'clone-graph', 'rotting-oranges',
+        'shortest-path-in-binary-matrix', 'surrounded-regions', 'course-schedule', 'course-schedule-ii',
+        'evaluate-division', 'accounts-merge',
+    ], 'find-if-path-exists-in-graph', ('number-of-provinces', 547, 'Medium')),
+])
+def test_tree_and_graph_use_the_curriculum_order_with_premium_evidence(catalog, topic, expected, retired, added):
+    today = '2026-12-03'
+    state = ip.empty_state()
+    state['external_coding'] = {}
+    priority_fixture(catalog, [(slug, 'Google', 10 + 10 * index) for index, slug in enumerate(expected)])
+    new_slug, number, difficulty = added
+    assert retired in ip.archived_coding_ids(catalog)
+    assert retired not in ip.core_practice_ids(catalog)
+    item = next(row for row in catalog['problems'] if row['id'] == new_slug)
+    assert (item['leetcode_id'], item['difficulty']) == (number, difficulty)
+    assert item['leetcode_url'] == f'https://leetcode.com/problems/{new_slug}/'
+
+    navigation = ip.coding_navigation_snapshot(state, catalog, today)
+    problems = next(row['problems'] for row in navigation['topics'] if row['name'] == topic)
+    assert [row['item_id'] for row in problems] == expected
+    new_status = next(row for row in problems if row['item_id'] == new_slug)
+    assert new_status['status'] == 'upcoming' and new_status['assignment'] is None
+
+    for slug in expected:
+        selection = ip.select_new_coding(state, catalog, today, topic)
+        assert selection['item_id'] == slug and 'priority' in selection
+        state['external_coding'][slug] = {'date': today}
+    with pytest.raises(ip.NoCodingProblems):
+        ip.select_new_coding(state, catalog, today, topic)
 
 
 def test_premium_ranks_ready_mediums_without_skipping_easy_or_mutating_history(catalog):
