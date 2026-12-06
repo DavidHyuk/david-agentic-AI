@@ -3,6 +3,17 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.63.0 — 2026-12-06 (minor: teach coding foundations before Core practice)
+
+- Add fourteen Easy introductions across eight Core and four Optional topics.
+  Give each introduction a small example and track its progress separately.
+  Keep both the representative list and previously logged evidence.
+- Begin Tree BFS with Minimum Depth of Binary Tree before Level Order Traversal
+  and Right Side View. Existing assignments that rely on an unfinished
+  foundation wait until it is completed, and resume with their saved feedback.
+- Deliver the introductions through the existing Jun room, workbench, and
+  Coding Coach schedule.
+
 ## v1.62.2 — 2026-12-03 (patch: review level-three hints sooner)
 
 - Schedule the next LeetCode review two days after level-three assistance so

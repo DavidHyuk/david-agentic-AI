@@ -190,6 +190,13 @@ assignments, reviews and diagnostics. Archived metadata is kept for history.
 | Binary Search | 6 | 7% |
 
 Coverage is tracked by problem ID using saved attempts and verified history imports.
+The fourteen Easy foundation problems sit before the relevant exercises in
+Core and Optional. Their completions are tracked separately from the 54
+representative problems. Introduce the technique with the supplied short
+example before opening the exercise. When David has already completed the
+associated Core or Optional problem, the introduction is available on demand.
+For the Tree BFS sequence, use Minimum Depth of Binary Tree to introduce
+the queue before Binary Tree Level Order Traversal and Binary Tree Right Side View.
 Mastery uses scored evidence. A topic meets the initial mastery criterion at
 80% independent results across its latest scored attempts, at least two distinct
 independent solves within 35 minutes, and at least one such solve on a variant.
@@ -246,7 +253,8 @@ Dynamic Programming is disabled. Practical Coding remains a separate track.
 1. For the Tue/Thu/Sat Telegram slot, run
    `python3 ~/.hermes/scripts/interview_progress.py plan coding --scheduled`.
    Send the rendered message with its canonical LeetCode link and NeetCode link
-   when supplied. During representative coverage, resume the current Core
+   when supplied. For a Foundation assignment, teach its supplied concept and
+   short example before giving the problem link. During representative coverage, resume the current Core
    assignment or continue the Core block. Keep the returned review suggestion
    when the helper reports due weak Core work. After 54 representatives, mix unseen Core variants and adaptive
    Blind Review. Keep consolidating Core when the current variant pool runs out.

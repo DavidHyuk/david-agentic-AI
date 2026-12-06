@@ -97,6 +97,8 @@ jobs:
       when it exists, then run python3 ~/.hermes/scripts/interview_progress.py plan coding --scheduled
       and send the actual study message it returns. Use its concrete problem,
       35-minute target, and canonical LeetCode link, with NeetCode when provided.
+      For a Foundation assignment, include the returned concept and example
+      before the problem link so David can learn the technique before starting.
       Use Easy for introductions and Medium for main practice. Keep archived
       problems out of assignments, diagnostics and review.
       The helper uses confirmed local Companies observations when available.

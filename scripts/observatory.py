@@ -502,6 +502,13 @@ class Observatory:
                     'coding-navigation']) if items else
                     {'topics': [], 'skip_history': [], 'selected_topic': None,
                      'previous_topic': None, 'active_assignment': None})
+                navigation = data['coding_navigation']
+                blocked = {problem['item_id']
+                           for topic in navigation.get('topics', []) + navigation.get('optional_topics', [])
+                           for problem in topic['problems'] if problem['status'] == 'blocked'}
+                data['pending'] = [row for row in data['pending'] if row['item_id'] not in blocked]
+                if (data['today_assignment'] or {}).get('item_id') in blocked:
+                    data['today_assignment'] = None
                 external = sorted(state.get('external_coding', {}).values(),
                                   key=lambda row: row['date'], reverse=True)
                 data['external_learning'] = external
@@ -1224,9 +1231,9 @@ class Observatory:
             return {'result': self.helper('interview_progress.py', [
                 *args, 'company-top', '--company', self.text_field(body, 'company', maximum=80),
                 '--window', self.text_field(body, 'window', maximum=20)])}
-        if action in ('coding_skip', 'coding_resume', 'coding_topic'):
+        if action in ('coding_skip', 'coding_resume', 'coding_topic', 'coding_foundation'):
             if body.get('room') != 'coding':
-                raise ValueError('Jun 작업실에서만 문제를 스킵하거나 주제를 바꿀 수 있습니다.')
+                raise ValueError('Jun 작업실에서만 코딩 문제를 변경할 수 있습니다.')
             if 'expected_assignment' not in body or (body['expected_assignment'] is not None
                     and not isinstance(body['expected_assignment'], str)):
                 raise ValueError('현재 문제 ID가 필요합니다. 새로고침 후 다시 선택하세요.')
@@ -1234,7 +1241,7 @@ class Observatory:
                     '--catalog', str(self.catalog_path()), '--date', today,
                     action.replace('_', '-'), '--expected-assignment',
                     body['expected_assignment'] or '']
-            key = 'topic' if action == 'coding_topic' else 'assignment'
+            key = {'coding_topic': 'topic', 'coding_foundation': 'problem'}.get(action, 'assignment')
             args += ['--' + key, self.text_field(body, key)]
             return {'saved': True, 'result': self.helper('interview_progress.py', args)}
         if action in ('plan', 'feedback'):

@@ -764,14 +764,15 @@ def test_coding_navigation_api_and_workbench_share_saved_state(study_store):
     first = study_store.study_action({'action': 'plan', 'track': 'coding'})['result']
     skipped = study_store.study_action({'action': 'coding_skip', 'room': 'coding',
         'assignment': first['id'], 'expected_assignment': first['id']})['result']['assignment']
-    assert skipped['item_id'] == 'valid-anagram'
+    assert first['item_id'] == 'ransom-note' and first['foundation']
+    assert skipped['item_id'] == 'is-subsequence'
     data = study_store.workbench('coding')
     assert [row['id'] for row in data['pending']] == [skipped['id']]
     assert data['coding_navigation']['skip_history'][0]['status'] == 'skipped'
     assert len(data['coding_navigation']['topics']) == 8
-    selected = study_store.study_action({'action': 'coding_topic', 'room': 'coding',
-        'topic': 'Two Pointers', 'expected_assignment': skipped['id']})['result']['assignment']
-    assert selected['item_id'] == 'valid-palindrome'
+    selected = study_store.study_action({'action': 'coding_foundation', 'room': 'coding',
+        'problem': 'minimum-depth-of-binary-tree', 'expected_assignment': skipped['id']})['result']['assignment']
+    assert selected['item_id'] == 'minimum-depth-of-binary-tree' and selected['foundation']
     resumed = study_store.study_action({'action': 'coding_resume', 'room': 'coding',
         'assignment': first['id'], 'expected_assignment': selected['id']})['result']['assignment']
     assert resumed['id'] == first['id']
@@ -1015,7 +1016,7 @@ def test_plan_feedback_and_retries_use_shared_coach_rules(study_store):
     assert not assignment['completed']
     again = study_store.study_action({'action': 'plan', 'track': 'coding'})['result']
     assert again == assignment
-    assert study_store.workbench('coding')['pending'][0]['item']['name'] == 'Contains Duplicate'
+    assert study_store.workbench('coding')['pending'][0]['item']['name'] == 'Ransom Note'
     request = {'action': 'feedback', 'track': 'coding', 'assignment': assignment['id'],
                'feedback': {'duration': 25, 'confidence': 3, 'independent': False,
                             'hint_level': 2, 'solution_viewed': False,
@@ -1033,7 +1034,7 @@ def test_plan_feedback_and_retries_use_shared_coach_rules(study_store):
 
     next_assignment = study_store.study_action({'action': 'plan', 'track': 'coding'})['result']
     assert next_assignment['id'].endswith(':2')
-    assert next_assignment['item_id'] == 'valid-anagram'
+    assert next_assignment['item_id'] == 'contains-duplicate'
     bench = study_store.workbench('coding')
     assert bench['pending'][0]['id'] == next_assignment['id']
     assert bench['today_assignment'] == next_assignment
@@ -1063,14 +1064,14 @@ def test_review_action_is_explicit_and_new_problem_action_stays_new(study_store)
                                            'hint_level': 2, 'solution_viewed': False,
                                            'lesson': 'Need more HashMap practice.'}})
     review = study_store.study_action({'action': 'plan', 'track': 'coding', 'mode': 'review'})['result']
-    assert review['item_id'] == 'contains-duplicate'
+    assert review['item_id'] == 'ransom-note'
     assert review['reason'] == 'requested review'
 
     new_assignment = study_store.study_action(
         {'action': 'plan', 'track': 'coding', 'mode': 'next'}
     )['result']
     bench = study_store.workbench('coding')
-    assert new_assignment['item_id'] == 'valid-anagram'
+    assert new_assignment['item_id'] == 'contains-duplicate'
     assert bench['pending'][0]['id'] == new_assignment['id']
     assert bench['pending'][0]['session_type'] == 'new'
     assert bench['pending_reviews'][0]['id'] == review['id']
