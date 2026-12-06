@@ -195,8 +195,9 @@ Core and Optional. Their completions are tracked separately from the 54
 representative problems. Introduce the technique with the supplied short
 example before opening the exercise. When David has already completed the
 associated Core or Optional problem, the introduction is available on demand.
-For the Tree BFS sequence, use Minimum Depth of Binary Tree to introduce
-the queue before Binary Tree Level Order Traversal and Binary Tree Right Side View.
+For the Tree BFS sequence, use Average of Levels in Binary Tree to introduce
+the queue and level boundaries before Binary Tree Level Order Traversal and
+Binary Tree Right Side View.
 Mastery uses scored evidence. A topic meets the initial mastery criterion at
 80% independent results across its latest scored attempts, at least two distinct
 independent solves within 35 minutes, and at least one such solve on a variant.

@@ -1193,16 +1193,16 @@
       "concept_intro": "재귀 함수는 한 노드에서 같은 일을 자식에게 맡겨요. 빈 노드를 만나면 멈추고, 전위 순회에서는 현재 노드·왼쪽·오른쪽 순서로 방문해요. 노드 세 개로 호출 순서를 그려보세요."
     },
     {
-      "id": "minimum-depth-of-binary-tree",
-      "leetcode_id": 111,
-      "name": "Minimum Depth of Binary Tree",
-      "pattern": "Tree BFS · 큐 순회",
+      "id": "average-of-levels-in-binary-tree",
+      "leetcode_id": 637,
+      "name": "Average of Levels in Binary Tree",
+      "pattern": "Tree BFS · 큐와 레벨 경계",
       "difficulty": "Easy",
-      "leetcode_url": "https://leetcode.com/problems/minimum-depth-of-binary-tree/",
+      "leetcode_url": "https://leetcode.com/problems/average-of-levels-in-binary-tree/",
       "prerequisites": [],
-      "goal": "Use a queue and trace which depth you are visiting. Try an empty tree and a tree with only one child.",
+      "goal": "Use a queue to visit one tree level at a time. Explain how to separate this level from its children before averaging.",
       "recommended_order": 91,
-      "concept_intro": "BFS는 가까운 노드부터 방문해요. 큐에 아직 방문할 노드를 담고, 앞에서 꺼내 뒤에 자식을 넣어요. 루트 A의 자식이 B, C이고 B의 자식이 D라면 방문 순서는 A → B → C → D예요."
+      "concept_intro": "BFS는 큐에서 가까운 노드부터 꺼내요. 한 레벨을 시작할 때 큐에 몇 개가 들어 있는지 기억하고, 그 개수만큼만 꺼내면 새로 넣은 자식은 다음 레벨에 남아요. 루트 4의 자식이 2와 8이라면 이번 층은 [4], 다음 층은 [2, 8]이에요."
     },
     {
       "id": "flood-fill",
@@ -1622,7 +1622,7 @@
     "valid-parentheses": "baseball-game",
     "implement-queue-using-stacks": "number-of-recent-calls",
     "maximum-depth-of-binary-tree": "binary-tree-preorder-traversal",
-    "binary-tree-level-order-traversal": "minimum-depth-of-binary-tree",
+    "binary-tree-level-order-traversal": "average-of-levels-in-binary-tree",
     "number-of-provinces": "flood-fill",
     "kth-largest-element-in-a-stream": "take-gifts-from-the-richest-pile",
     "binary-search": "guess-number-higher-or-lower",
@@ -1983,6 +1983,18 @@
       "prerequisites": [],
       "recommended_order": 33,
       "goal": "Check whether two vertices are connected in an undirected graph. Include a cycle and a disconnected case."
+    },
+    {
+      "id": "minimum-depth-of-binary-tree",
+      "leetcode_id": 111,
+      "name": "Minimum Depth of Binary Tree",
+      "pattern": "Tree BFS · 큐 순회",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/minimum-depth-of-binary-tree/",
+      "prerequisites": [],
+      "goal": "Use a queue and trace which depth you are visiting. Try an empty tree and a tree with only one child.",
+      "recommended_order": 91,
+      "concept_intro": "BFS는 가까운 노드부터 방문해요. 큐에 아직 방문할 노드를 담고, 앞에서 꺼내 뒤에 자식을 넣어요. 루트 A의 자식이 B, C이고 B의 자식이 D라면 방문 순서는 A → B → C → D예요."
     }
   ],
   "system_design": [

@@ -1086,11 +1086,15 @@ def test_tree_foundation_holds_saved_medium_until_bfs_practice_is_complete(curre
               'hint_level': 2, 'solution_viewed': False, 'completed': False,
               'scheduled': True, 'scheduled_date': today, 'pattern_block': topic}
     state['assignments'][medium['id']] = medium
+    previous_intro = {**medium, 'id': 'coding:2026-12-06:2',
+                      'item_id': 'minimum-depth-of-binary-tree', 'foundation': True}
+    state['assignments'][previous_intro['id']] = previous_intro
     assert not ip.active_coding_assignment(state, catalog, today)
     next_push = ip.plan(deepcopy(state), catalog, 'coding', today, scheduled=True)
-    assert next_push['item_id'] == 'minimum-depth-of-binary-tree'
+    assert next_push['item_id'] == 'average-of-levels-in-binary-tree'
     intro = navigate(state, catalog, 'topic', topic=topic, today=today)
-    assert intro['item_id'] == 'minimum-depth-of-binary-tree' and intro['foundation']
+    assert intro['item_id'] == 'average-of-levels-in-binary-tree' and intro['foundation']
+    assert state['assignments'][previous_intro['id']] == previous_intro
     assert medium['paused'] and not medium['completed']
     with pytest.raises(ValueError, match='기초 연습을 먼저'):
         navigate(state, catalog, 'resume', assignment=medium['id'], today=today)

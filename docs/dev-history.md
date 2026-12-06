@@ -3,6 +3,12 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.63.1 — 2026-12-06 (patch: introduce Tree BFS with level-by-level processing)
+
+- Use Average of Levels in Binary Tree as the Tree BFS foundation. Its result
+  is organized by level, so the primer teaches how a queue separates the
+  current level from its children. Save Minimum Depth in the archive.
+
 ## v1.63.0 — 2026-12-06 (minor: teach coding foundations before Core practice)
 
 - Add fourteen Easy introductions across eight Core and four Optional topics.
