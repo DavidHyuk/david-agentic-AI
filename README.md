@@ -1062,15 +1062,15 @@ since practice, weaknesses, independent success, and hint dependence.
 
 Tree and Graph follow the listed order in **Jun → 커리큘럼** for new problems.
 Tree starts with Maximum Depth, Invert Binary Tree, and Diameter of Binary Tree.
-Fourteen Easy foundation problems sit immediately before the Core or Optional
+Fifteen Easy foundation problems sit immediately before the Core or Optional
 problems they prepare you for. **기초 시작** opens any unfinished foundation
 with a short concept explanation and example above the problem link. The
 foundation count is separate from Core progress. Jun prioritizes the
 introduction before advancing in an unfamiliar topic and preserves already
 completed work.
 
-Tree BFS starts with **637. Average of Levels in Binary Tree** for queue traversal
-and identifying level boundaries,
+Tree BFS starts with **111. Minimum Depth of Binary Tree** for queue traversal,
+followed by **637. Average of Levels in Binary Tree** for identifying level boundaries,
 then **102. Binary Tree Level Order Traversal** for grouping values by level
 and **199. Binary Tree Right Side View** for applying level boundaries.
 Graph starts with Number of Provinces and Number of Islands. Across these two
@@ -1109,7 +1109,7 @@ The same state is available through the standalone CLI (get the current ID first
 python3 ~/.hermes/scripts/interview_progress.py coding-navigation
 python3 ~/.hermes/scripts/interview_progress.py plan coding --blind
 python3 ~/.hermes/scripts/interview_progress.py coding-foundation \
-  --problem average-of-levels-in-binary-tree --expected-assignment CURRENT_ID
+  --problem minimum-depth-of-binary-tree --expected-assignment CURRENT_ID
 python3 ~/.hermes/scripts/interview_progress.py coding-skip \
   --assignment coding:2026-10-09 --expected-assignment coding:2026-10-09
 python3 ~/.hermes/scripts/interview_progress.py coding-topic \

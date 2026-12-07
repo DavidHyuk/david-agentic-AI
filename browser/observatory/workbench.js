@@ -327,14 +327,14 @@ function codingNavigationCard(d) {
   };
   const renderTopics = (topics) => topics.map(topic => {
     const selected = topic.name === navigation.selected_topic;
-    const saved = topic.problems.some(problem => ["active", "paused"].includes(problem.status)
-      || ["active", "paused"].includes(problem.foundation?.status));
+    const saved = topic.problems.some(problem => [problem, ...(problem.foundations || [])]
+      .some(step => ["active", "paused"].includes(step.status)));
     const mastery = topic.mastery;
     const evidence = mastery?.assessed_count
       ? `독립 풀이 ${Math.round(mastery.independent_rate * 100)}% · 평균 힌트 ${Number(mastery.mean_hint_level).toFixed(1)}/3 · 35분 내 독립 풀이 ${Number(mastery.timed_independent_count)}문제 · 변형 검증 ${Number(mastery.timed_variant_count)}문제${mastery.mastered ? " · 숙련 기준 충족" : ""}`
       : "평가 기록 없음";
     const problems = topic.problems.map(problem =>
-      (problem.foundation ? problemRow(problem.foundation, true) : "") + problemRow(problem)).join("");
+      (problem.foundations || []).map(step => problemRow(step, true)).join("") + problemRow(problem)).join("");
     return `<details class="coding-topic" ${selected ? "open" : ""}><summary><b>${esc(topic.label || topic.name)}</b><span>${Number(topic.completed_count)} / ${topic.problems.length} 완료${selected ? " · 현재 주제" : ""}</span></summary><div class="coding-topic-body">${mastery ? `<p class="muted">${evidence} · 초기 복습 가중치 ${Number(topic.review_weight)}%</p>` : ""}<div class="desk-actions"><button class="${selected ? "outline" : "primary"}" data-coding-topic="${esc(topic.name)}">${saved ? "이 주제 이어가기" : "이 주제 시작하기"}</button></div><ol class="coding-problems">${problems}</ol></div></details>`;
   }).join("");
   const history = navigation.skip_history || [];

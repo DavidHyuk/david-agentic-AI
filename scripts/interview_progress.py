@@ -161,18 +161,30 @@ def archived_coding_ids(catalog: dict) -> set:
     return {item['id'] for item in catalog.get('coding_archive', [])}
 
 
+def coding_foundation_sequences(catalog: dict) -> dict:
+    """Read ordered foundations and accept single-problem entries in older catalogs."""
+    return {anchor: (steps,) if isinstance(steps, str) else tuple(steps)
+            for anchor, steps in catalog.get('coding_foundations', {}).items()}
+
+
+def coding_foundation_ids(catalog: dict) -> set:
+    return {step for steps in coding_foundation_sequences(catalog).values() for step in steps}
+
+
 def coding_foundation_requirements(catalog: dict, completed: set) -> dict:
     """Find the first unfinished introduction before each new exercise in a topic."""
-    introductions = catalog.get('coding_foundations', {})
+    introductions = coding_foundation_sequences(catalog)
     pending_by_topic = {}
     requirements = {}
     for slot in catalog['coding_curriculum'] + catalog.get('coding_optional', []):
         slug, topic = slot.get('problem'), slot.get('pattern_block')
         if not slug or slug in completed:
             continue
-        intro = introductions.get(slug)
-        if intro and intro not in completed:
-            pending_by_topic.setdefault(topic, intro)
+        unfinished = [step for step in introductions.get(slug, ()) if step not in completed]
+        if unfinished:
+            first, *later = unfinished
+            requirements.update(dict.fromkeys(later, first))
+            pending_by_topic.setdefault(topic, first)
         if topic in pending_by_topic:
             requirements[slug] = pending_by_topic[topic]
     return requirements
@@ -207,7 +219,8 @@ def coding_topic_by_item(catalog: dict) -> dict:
     topics = {slot['problem']: slot.get('pattern_block')
               for slot in catalog['coding_curriculum'] + catalog.get('coding_optional', [])
               if slot.get('problem')}
-    foundations = {intro: topics[anchor] for anchor, intro in catalog.get('coding_foundations', {}).items()}
+    foundations = {step: topics[anchor] for anchor, steps in coding_foundation_sequences(catalog).items()
+                   for step in steps}
     return {**catalog.get('coding_variants', {}), **topics, **foundations}
 
 
@@ -226,7 +239,7 @@ def core_mastery(state: dict, catalog: dict, today: str) -> dict:
     """Compute mastery from scored evidence, keeping imported completion ungraded."""
     variants = catalog.get('coding_variants', {})
     topics = coding_topic_by_item(catalog)
-    foundations = catalog.get('coding_foundations', {}).values()
+    foundations = coding_foundation_ids(catalog)
     latest = latest_sessions(state, 'coding', today)
     mastery = {}
     for topic in coding_topics(catalog):
@@ -250,7 +263,8 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
                                seen: frozenset = frozenset()) -> dict:
     """Build a read-only topic inventory and permanent skip history."""
     completed = coding_completed_ids(state, today)
-    introductions = catalog.get('coding_foundations', {})
+    introductions = coding_foundation_sequences(catalog)
+    foundation_ids = coding_foundation_ids(catalog)
     blocked = coding_foundation_requirements(catalog, completed)
     assignments = coding_assignments(state, catalog, today)
     by_item = {row['item_id']: row for row in assignments}
@@ -287,7 +301,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
             })
             problem = {**problem_view(item_id), 'curriculum_slot': index}
             if item_id in introductions:
-                problem['foundation'] = problem_view(introductions[item_id])
+                problem['foundations'] = [problem_view(step) for step in introductions[item_id]]
             entry['problems'].append(problem)
             entry['completed_count'] += int(problem['status'] == 'completed')
         return list(topics.values())
@@ -317,8 +331,8 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
     navigation = state.get('coding_navigation', {})
     return {'topics': core, 'optional_topics': optional,
             'core_completed': core_done, 'core_total': core_total,
-            'foundation_total': len(introductions),
-            'foundation_completed': sum(slug in completed for slug in introductions.values()),
+            'foundation_total': len(foundation_ids),
+            'foundation_completed': len(completed & foundation_ids),
             'optional_ready': bool(core_total and core_done == core_total
                                    and all(topic['mastered'] for topic in mastery.values())),
             'deferred_topics': policy.get('deferred', []),
@@ -423,8 +437,10 @@ def coding_navigation_action(state: dict, catalog: dict, today: str, action: str
             raise ValueError('이 문제 앞에 있는 기초 연습을 먼저 완료하세요.')
         topic = topics.get(target['item_id'])
     elif action == 'foundation':
-        if problem not in catalog.get('coding_foundations', {}).values() or problem in completed:
+        if problem not in coding_foundation_ids(catalog) or problem in completed:
             raise ValueError('미완료 기초 문제를 선택하세요.')
+        if problem in blocked:
+            raise ValueError('이 문제 앞에 있는 기초 연습을 먼저 완료하세요.')
         topic = topics[problem]
         target = next((row for row in reversed(assignments) if row['item_id'] == problem), None)
         selection = {'item_id': problem, 'pattern_block': topic, 'curriculum_slot': None,
@@ -820,7 +836,8 @@ def design_review_exercise(state: dict, today: str) -> dict:
 
 def core_practice_ids(catalog: dict) -> set:
     core = {slot['problem'] for slot in catalog['coding_curriculum'] if slot.get('problem')}
-    foundations = {intro for anchor, intro in catalog.get('coding_foundations', {}).items() if anchor in core}
+    foundations = {step for anchor, steps in coding_foundation_sequences(catalog).items()
+                   if anchor in core for step in steps}
     return core | foundations | catalog.get('coding_variants', {}).keys()
 
 

@@ -3,6 +3,12 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.63.2 — 2026-12-06 (patch: teach queue traversal before level boundaries)
+
+- Sequence Tree BFS as Minimum Depth, Average of Levels, Level Order
+  Traversal, and Right Side View. Jun hands off one foundation at a time and
+  carries forward any saved attempt when its turn arrives.
+
 ## v1.63.1 — 2026-12-06 (patch: introduce Tree BFS with level-by-level processing)
 
 - Use Average of Levels in Binary Tree as the Tree BFS foundation. Its result

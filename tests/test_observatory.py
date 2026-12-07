@@ -771,8 +771,8 @@ def test_coding_navigation_api_and_workbench_share_saved_state(study_store):
     assert data['coding_navigation']['skip_history'][0]['status'] == 'skipped'
     assert len(data['coding_navigation']['topics']) == 8
     selected = study_store.study_action({'action': 'coding_foundation', 'room': 'coding',
-        'problem': 'average-of-levels-in-binary-tree', 'expected_assignment': skipped['id']})['result']['assignment']
-    assert selected['item_id'] == 'average-of-levels-in-binary-tree' and selected['foundation']
+        'problem': 'minimum-depth-of-binary-tree', 'expected_assignment': skipped['id']})['result']['assignment']
+    assert selected['item_id'] == 'minimum-depth-of-binary-tree' and selected['foundation']
     resumed = study_store.study_action({'action': 'coding_resume', 'room': 'coding',
         'assignment': first['id'], 'expected_assignment': selected['id']})['result']['assignment']
     assert resumed['id'] == first['id']

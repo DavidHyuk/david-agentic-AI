@@ -27,7 +27,8 @@ def current_catalog():
 @pytest.fixture
 def catalog(current_catalog):
     """Exercise original planning contracts against a catalog without introductions."""
-    introductions = current_catalog.pop('coding_foundations').values()
+    introductions = ip.coding_foundation_ids(current_catalog)
+    current_catalog.pop('coding_foundations')
     current_catalog['problems'] = [row for row in current_catalog['problems'] if row['id'] not in introductions]
     return current_catalog
 
@@ -383,10 +384,10 @@ def test_catalog_is_ordered_and_links_are_problem_specific(current_catalog):
         assert levels == sorted(levels)
     assert not optional & ip.core_practice_ids(catalog)
     assert set(catalog['coding_variants'].values()) == set(expected_counts)
-    introductions = catalog['coding_foundations']
+    introductions = ip.coding_foundation_sequences(catalog)
     assert introductions.keys() <= core | optional
-    foundation_ids = set(introductions.values())
-    assert len(foundation_ids) == len(introductions)
+    foundation_ids = ip.coding_foundation_ids(catalog)
+    assert len(foundation_ids) == sum(map(len, introductions.values())) == 15
     assert not foundation_ids & (core | optional | catalog['coding_variants'].keys())
     assert all(difficulty[slug] == 'Easy' for slug in foundation_ids)
     assert seen == core | optional | catalog['coding_variants'].keys() | foundation_ids
@@ -1055,11 +1056,11 @@ def test_tree_and_graph_use_the_curriculum_order_with_premium_evidence(catalog, 
 def test_every_coding_topic_puts_its_foundations_before_new_work(current_catalog):
     catalog = current_catalog
     today = '2026-12-06'
-    introductions = catalog['coding_foundations']
+    introductions = ip.coding_foundation_sequences(catalog)
     slots = catalog['coding_curriculum'] + catalog['coding_optional']
     assert {slot['pattern_block'] for slot in slots if slot['problem'] in introductions} == {
         slot['pattern_block'] for slot in slots}
-    for anchor, intro in introductions.items():
+    for anchor, steps in introductions.items():
         state = ip.empty_state()
         anchor_slot = next(slot for slot in slots if slot['problem'] == anchor)
         topic = anchor_slot['pattern_block']
@@ -1067,9 +1068,10 @@ def test_every_coding_topic_puts_its_foundations_before_new_work(current_catalog
                                     if slot['pattern_block'] == topic
                                     and slot['block_index'] < anchor_slot['block_index']
                                     for slug in (slot['problem'],)}
-        selected = ip.select_new_coding(state, catalog, today, topic)
-        assert selected['item_id'] == intro and selected['foundation'] and selected['curriculum_slot'] is None
-        state['external_coding'][intro] = {'date': today}
+        for intro in steps:
+            selected = ip.select_new_coding(state, catalog, today, topic)
+            assert selected['item_id'] == intro and selected['foundation'] and selected['curriculum_slot'] is None
+            state['external_coding'][intro] = {'date': today}
         assert ip.select_new_coding(state, catalog, today, topic)['item_id'] == anchor
 
 
@@ -1087,28 +1089,38 @@ def test_tree_foundation_holds_saved_medium_until_bfs_practice_is_complete(curre
               'scheduled': True, 'scheduled_date': today, 'pattern_block': topic}
     state['assignments'][medium['id']] = medium
     previous_intro = {**medium, 'id': 'coding:2026-12-06:2',
-                      'item_id': 'minimum-depth-of-binary-tree', 'foundation': True}
+                      'item_id': 'average-of-levels-in-binary-tree', 'foundation': True,
+                      'curriculum_slot': None}
     state['assignments'][previous_intro['id']] = previous_intro
+    saved_intro = previous_intro.copy()
     assert not ip.active_coding_assignment(state, catalog, today)
     next_push = ip.plan(deepcopy(state), catalog, 'coding', today, scheduled=True)
-    assert next_push['item_id'] == 'average-of-levels-in-binary-tree'
+    assert next_push['item_id'] == 'minimum-depth-of-binary-tree'
     intro = navigate(state, catalog, 'topic', topic=topic, today=today)
-    assert intro['item_id'] == 'average-of-levels-in-binary-tree' and intro['foundation']
-    assert state['assignments'][previous_intro['id']] == previous_intro
+    assert intro['item_id'] == 'minimum-depth-of-binary-tree' and intro['foundation']
+    assert previous_intro == saved_intro | {'paused': True}
     assert medium['paused'] and not medium['completed']
     with pytest.raises(ValueError, match='기초 연습을 먼저'):
         navigate(state, catalog, 'resume', assignment=medium['id'], today=today)
+    with pytest.raises(ValueError, match='기초 연습을 먼저'):
+        ip.coding_navigation_action(state, catalog, today, 'foundation', intro['id'],
+                                    problem='average-of-levels-in-binary-tree')
     note = ip.render_message(intro, catalog)
     assert note.index('기초 개념') < note.index('LeetCode:')
     nav = ip.coding_navigation_snapshot(state, catalog, today)
-    assert (nav['core_completed'], nav['core_total'], nav['foundation_total']) == (3, 54, 14)
+    assert (nav['core_completed'], nav['core_total'], nav['foundation_total']) == (3, 54, 15)
     tree = next(row['problems'] for row in nav['topics'] if row['name'] == topic)
     entry = next(row for row in tree if row['item_id'] == medium['item_id'])
-    assert entry['status'] == 'blocked' and entry['foundation']['status'] == 'active'
+    assert entry['status'] == 'blocked'
+    assert [(row['item_id'], row['status']) for row in entry['foundations']] == [
+        ('minimum-depth-of-binary-tree', 'active'), ('average-of-levels-in-binary-tree', 'blocked')]
     skipped_state = deepcopy(state)
     next_problem = navigate(skipped_state, catalog, 'skip', assignment=intro['id'], today=today)
     assert next_problem['pattern_block'] != topic
     ip.record_session(state, catalog, intro['id'], today, feedback())
+    second = ip.plan(state, catalog, 'coding', today, next_assignment=True)
+    assert second['id'] == previous_intro['id'] and second['hint_level'] == 2 and not second['paused']
+    ip.record_session(state, catalog, second['id'], today, feedback())
     resumed = ip.plan(state, catalog, 'coding', today, next_assignment=True)
     assert resumed['id'] == medium['id'] and resumed['hint_level'] == 2 and not resumed['paused']
 

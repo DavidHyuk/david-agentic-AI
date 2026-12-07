@@ -190,14 +190,14 @@ assignments, reviews and diagnostics. Archived metadata is kept for history.
 | Binary Search | 6 | 7% |
 
 Coverage is tracked by problem ID using saved attempts and verified history imports.
-The fourteen Easy foundation problems sit before the relevant exercises in
+The fifteen Easy foundation problems sit before the relevant exercises in
 Core and Optional. Their completions are tracked separately from the 54
 representative problems. Introduce the technique with the supplied short
 example before opening the exercise. When David has already completed the
 associated Core or Optional problem, the introduction is available on demand.
-For the Tree BFS sequence, use Average of Levels in Binary Tree to introduce
-the queue and level boundaries before Binary Tree Level Order Traversal and
-Binary Tree Right Side View.
+For Tree BFS, introduce the queue with Minimum Depth of Binary Tree and level
+boundaries with Average of Levels in Binary Tree. Continue with Binary Tree
+Level Order Traversal and Binary Tree Right Side View.
 Mastery uses scored evidence. A topic meets the initial mastery criterion at
 80% independent results across its latest scored attempts, at least two distinct
 independent solves within 35 minutes, and at least one such solve on a variant.

@@ -503,9 +503,11 @@ class Observatory:
                     {'topics': [], 'skip_history': [], 'selected_topic': None,
                      'previous_topic': None, 'active_assignment': None})
                 navigation = data['coding_navigation']
-                blocked = {problem['item_id']
+                blocked = {step['item_id']
                            for topic in navigation.get('topics', []) + navigation.get('optional_topics', [])
-                           for problem in topic['problems'] if problem['status'] == 'blocked'}
+                           for problem in topic['problems']
+                           for step in (problem, *problem.get('foundations', []))
+                           if step['status'] == 'blocked'}
                 data['pending'] = [row for row in data['pending'] if row['item_id'] not in blocked]
                 if (data['today_assignment'] or {}).get('item_id') in blocked:
                     data['today_assignment'] = None
