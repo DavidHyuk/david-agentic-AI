@@ -114,6 +114,23 @@ def test_jun_study_default_keeps_feedback_compact_and_other_views_available():
     assert '복습·실전 연습' in html and '처음 보는 문제 진단' in html
 
 
+def test_company_checkpoint_shows_start_and_feedback_without_giving_away_pattern():
+    check = {'next_at': 2, 'due': True, 'available': True, 'pending': False, 'attempted': 0}
+    data = {'room': 'coding', 'coding_navigation': {'company_diagnostic': check}}
+    ready = render('junDesk', data)
+    assert '기업 기출 Medium 진단' in ready and 'id="desk-company-diagnostic"' in ready
+    data['pending_diagnostics'] = [{
+        'id': 'coding:checkpoint', 'session_type': 'new', 'diagnostic': True, 'blind': True,
+        'company_checkpoint': 1,
+        'item': {'name': 'Unseen Medium', 'pattern': 'Hidden Pattern', 'goal': 'Hidden Goal',
+                 'leetcode_url': 'https://leetcode.com/problems/4sum-ii/'},
+    }]
+    opened = render('junDesk', data)
+    assert 'Unseen Medium' in opened and '이미 본 문제 · 제외' in opened
+    assert 'name="tests_and_complexity"' in opened and '시간·공간 복잡도' in opened
+    assert 'Hidden Pattern' not in opened and 'Hidden Goal' not in opened
+
+
 def test_hq_connection_card_distinguishes_delivery_failure_and_unverified_recovery():
     html = render('connectionHealthCard', {'checked_at': '2026-10-09', 'last_delivery_ok': False,
         'pending_count': 1, 'services': [{'service': 'chatgpt_sync', 'status': 'failed', 'reason': 'sync_failed'},

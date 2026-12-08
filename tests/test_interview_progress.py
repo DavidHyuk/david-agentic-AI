@@ -352,10 +352,10 @@ def test_catalog_is_ordered_and_links_are_problem_specific(current_catalog):
     expected_counts = {'HashMap': 6, 'Two Pointers': 6, 'Sliding Window': 6, 'Stack': 4,
                        'Binary Search': 6, 'Tree / BFS / DFS': 10, 'Heap': 6, 'Graph': 10}
     assert len(catalog['coding_curriculum']) == 54
-    assert len(catalog['coding_optional']) == 8
+    assert len(catalog['coding_optional']) == 13
     for key, counts in [('coding_curriculum', expected_counts),
-                        ('coding_optional', dict.fromkeys(
-                            ['Intervals / Sorting', 'Prefix Sum', 'Linked List', 'Backtracking'], 2))]:
+                        ('coding_optional', {'Intervals / Sorting': 2, 'Prefix Sum': 2,
+                                             'Linked List': 2, 'Backtracking': 2, 'Dynamic Programming': 5})]:
         blocks = {}
         for slot in catalog[key]:
             blocks.setdefault(slot['pattern_block'], []).append(slot)
@@ -369,7 +369,7 @@ def test_catalog_is_ordered_and_links_are_problem_specific(current_catalog):
     }
     core = {slot['problem'] for slot in catalog['coding_curriculum']}
     optional = {slot['problem'] for slot in catalog['coding_optional']}
-    assert len(core) == 54 and len(optional) == 8
+    assert len(core) == 54 and len(optional) == 13
     assert {'longest-palindromic-substring', 'minimum-size-subarray-sum',
             'binary-tree-right-side-view', 'surrounded-regions', 'evaluate-division',
             'meeting-rooms-ii', 'find-first-and-last-position-of-element-in-sorted-array'} <= core
@@ -538,7 +538,14 @@ def test_scheduled_core_continues_with_variants_and_blind_review(catalog):
         assert row['curriculum_slot'] == i
         assert ip.plan(state, catalog, 'coding', day, scheduled=True) == assignment
 
-    day = (start + timedelta(days=54)).isoformat()
+    dp_slots = [slot for slot in catalog['coding_optional'] if slot['pattern_block'] == 'Dynamic Programming']
+    for i, slot in enumerate(dp_slots, 54):
+        day = (start + timedelta(days=i)).isoformat()
+        assignment = ip.plan(state, catalog, 'coding', day, scheduled=True)
+        assert assignment['item_id'] == slot['problem']
+        ip.record_session(state, catalog, assignment['id'], day, feedback())
+    after_dp = 54 + len(dp_slots)
+    day = (start + timedelta(days=after_dp)).isoformat()
     progress = ip.coding_navigation_snapshot(state, catalog, day)
     assert progress['core_completed'] == 54
     assert not progress['optional_ready']
@@ -546,7 +553,7 @@ def test_scheduled_core_continues_with_variants_and_blind_review(catalog):
     assert variant['variant'] and variant['item_id'] in catalog['coding_variants']
     assert variant['curriculum_slot'] is None
     ip.record_session(state, catalog, variant['id'], day, feedback(english_explained=True))
-    day = (start + timedelta(days=55)).isoformat()
+    day = (start + timedelta(days=after_dp + 1)).isoformat()
     review = ip.plan(state, catalog, 'coding', day, scheduled=True)
     assert review['blind'] and review['session_type'] == 'review'
     assert review['item_id'] in ip.core_practice_ids(catalog)
@@ -556,7 +563,7 @@ def test_scheduled_core_continues_with_variants_and_blind_review(catalog):
     assert 'English' in message and '35 minutes' in message
     assert ip.plan(state, catalog, 'coding', day, scheduled=True) is review
     ip.record_session(state, catalog, review['id'], day, feedback())
-    next_day = (start + timedelta(days=56)).isoformat()
+    next_day = (start + timedelta(days=after_dp + 2)).isoformat()
     assert ip.plan(state, catalog, 'coding', next_day, scheduled=True)['variant']
     progress = ip.coding_navigation_snapshot(state, catalog, next_day)
     assert progress['core_completed'] == 54 and progress['variant_completed'] == 1
@@ -576,7 +583,7 @@ def test_optional_assignment_is_manual_and_preserved_by_scheduled_core(catalog):
     ip.record_session(state, catalog, optional['id'], '2026-10-09', feedback())
     progress = ip.coding_navigation_snapshot(state, catalog, '2026-10-09')
     assert progress['core_completed'] == 0
-    assert progress['optional_topics'][-1]['completed_count'] == 1
+    assert next(topic for topic in progress['optional_topics'] if topic['name'] == 'Backtracking')['completed_count'] == 1
     assert not progress['review_available']
     assert ip.plan(state, catalog, 'coding', '2026-10-09', next_assignment=True)['item_id'] == 'contains-duplicate'
     assert navigate(state, catalog, 'topic', topic='Backtracking')['item_id'] == 'generate-parentheses'
@@ -595,7 +602,7 @@ def test_legacy_slots_are_preserved_and_only_problem_ids_drive_progress(catalog)
     assert state == before
     assert progress['core_completed'] == 1
     assert next(topic for topic in progress['topics'] if topic['name'] == 'Binary Search')['completed_count'] == 1
-    assert progress['optional_topics'][-1]['completed_count'] == 1
+    assert next(topic for topic in progress['optional_topics'] if topic['name'] == 'Backtracking')['completed_count'] == 1
     assert not any(topic['mastery']['assessed_count'] for topic in progress['topics'])
     assert ip.select_new_coding(state, catalog, day, 'Stack')['item_id'] == 'valid-parentheses'
     assert ip.select_new_coding(state, catalog, day, 'Binary Search')['item_id'] == 'search-a-2d-matrix'
@@ -1061,7 +1068,7 @@ def test_every_coding_topic_puts_its_foundations_before_new_work(current_catalog
     introductions = ip.coding_foundation_sequences(catalog)
     slots = catalog['coding_curriculum'] + catalog['coding_optional']
     assert {slot['pattern_block'] for slot in slots if slot['problem'] in introductions} == {
-        slot['pattern_block'] for slot in slots}
+        slot['pattern_block'] for slot in slots} - set(catalog['coding_policy']['phase_one_topics'])
     for anchor, steps in introductions.items():
         state = ip.empty_state()
         anchor_slot = next(slot for slot in slots if slot['problem'] == anchor)
@@ -1132,7 +1139,7 @@ def test_practice_sets_cover_the_catalog_in_fives_and_use_saved_review_dates(cur
     groups = catalog['coding_practice_sets']
     ids = [slug for group in groups for slug in group['problems']]
     extra = {row['id'] for row in catalog['coding_practice_extras']}
-    assert len(groups) == 26 and all(len(group['problems']) == 5 for group in groups)
+    assert len(groups) == 27 and len(ids) == 135 and all(len(group['problems']) == 5 for group in groups)
     assert len({group['id'] for group in groups}) == len(groups)
     assert len(set(ids)) == len(ids)
     assert set(ids) == {row['id'] for row in catalog['problems']} | extra
@@ -1154,6 +1161,89 @@ def test_practice_sets_cover_the_catalog_in_fives_and_use_saved_review_dates(cur
     assert bfs['problems'][1]['status'] == 'accepted'
     assert data['core_total'] == 54 and data['core_completed'] == 0
     assert state == prior
+
+
+def test_dp_set_opens_with_a_primer_and_continues_in_order(current_catalog):
+    catalog = current_catalog
+    today = '2026-12-07'
+    state = ip.empty_state()
+    snapshot = ip.coding_navigation_snapshot(state, catalog, today)
+    dp = next(group for group in snapshot['practice_sets'] if group['id'] == 'dynamic-programming')
+    assert dp['startable'] and dp['completed_count'] == 0
+    assert [(p['leetcode_id'], p['difficulty'], p['status']) for p in dp['problems']] == [
+        (70, 'Easy', 'upcoming'), (198, 'Medium', 'upcoming'), (62, 'Medium', 'upcoming'),
+        (322, 'Medium', 'upcoming'), (1143, 'Medium', 'upcoming'),
+    ]
+    core = ip.plan(state, catalog, 'coding', today, next_assignment=True)
+    first = navigate(state, catalog, 'topic', topic=dp['topic'], today=today)
+    assert core['paused'] and first['item_id'] == dp['problems'][0]['item_id']
+    assert '동적 계획법(DP)' in ip.render_message(first, catalog)
+    ip.record_session(state, catalog, first['id'], today, feedback())
+    today = '2026-12-08'
+    second = ip.plan(state, catalog, 'coding', today, scheduled=True)
+    assert second['item_id'] == 'house-robber'
+    assert ip.plan(state, catalog, 'coding', today, next_assignment=True) is second
+    assert core['paused'] and snapshot['core_total'] == 54
+
+
+def test_company_checkpoint_uses_saved_exports_and_excludes_seen_missed_or_outdated(
+        current_catalog, tmp_path):
+    catalog = current_catalog
+    today = '2026-12-07'
+    state = ip.empty_state()
+    original = ip.plan(state, catalog, 'coding', today, next_assignment=True)
+    first, second = [set(group['problems']) for group in catalog['coding_practice_sets']
+                     if group['id'] in ('tree-bfs', 'tree-dfs')]
+    pool = {row['id'] for row in catalog['coding_company_practice']}
+    assert not pool.intersection(slot for group in catalog['coding_practice_sets'] for slot in group['problems'])
+    store = {'version': 1, 'observations': {}}
+    path = tmp_path / 'leetcode_company_evidence.json'
+    now = datetime(2026, 12, 7, 20, tzinfo=timezone.utc)
+    top, fallback = 'maximum-width-of-binary-tree', 'flatten-binary-tree-to-linked-list'
+    last = 'all-nodes-distance-k-in-binary-tree'
+    ip.import_company_export(extension_csv(
+        (top, ''), (fallback, ''), (last, ''), ('delete-node-in-a-bst', 'T')),
+        'leetcode_google-six-months_12072026.csv', catalog, store, state, path, today, now)
+    ip.import_company_export(extension_csv((top, ''), ('4sum-ii', '')),
+                             'leetcode_meta-six-months_12072026.csv', catalog, store, state, path, today, now)
+    ip.import_company_export(extension_csv(('delete-node-in-a-bst', '')),
+                             'leetcode_google-three-months_12072026.csv', catalog, store, state, path, today, now)
+    ip.save_state(path, store)
+    ip.attach_company_priority(catalog, path, today)
+    def checked(seen):
+        return ip.coding_navigation_snapshot(state, catalog, today, seen)['company_diagnostic']
+
+    assert checked(frozenset(first))['completed_sets'] == 1
+    assert not checked(frozenset(first))['available']
+    seen = frozenset(first | second | {top})
+    assert checked(seen) == {'completed_sets': 2, 'next_at': 2, 'due': True,
+                            'pending': False, 'available': True, 'attempted': 0, 'passed': 0}
+    diagnostic = ip.plan(state, catalog, 'coding', today, next_assignment=True, seen=seen)
+    assert diagnostic['item_id'] == fallback and diagnostic['company_checkpoint'] == 1
+    assert diagnostic['blind'] and ip.plan(state, catalog, 'coding', today, scheduled=True, seen=seen) is diagnostic
+    assert ip.plan(state, catalog, 'coding', today, scheduled=True, seen=seen) is diagnostic
+    assert not original.get('paused')
+    assert navigate(state, catalog, 'skip', assignment=diagnostic['id'], today=today) is original
+    assert checked(seen)['attempted'] == 0
+    replacement = ip.plan_company_diagnostic(state, catalog, today, seen)
+    assert replacement['item_id'] == last and replacement['company_checkpoint'] == 1
+    message = ip.render_message(replacement, catalog)
+    assert 'Company Medium Diagnostic' in message and 'tested edge cases' in message
+    assert all(value not in message for value in ('Tree / BFS / DFS', 'Goal', 'NeetCode:', 'Google'))
+    result = feedback(duration=35, tests_and_complexity=True)
+    row = ip.record_session(state, catalog, replacement['id'], today, result)
+    assert row['company_checkpoint'] == 1 and row['tests_and_complexity']
+    assert ip.record_session(state, catalog, replacement['id'], today, result) == row
+    assert checked(seen)['passed'] == 1 and checked(seen)['next_at'] == 4
+    assert ip.plan_company_diagnostic(state, catalog, today, seen) is None
+    assert ip.active_coding_assignment(state, catalog, today) is original
+
+
+def test_cached_accepted_solutions_are_also_seen(tmp_path):
+    snapshot = tmp_path / 'leetcode_history.json'
+    snapshot.write_text(json.dumps({'recent_accepted': [{'slug': 'recent'}],
+                                    'accepted_solutions': [{'slug': 'older'}]}))
+    assert ip.seen_leetcode_problems(snapshot) == frozenset({'recent', 'older'})
 
 
 def test_premium_ranks_ready_mediums_without_skipping_easy_or_mutating_history(catalog):

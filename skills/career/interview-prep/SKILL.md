@@ -168,7 +168,8 @@ This is internal source maintenance; it adds no agent, room, bot or schedule.
 
 For company-specific preparation questions, read
 `references/company-coding-strategy.md`. Practical Coding is a separate
-implementation track. The scheduled LeetCode coach stays on Core practice.
+implementation track. The scheduled LeetCode coach uses Core, introductory DP,
+and the saved company diagnostics.
 
 ### Core Curriculum
 
@@ -246,8 +247,12 @@ Intervals / Sorting, Prefix Sum, Linked List, and Backtracking each have two
 optional problems. Offer an Optional topic after demonstrated Core mastery
 when David has time for extra study. Start it only on explicit selection via
 `coding-topic`.
-Optional problems have separate progress and never enter the scheduled pool.
-Dynamic Programming is disabled. Practical Coding remains a separate track.
+Those eight Optional problems stay in the manually selected pool. The
+five-problem Dynamic Programming set starts with the Easy Climbing Stairs
+primer and proceeds through House Robber, Unique Paths, Coin Change, and
+Longest Common Subsequence. David can start DP from Jun's five-problem view.
+Scheduled practice continues selected DP work and covers unfinished DP after
+the 54 Core representatives. Practical Coding remains a separate track.
 
 ### Assignment workflow
 
@@ -257,13 +262,21 @@ Dynamic Programming is disabled. Practical Coding remains a separate track.
    when supplied. For a Foundation assignment, teach its supplied concept and
    short example before giving the problem link. During representative coverage, resume the current Core
    assignment or continue the Core block. Keep the returned review suggestion
-   when the helper reports due weak Core work. After 54 representatives, mix unseen Core variants and adaptive
-   Blind Review. Keep consolidating Core when the current variant pool runs out.
+   when the helper reports due weak Core work. After 54 representatives and
+   introductory DP, mix unseen Core variants and adaptive Blind Review.
+   Keep consolidating Core when the current variant pool runs out.
 2. Use `plan coding --next` for **작업 이어가기** or an explicit new-problem request.
    Use `plan coding --review` for a regular Core review and
    `plan coding --blind` for Blind Review. For a blind session, preserve the
    returned statement link and withhold the pattern, goal, topic tags, and
    solution resources before feedback or an explicit hint request.
+   Use `plan coding --company-diagnostic` for a company checkpoint after every
+   two finished five-problem sets. The next or scheduled command also checks
+   for the checkpoint. Give the title and statement link with the 35-minute
+   target. Withhold the approach, topic, and solution resources. Ask David to
+   implement independently, test edge cases, and explain time and space
+   complexity. An already-familiar problem can be excluded while keeping the
+   checkpoint available for another selection.
    Use `plan coding --diagnostic` for an unseen Medium check. Starting
    December 5, every other Saturday uses the diagnostic when a suitable
    variant of a practiced Core topic is available. Keep all 35 minutes
@@ -293,7 +306,8 @@ For **all coding**, never reveal the solution first. Give one hint per request:
 4. Full solution only on a **new explicit request after hint 3**. A request for
    “help” or an automatic scheduled push is never solution authorization.
 
-For a coach assignment, get its ID with
+For a diagnostic, use the ID from the diagnostic that David opened. For a
+regular coach assignment, get its ID with
 `python3 ~/.hermes/scripts/interview_progress.py plan coding --format json`.
 For a reply to an older push, use its `coding:YYYY-MM-DD` ID (or the numbered
 same-day form such as `coding:YYYY-MM-DD:2`); inspect the state
@@ -324,6 +338,8 @@ assisted work as non-independent. Seeing an external editorial counts as viewing
 a solution too; report it honestly even though Hermes did not supply it.
 When David reports whether he explained in English, save it with
 `--english-explained yes|no`; omit the field when unknown.
+For a company checkpoint, save whether he tested edge cases and explained time
+and space complexity with `--tests-and-complexity yes|no` when reported.
 
 `coach_state.json` lives under `~/.hermes/data/interview/` (or `$HERMES_HOME`).
 Ask Leet refreshes through the existing LeetCode history job. To refresh one

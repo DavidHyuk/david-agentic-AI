@@ -3,6 +3,19 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.65.0 — 2026-12-07 (minor: add DP basics and company coding diagnostics)
+
+- Add a five-problem introductory Dynamic Programming set to Jun. Start from
+  Climbing Stairs in the curriculum or reach DP through the regular coding
+  schedule. Keep the 54 Core representatives and their review weights.
+- Offer a 35-minute unseen Medium every two completed sets. Match the curated
+  question metadata against the latest saved six-month Premium exports.
+  Exclude already assigned and known Accepted problems, preserve the active
+  exercise, and carry the checkpoint forward when a prompt is recognized.
+- Use the existing Jun workbench, Coding Coach schedule, David profile, and
+  LeetCode Telegram destination. Show checkpoint progress and record independent
+  timed practice with edge-case testing and time/space complexity self-report.
+
 ## v1.64.0 — 2026-12-07 (minor: organize Jun practice by technique)
 
 - Display 26 five-problem sets under Jun's curriculum tab, covering all 99

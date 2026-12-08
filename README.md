@@ -1023,10 +1023,17 @@ steps and practice results that you want reflected in the weekly review.
 
 In Jun, choose **처음 보는 문제 진단** to try a fresh Medium from covered Core
 topics with the pattern hidden. From Dec 5, the scheduled Saturday slot offers
-this every other week while a suitable variant is available. After 35 minutes
-without hints or AI, record the actual result. Use **이미 본 문제 · 제외** if
-you recognize the prompt. Practice Room and the weekly review show the last
-ten diagnostic results. You can preview today's plan on the command line.
+this every other week while a suitable variant is available.
+
+After each two completed five-problem sets, Jun offers a **기업 기출 Medium 진단**
+in **오늘 학습** and at the next coding assignment. The checkpoint uses the latest
+saved six-month Premium exports for completed topics, favoring questions found
+across more companies. Previously assigned problems and known Accepted
+submissions are excluded. Solve in 35 minutes without hints or AI, test edge
+cases, and explain time and space complexity. Save the result in Jun to see how
+often you meet the target. Choose **이미 본 문제 · 제외** to get a different problem
+at the same checkpoint. Practice Room and the weekly review show the last ten
+diagnostic results. You can preview today's plan on the command line.
 
 ```bash
 python3 ~/.hermes/scripts/interview_progress.py career-plan
@@ -1061,8 +1068,8 @@ These are initial personal review weights. The review engine adjusts for time
 since practice, weaknesses, independent success, and hint dependence.
 
 Tree and Graph follow the listed order in **Jun → 커리큘럼** for new problems.
-The **유형별 5문제** view groups all 99 existing problems and 31 supplemental
-exercises into 26 sets. It splits Tree BFS, recursive DFS, and BST, and separates
+The **유형별 5문제** view groups 135 problems into 27 sets, including 31 supplemental
+exercises and the five-problem Dynamic Programming sequence. It splits Tree BFS, recursive DFS, and BST, and separates
 other techniques such as fixed and variable windows. Each set links to the
 problems and shows completion and saved review dates. Expand **배정 순서 ·
 스킵 기록** to use the original assignment controls.
@@ -1083,13 +1090,14 @@ Graph starts with Number of Provinces and Number of Islands. Across these two
 blocks, the December 1 six-month Premium exports show 18 → 20 Google matches
 and 89 → 97 company-problem matches across 14 companies.
 
-After the 54 representatives, scheduled practice mixes fresh Core variants and
-Blind Review. Solve independently within 35 minutes and explain your reasoning
-in English as you code. The eight Optional problems are available by choosing
-their topic in Jun. The Optional and Deferred sections show their own status.
-Dynamic Programming is disabled, and Practical Coding is tracked separately
-from LeetCode. Core coverage uses stable problem IDs. Mastery reflects actual
-scored independence, time, and variant performance.
+Start **Dynamic Programming → DP 기초 · 상태와 점화식** from the five-problem view.
+Begin with Climbing Stairs and proceed to House Robber, Unique Paths, Coin
+Change, and Longest Common Subsequence. Jun schedules any unfinished DP work
+after the 54 representatives, then mixes fresh Core variants and Blind Review.
+Solve independently within 35 minutes and explain your reasoning in English
+as you code. Choose the other eight Optional problems by topic in Jun.
+Practical Coding is tracked separately. Core coverage uses stable problem IDs.
+Mastery reflects actual scored independence, time, and variant performance.
 
 In **Jun → LeetCode Gym**, **잠시 스킵 · 다음 문제** records the current unfinished
 problem and opens the next available one, continuing to the next topic when
@@ -1114,6 +1122,7 @@ The same state is available through the standalone CLI (get the current ID first
 ```bash
 python3 ~/.hermes/scripts/interview_progress.py coding-navigation
 python3 ~/.hermes/scripts/interview_progress.py plan coding --blind
+python3 ~/.hermes/scripts/interview_progress.py plan coding --company-diagnostic
 python3 ~/.hermes/scripts/interview_progress.py coding-foundation \
   --problem minimum-depth-of-binary-tree --expected-assignment CURRENT_ID
 python3 ~/.hermes/scripts/interview_progress.py coding-skip \

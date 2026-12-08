@@ -52,6 +52,7 @@ DESIGN_DIFFICULTIES = {
 }
 CODING_TARGET_MINUTES = 35
 DIAGNOSTIC_ANCHOR = date(2026, 12, 5)
+SETS_PER_COMPANY_DIAGNOSTIC = 2
 
 
 def empty_state() -> dict:
@@ -191,7 +192,8 @@ def coding_foundation_requirements(catalog: dict, completed: set) -> dict:
 
 
 def coding_problem_metadata(catalog: dict) -> list:
-    return catalog.get('problems', []) + catalog.get('coding_archive', [])
+    return (catalog.get('problems', []) + catalog.get('coding_archive', [])
+            + catalog.get('coding_company_practice', []))
 
 
 def coding_assignments(state: dict, catalog: dict, today: str) -> list:
@@ -323,6 +325,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
             entries.append({**practice, 'leetcode_id': items[slug]['leetcode_id'], 'kind': kind,
                             'review_date': latest.get(slug, {}).get('next_review_date')})
         practice_sets.append({'id': group['id'], 'name': group['name'], 'topic': group['topic'],
+                              'startable': group['topic'] in policy.get('phase_one_topics', []),
                               'problems': entries, 'completed_count': sum(
                                   row['status'] in ('completed', 'accepted') for row in entries)})
     paused_variants = [{'assignment': row['id'], 'name': items[row['item_id']]['name']}
@@ -345,6 +348,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
                                    'skipped' if row.get('skipped') else
                                    'paused' if row.get('paused') else 'active')})
     navigation = state.get('coding_navigation', {})
+    company_check, _ = company_diagnostic_offer(state, catalog, today, seen)
     return {'topics': core, 'optional_topics': optional, 'practice_sets': practice_sets,
             'core_completed': core_done, 'core_total': core_total,
             'foundation_total': len(foundation_ids),
@@ -358,6 +362,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
             'weak_review_due': has_weak_core_review(state, catalog, today),
             'diagnostic_available': bool(pending_diagnostic(state, catalog, today)
                                          or diagnostic_candidates(state, catalog, today, seen)),
+            'company_diagnostic': company_check,
             'diagnostic_results': diagnostic_results(state, today),
             'skip_history': sorted(history, key=lambda row: row['skip_dates'][-1], reverse=True),
             'selected_topic': (coding_topic_by_item(catalog).get(active['item_id']) if active
@@ -423,7 +428,8 @@ def select_new_coding(state: dict, catalog: dict, today: str, topic: str | None 
 
 def coding_navigation_action(state: dict, catalog: dict, today: str, action: str,
                              expected_assignment: str | None, *, assignment_id: str | None = None,
-                             topic: str | None = None, problem: str | None = None) -> dict:
+                             topic: str | None = None, problem: str | None = None,
+                             seen: frozenset = frozenset()) -> dict:
     """Skip/resume/switch under the CLI lock, guarding stale browser actions."""
     date.fromisoformat(today)
     active = active_coding_assignment(state, catalog, today)
@@ -438,8 +444,10 @@ def coding_navigation_action(state: dict, catalog: dict, today: str, action: str
     target = None
     selection = None
     if action == 'skip':
-        diagnostic = pending_diagnostic(state, catalog, today)
-        if diagnostic and diagnostic['id'] == assignment_id:
+        diagnostic = state['assignments'].get(assignment_id, {})
+        if diagnostic.get('diagnostic'):
+            if diagnostic['date'] > today or diagnostic['completed'] or diagnostic.get('skipped'):
+                raise ValueError('현재 열린 진단 문제만 제외할 수 있습니다.')
             diagnostic['skipped'] = True
             diagnostic.setdefault('skip_dates', []).append(today)
             return {'assignment': active}
@@ -496,7 +504,7 @@ def coding_navigation_action(state: dict, catalog: dict, today: str, action: str
         if action == 'topic':
             selection = select_new_coding(state, catalog, today, topic)
         result = plan(state, catalog, 'coding', today, next_assignment=True,
-                      coding_selection=selection)
+                      coding_selection=selection, seen=seen)
     except NoCodingProblems:
         result = None
     return {'assignment': result}
@@ -1463,9 +1471,21 @@ def attach_company_priority(catalog: dict, path: Path, today: str, *, strict=Fal
         store = load_company_store(path, policy)
         catalog['_company_priority'] = company_priority_context(catalog, store, today)
         catalog['_company_priority']['exports'] = company_export_status(catalog, store, today)
+        practice_ids = {item['id'] for item in catalog.get('coding_company_practice', [])}
+        company_ranks = {}
+        if practice_ids:
+            for (_, window), export in latest_company_exports(store, today).items():
+                if window != 'last_6_months':
+                    continue
+                for row in export['rows']:
+                    if not row['is_outdated'] and row['slug'] in practice_ids:
+                        rank = 1 - (row['company_rank'] - 1) / export['total_questions']
+                        company_ranks.setdefault(row['slug'], []).append(rank)
+        catalog['_company_diagnostic_ranks'] = company_ranks
         return store
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, ZeroDivisionError):
         catalog['_company_priority'] = {'invalid': True}
+        catalog.pop('_company_diagnostic_ranks', None)
         if strict:
             raise ValueError('Premium 데이터 파일을 읽을 수 없습니다. 기존 파일을 보존합니다.') from None
         return {}
@@ -1565,11 +1585,59 @@ def diagnostic_day(day: date) -> bool:
     return day >= DIAGNOSTIC_ANCHOR and (day - DIAGNOSTIC_ANCHOR).days % 14 == 0
 
 
-def pending_diagnostic(state: dict, catalog: dict, today: str) -> dict | None:
+def pending_diagnostic(state: dict, catalog: dict, today: str, *, company_only: bool = False) -> dict | None:
     archived = archived_coding_ids(catalog)
     return next((row for row in reversed(state['assignments'].values())
                  if row.get('diagnostic') and row['date'] <= today and not row['completed']
-                 and row['item_id'] not in archived and not row.get('skipped')), None)
+                 and (not company_only or row.get('company_checkpoint'))
+                 and row['item_id'] not in archived and not row.get('skipped')
+                 and not row.get('superseded')), None)
+
+
+def company_diagnostic_offer(state: dict, catalog: dict, today: str, seen: frozenset) -> tuple[dict, str | None]:
+    """Find the next checkpoint and an unseen reported Medium from practiced topics."""
+    if not catalog.get('coding_company_practice'):
+        return {}, None
+    completed = coding_completed_ids(state, today) | seen
+    groups = catalog.get('coding_practice_sets', [])
+    finished = [group for group in groups if set(group['problems']) <= completed]
+    results = [row for row in state['coding'] if row.get('company_checkpoint') and row['date'] <= today]
+    next_checkpoint = max((row['company_checkpoint'] for row in results), default=0) + 1
+    next_at = next_checkpoint * SETS_PER_COMPANY_DIAGNOSTIC
+    due = len(finished) >= next_at
+    pending = pending_diagnostic(state, catalog, today, company_only=True)
+    candidate = None
+    if due and not pending:
+        shown = {row['item_id'] for row in state['assignments'].values()
+                 if row['track'] == 'coding' and row['date'] <= today}
+        practiced = {group['topic'] for group in finished}
+        ranks = catalog.get('_company_diagnostic_ranks', {})
+        unavailable = completed | shown | archived_coding_ids(catalog)
+        eligible = [item['id'] for item in catalog['coding_company_practice']
+                    if item['difficulty'] == 'Medium' and item['pattern'] in practiced
+                    and item['id'] in ranks and item['id'] not in unavailable]
+        candidate = max(eligible, key=lambda slug: (len(ranks[slug]), sum(ranks[slug])), default=None)
+    return {'completed_sets': len(finished), 'next_at': next_at if next_at <= len(groups) else None,
+            'due': due, 'available': bool(pending or candidate), 'pending': bool(pending),
+            'attempted': len(results), 'passed': sum(timed_independent(row) and row.get('tests_and_complexity') is True
+                                                     for row in results)}, candidate
+
+
+def plan_company_diagnostic(state: dict, catalog: dict, today: str, seen: frozenset) -> dict | None:
+    active = pending_diagnostic(state, catalog, today, company_only=True)
+    if active:
+        return active
+    status, candidate = company_diagnostic_offer(state, catalog, today, seen)
+    if not candidate:
+        return None
+    assignment_id = daily_assignment_id(state, 'coding', today)
+    active = dict(id=assignment_id, track='coding', date=today, completed=False,
+                  hint_level=0, solution_viewed=False, diagnostic=True, blind=True,
+                  company_checkpoint=status['next_at'] // SETS_PER_COMPANY_DIAGNOSTIC,
+                  item_id=candidate, reason='company practice checkpoint',
+                  curriculum_slot=None, session_type='new')
+    state['assignments'][assignment_id] = active
+    return active
 
 
 def diagnostic_candidates(state: dict, catalog: dict, today: str,
@@ -1594,7 +1662,8 @@ def diagnostic_results(state: dict, today: str) -> dict:
 def seen_leetcode_problems(path: Path) -> frozenset:
     try:
         saved = json.loads(path.read_text())
-        return frozenset(row['slug'] for row in saved.get('recent_accepted', []) if row.get('slug'))
+        return frozenset(row['slug'] for key in ('recent_accepted', 'accepted_solutions')
+                         for row in saved.get(key, []) if row.get('slug'))
     except (OSError, ValueError, AttributeError, TypeError):
         return frozenset()
 
@@ -1610,7 +1679,7 @@ def daily_assignment_id(state: dict, track: str, today: str) -> str:
 
 def plan_diagnostic(state: dict, catalog: dict, today: str,
                     seen: frozenset = frozenset()) -> dict:
-    active = pending_diagnostic(state, catalog, today)
+    active = plan_company_diagnostic(state, catalog, today, seen) or pending_diagnostic(state, catalog, today)
     if active:
         return active
     candidates = diagnostic_candidates(state, catalog, today, seen)
@@ -1634,6 +1703,12 @@ def select_item(state: dict, catalog: dict, track: str, today: str,
     navigation = state.get('coding_navigation', {})
     topic = navigation.get('topic')
     core_topics = coding_topics(catalog)
+    phase_one_topics = catalog.get('coding_policy', {}).get('phase_one_topics', [])
+    if topic in phase_one_topics:
+        try:
+            return select_new_coding(state, catalog, today, topic)
+        except NoCodingProblems:
+            topic = navigation.get('previous_topic')
     if not scheduled and not prefer_new:
         try:
             return select_core_review(state, catalog, today,
@@ -1660,6 +1735,11 @@ def select_item(state: dict, catalog: dict, track: str, today: str,
 
     representatives = {slot['problem'] for slot in catalog['coding_curriculum'] if slot.get('problem')}
     if representatives <= coding_completed_ids(state, today):
+        for target in phase_one_topics:
+            try:
+                return select_new_coding(state, catalog, today, target)
+            except NoCodingProblems:
+                continue
         practice = [row for row in state['coding'] if row['date'] <= today
                     and row['item_id'] in core_practice_ids(catalog)]
         last = practice[-1] if practice else {}
@@ -1719,17 +1799,20 @@ def plan(state: dict, catalog: dict, track: str, today: str,
                          and not row.get('skipped') and not row.get('superseded')), None)
         if same_day:
             return same_day
-        if diagnostic_day(day):
+        evaluation = plan_company_diagnostic(state, catalog, today, seen)
+        if not evaluation and diagnostic_day(day):
             try:
                 evaluation = plan_diagnostic(state, catalog, today, seen)
             except NoCodingProblems:
                 pass
-            else:
-                evaluation.update(scheduled=True, scheduled_date=today)
-                return evaluation
-        core_ids = core_practice_ids(catalog)
+        if evaluation:
+            evaluation.update(scheduled=True, scheduled_date=today)
+            return evaluation
+        phase_one_topics = catalog.get('coding_policy', {}).get('phase_one_topics', [])
+        scheduled_ids = core_practice_ids(catalog) | {
+            slot['problem'] for slot in catalog.get('coding_optional', []) if slot['pattern_block'] in phase_one_topics}
         assigned = [row for row in state['assignments'].values()
-                    if row.get('scheduled') and not row.get('diagnostic') and row['item_id'] in core_ids
+                    if row.get('scheduled') and not row.get('diagnostic') and row['item_id'] in scheduled_ids
                     and row['item_id'] not in blocked
                     and not row.get('paused') and not row.get('skipped')
                     and not row.get('superseded') and row['date'] <= today
@@ -1739,12 +1822,15 @@ def plan(state: dict, catalog: dict, track: str, today: str,
             assigned[-1]['scheduled_date'] = today
             return assigned[-1]
         active = active_coding_assignment(state, catalog, today)
-        if active and active['item_id'] in core_ids:
+        if active and active['item_id'] in scheduled_ids:
             active.update(scheduled=True, scheduled_date=today)
             return active
         coding_selection = select_item(state, catalog, track, today, scheduled=True)
         if active and coding_selection['session_type'] != 'review':
             active['paused'] = True
+    elif track == 'coding' and next_assignment and coding_selection is None and not review_assignment and (
+            evaluation := plan_company_diagnostic(state, catalog, today, seen)):
+        return evaluation
     elif navigation_active and not review_assignment:
         active = active_coding_assignment(state, catalog, today)
         if active:
@@ -1831,11 +1917,12 @@ def plan(state: dict, catalog: dict, track: str, today: str,
 
 def render_message(assignment: dict, catalog: dict) -> str:
     if assignment['track'] == 'coding':
-        item = next(p for p in catalog['problems'] if p['id'] == assignment['item_id'])
+        item = next(p for p in coding_problem_metadata(catalog) if p['id'] == assignment['item_id'])
         slot = next((slot for slot in catalog['coding_curriculum'] + catalog.get('coding_optional', [])
                      if slot.get('problem') == item['id']), {})
         blind = assignment.get('blind')
-        drill = ('Unseen Core Diagnostic' if assignment.get('diagnostic')
+        drill = ('Company Medium Diagnostic' if assignment.get('company_checkpoint')
+                 else 'Unseen Core Diagnostic' if assignment.get('diagnostic')
                  else 'Blind Review' if blind else 'Foundation' if assignment.get('foundation')
                  else 'Core variant' if assignment.get('variant')
                  else assignment['session_type'])
@@ -1843,7 +1930,7 @@ def render_message(assignment: dict, catalog: dict) -> str:
                  if slot.get('pattern_block') and assignment['session_type'] == 'new' else '')
         guidance = '' if blind else f"{block}Pattern: {item['pattern']}\n"
         goal = '' if blind else f"🎯 Goal\n{item['goal']}\n\n"
-        intro = item.get('concept_intro') if assignment.get('foundation') and not blind else None
+        intro = item.get('concept_intro') if assignment['session_type'] == 'new' and not blind else None
         primer = f"기초 개념\n{intro}\n\n" if intro else ''
         neetcode = f"NeetCode:\n{item['neetcode_url']}\n\n" if not blind and item.get('neetcode_url') else ''
         rule = ("Keep all 35 minutes free of hints and AI for an independent score. "
@@ -1859,7 +1946,9 @@ def render_message(assignment: dict, catalog: dict) -> str:
                 "Open the problem statement and keep topic tags, editorials and videos closed.\n\n"
                 "Afterward, reply with minutes, solved independently yes/no, highest hint 0–3, "
                 "solution viewed yes/no, confidence 1–5, one lesson/mistake, "
-                "and whether you explained in English.")
+                "and whether you explained in English."
+                + (" Also report whether you tested edge cases and explained both time and space complexity."
+                   if assignment.get('company_checkpoint') else ''))
     item = next(p for p in catalog['system_design'] if p['id'] == assignment['item_id'])
     if assignment.get('completed'):
         return (f"✅ This week's system-design interview is complete: {item['name']}.\n"
@@ -1925,6 +2014,9 @@ def record_session(state: dict, catalog: dict, assignment_id: str,
             raise ValueError('Record one actual lesson/mistake.')
         if 'english_explained' in feedback and type(feedback['english_explained']) is not bool:
             raise ValueError('english_explained must be a boolean.')
+        if 'tests_and_complexity' in feedback and (
+                not assignment.get('company_checkpoint') or type(feedback['tests_and_complexity']) is not bool):
+            raise ValueError('tests_and_complexity requires a boolean for a company diagnostic.')
         related = [a for a in state['assignments'].values()
                    if a['track'] == track and a['item_id'] == assignment['item_id']
                    and a['date'] <= today and (not a['completed'] or a['id'] == assignment_id)]
@@ -1954,6 +2046,8 @@ def record_session(state: dict, catalog: dict, assignment_id: str,
         row['blind'] = True
     if assignment.get('diagnostic'):
         row['diagnostic'] = True
+    if assignment.get('company_checkpoint'):
+        row['company_checkpoint'] = assignment['company_checkpoint']
     if assignment.get('variant'):
         row['variant'] = True
     existing = next((s for s in state[track] if s['id'] == assignment_id), None)
@@ -2055,9 +2149,12 @@ def career_plan(state: dict, catalog: dict, today: str, seen: frozenset = frozen
     focus, mletask, searchtask = CAREER_FOCUS[weekday]
     diagnostic = diagnostic_day(day) and (pending_diagnostic(state, catalog, today)
                                           or diagnostic_candidates(state, catalog, today, seen))
+    company_check, _ = company_diagnostic_offer(state, catalog, today, seen)
     representative = {slot['problem'] for slot in catalog['coding_curriculum'] if slot.get('problem')}
     practiced = bool(coding_completed_ids(state, today) & core_practice_ids(catalog))
-    if diagnostic:
+    if company_check.get('available'):
+        coding_task = 'Jun에서 기업 기출 Medium을 35분 안에 힌트 없이 풀고, 경계 조건과 시간·공간 복잡도를 확인하세요.'
+    elif diagnostic:
         coding_task = 'Jun에서 처음 보는 혼합 Medium을 35분 동안 힌트 없이 풀고 영어로 설명하세요.'
     elif weekday in (1, 3, 5) or not practiced:
         coding_task = 'Jun의 현재 Core 과제를 35분 동안 풀고 접근법과 복잡도를 영어로 설명하세요.'
@@ -2110,6 +2207,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     follow_up.add_argument('--blind', action='store_true', help='open a review with its pattern hidden')
     follow_up.add_argument('--scheduled', action='store_true', help='open the scheduled Core practice')
     follow_up.add_argument('--diagnostic', action='store_true', help='open an unseen Core Medium diagnostic')
+    follow_up.add_argument('--company-diagnostic', action='store_true',
+                           help='open the company Medium earned by completing practice sets')
     select.add_argument('--format', choices=('text', 'json'), default='text')
     sub.add_parser('coding-navigation')
     sub.add_parser('refresh-coding-review-dates', help='apply the level-three hint rule to pending legacy reviews')
@@ -2164,6 +2263,7 @@ def parse_args(argv=None) -> argparse.Namespace:
             log.add_argument('--solution-viewed', required=True, choices=('yes', 'no'))
             log.add_argument('--lesson', required=True)
             log.add_argument('--english-explained', choices=('yes', 'no'), default=argparse.SUPPRESS)
+            log.add_argument('--tests-and-complexity', choices=('yes', 'no'), default=argparse.SUPPRESS)
         else:
             for dimension in DIMENSIONS:
                 log.add_argument('--' + dimension.replace('_', '-') + '-score', required=True, type=int)
@@ -2203,7 +2303,7 @@ def main(argv=None) -> int:
             company_write = args.command in ('import-company-evidence', 'coding-priority-weights',
                                              'import-company-export', 'scan-company-exports', 'company-settings')
             company_read = (args.command in ('coding-navigation', 'coding-topic', 'coding-skip',
-                                            'company-evidence-status', 'weekly')
+                                            'company-evidence-status', 'weekly', 'career-plan')
                             or args.command == 'company-top' or args.command == 'plan' and args.track == 'coding')
             if company_write:
                 company_lock = stack.enter_context(company_path.with_suffix('.lock').open('a'))
@@ -2310,10 +2410,15 @@ def main(argv=None) -> int:
                 output = json.dumps(result, indent=2, ensure_ascii=False)
             elif args.command == 'plan':
                 seen = seen_leetcode_problems(path.with_name('leetcode_history.json'))
-                if args.diagnostic:
+                if args.diagnostic or args.company_diagnostic:
                     if args.track != 'coding':
                         raise ValueError('Unseen diagnostics require the coding track.')
-                    result = plan_diagnostic(state, catalog, args.date, seen)
+                    if args.company_diagnostic:
+                        result = plan_company_diagnostic(state, catalog, args.date, seen)
+                        if result is None:
+                            raise NoCodingProblems('지금 열 수 있는 기업 기출 진단이 없습니다.')
+                    else:
+                        result = plan_diagnostic(state, catalog, args.date, seen)
                 else:
                     result = plan(state, catalog, args.track, args.date, args.next_assignment,
                                   args.review_assignment or args.blind,
@@ -2337,7 +2442,8 @@ def main(argv=None) -> int:
                     state, catalog, args.date, args.command.removeprefix('coding-'),
                     args.expected_assignment or None,
                     assignment_id=getattr(args, 'assignment', None),
-                    topic=getattr(args, 'topic', None), problem=getattr(args, 'problem', None))
+                    topic=getattr(args, 'topic', None), problem=getattr(args, 'problem', None),
+                    seen=seen_leetcode_problems(path.with_name('leetcode_history.json')))
                 output = json.dumps(result, indent=2, ensure_ascii=False)
             elif args.command in ('hint', 'solution'):
                 if state['assignments'][args.assignment]['item_id'] in archived_coding_ids(catalog):
@@ -2350,8 +2456,9 @@ def main(argv=None) -> int:
                     raise ValueError('Assignment does not match the requested track.')
                 feedback = {k: v for k, v in vars(args).items() if k in (
                     'duration', 'confidence', 'independent', 'hint_level', 'solution_viewed',
-                    'english_explained', 'lesson', 'next_improvement', *(d + '_score' for d in DIMENSIONS))}
-                for key in ('independent', 'solution_viewed', 'english_explained'):
+                    'english_explained', 'tests_and_complexity', 'lesson',
+                    'next_improvement', *(d + '_score' for d in DIMENSIONS))}
+                for key in ('independent', 'solution_viewed', 'english_explained', 'tests_and_complexity'):
                     if key in feedback:
                         feedback[key] = feedback[key] == 'yes'
                 result = record_session(state, catalog, args.assignment, args.date, feedback)

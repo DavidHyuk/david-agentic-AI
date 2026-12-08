@@ -467,6 +467,8 @@ class Observatory:
             catalog = read_json(self.catalog_path(), {})
             items = {p['id']: p for p in catalog.get(
                 'problems' if track == 'coding' else 'system_design', [])}
+            if track == 'coding':
+                items.update({p['id']: p for p in catalog.get('coding_company_practice', [])})
             if track == 'system_design':
                 items = {
                     item_id: {key: value for key, value in item.items()
@@ -1254,9 +1256,9 @@ class Observatory:
                     '--catalog', str(self.catalog_path()), '--date', today]
             if action == 'plan':
                 mode = body.get('mode', 'next')
-                if (mode not in ('next', 'review', 'blind', 'diagnostic')
-                        or (mode in ('blind', 'diagnostic') and track != 'coding')):
-                    raise ValueError('새 문제, 복습, Blind Review, 처음 보는 문제 진단 중 하나를 선택하세요.')
+                if (mode not in ('next', 'review', 'blind', 'diagnostic', 'company-diagnostic')
+                        or (mode in ('blind', 'diagnostic', 'company-diagnostic') and track != 'coding')):
+                    raise ValueError('이 학습 트랙에서 사용할 수 있는 배정 방식을 선택하세요.')
                 args += ['plan', track, '--' + mode, '--format', 'json']
             else:
                 assignment = body.get('assignment')
@@ -1280,10 +1282,12 @@ class Observatory:
                             raise ValueError(f'{key}: 예 또는 아니오를 선택하세요.')
                         args += ['--' + key.replace('_', '-'), 'yes' if feedback[key] else 'no']
                     args += ['--hint-level', integer('hint_level', 3), '--lesson', self.text_field(feedback, 'lesson')]
-                    if 'english_explained' in feedback:
-                        if type(feedback['english_explained']) is not bool:
-                            raise ValueError('영어 설명 여부를 예 또는 아니오로 선택하세요.')
-                        args += ['--english-explained', 'yes' if feedback['english_explained'] else 'no']
+                    for key, label in (('english_explained', '영어 설명'),
+                                       ('tests_and_complexity', '경계 조건 테스트와 복잡도 설명')):
+                        if key in feedback:
+                            if type(feedback[key]) is not bool:
+                                raise ValueError(f'{label} 여부를 예 또는 아니오로 선택하세요.')
+                            args += ['--' + key.replace('_', '-'), 'yes' if feedback[key] else 'no']
                 else:
                     for key in ('requirements', 'architecture', 'trade_off', 'failure_mode'):
                         args += ['--' + key.replace('_', '-') + '-score', integer(key + '_score', 5)]

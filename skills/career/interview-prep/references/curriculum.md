@@ -21,7 +21,8 @@ A rotating syllabus. The skill picks ONE item per session, preferring weak/stale
 
 ## Pillar 3 — Coding
 - DS&A Core patterns in the Coding Coach catalog, time-boxed to 35 minutes.
-- Dynamic Programming is deferred. Practical Coding uses its own implementation track.
+- Dynamic Programming adds five exercises that begin with the Easy Climbing Stairs primer.
+- Practical Coding uses its own implementation track.
 - ML implementations: attention from scratch, softmax/top-k/nucleus sampling,
   a minimal data loader, k-means, logistic regression with SGD, beam search.
 - Numerical care: stability, vectorization, complexity.

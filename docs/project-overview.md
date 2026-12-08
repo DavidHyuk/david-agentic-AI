@@ -6,7 +6,7 @@ David Choi의 David 및 English Hermes profile을 버전 관리하는
 `stage_english_profile.py`는 tutor와 podcast skill을 함께 가진 English
 profile을 `~/.hermes/profiles/english`로 동기화합니다.
 
-2026년 12월 7일 Jun 유형별 문제 묶음 추가 기준으로 `pytest -q` 1,075개가 통과했습니다.
+2026년 12월 7일 Jun DP 묶음과 기업 기출 진단 추가 기준으로 `pytest -q` 1,079개가 통과했습니다.
 
 ---
 
@@ -443,7 +443,7 @@ Calendar 연동을 재개할 때까지 `morning-brief`는 등록하지 않습니
 | `chatgpt-project-sync` | 일시 중지 (재개 시 매일 03:17 LA) | 전송 없음: Silicon Valley Career 2027 아카이브·로컬 RAG 갱신 |
 | `leetcode-company-import` | 15분마다 | Jun의 로컬 Chrome Export 확인과 실제 등록·갱신 알림 |
 | `interview-prep` | 매일 07:00 LA | Interview 그룹과 Practice Room: 180분 이직 계획. 월/수/금 Staff MLE 드릴 포함 |
-| `coding-coach` | 12:10 화/목/토 | 전용 LeetCode 그룹: 35분 Core 과제와 가능한 경우 격주 토요일 처음 보는 Medium 진단 |
+| `coding-coach` | 12:10 화/목/토 | 전용 LeetCode 그룹: 35분 Core·DP 과제, 묶음 2개 완료 후 기업 기출 진단, 격주 토요일 Core 진단 |
 | `leetcode-history-sync` | 매일 06:35 | 전송 없음: 읽기 전용 Accepted 풀이 이력·Ask Leet 대화 갱신 및 요약 준비 |
 | `system-design-coach` | 12:15 일요일 | 전용 System Design 그룹: 주 1회 45분 General/ML/Agent 인터뷰 |
 | `career-rewards-daily` | 매일 21:25 | David bot: 새 Career Cash가 있을 때만 잔액·연속 달성·주간 진척 요약 |
@@ -1149,7 +1149,8 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   구성합니다. 선택·변형·복습도 Easy와 Medium으로 운영하며 기존 Hard는 기록에
   보존합니다. **Optional Curriculum**의 Intervals / Sorting,
   Prefix Sum, Linked List, Backtracking은 각각 2개이며 주제를 직접 선택해 풉니다.
-  **Deferred Curriculum**에서 Dynamic Programming은 비활성으로, Practical Coding은
+  Dynamic Programming은 Climbing Stairs부터 시작하는 5문제 묶음으로 열 수
+  있습니다. Core 대표 54개를 마치면 남은 DP를 배정합니다. Practical Coding은
   별도 실무형 트랙으로 표시합니다.
 - Tree는 Maximum Depth, Invert Binary Tree, Diameter of Binary Tree 순으로
   시작하고 Graph는 Number of Provinces, Number of Islands 순으로 시작합니다.
@@ -1161,10 +1162,16 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   배정합니다. Tree BFS는 111번의 큐 순회, 637번의 레벨별 평균, 102번의
   레벨 묶기, 199번의 응용 순서로 진행합니다. 기초 진행률은 Core 대표 문제
   진행률과 별도입니다.
-- **Jun → 커리큘럼 → 유형별 5문제**는 기존 문제 99개와 추가 연습 31개를
-  풀이 패턴이 비슷한 26개 묶음으로 보여줍니다. Tree BFS, 재귀 DFS, BST와
+- **Jun → 커리큘럼 → 유형별 5문제**는 DP 5문제를 포함한 135문제를
+  풀이 패턴이 비슷한 27개 묶음으로 보여줍니다. Tree BFS, 재귀 DFS, BST와
   고정·가변 윈도우 등의 목록에서 문제 링크, 완료 수, 복습일을 볼 수 있습니다.
   **배정 순서 · 스킵 기록**에서 기존 커리큘럼과 과제 전환 기능을 사용합니다.
+- 유형 묶음 두 개를 완료할 때마다 **오늘 학습**과 기존 코딩 배정에서
+  유형을 숨긴 **기업 기출 Medium 진단**을 엽니다. 완료한 유형에 해당하는
+  Medium 후보를 최신 6개월 Premium 목록과 대조합니다. 이미 배정한 문제와
+  저장된 Accepted 문제는 제외합니다. 익숙한 문제를 제외하면 같은 차례에서
+  다른 문제를 열 수 있습니다. 결과에는 35분 내 독립 풀이, 경계 조건
+  테스트와 시간·공간 복잡도 설명 여부가 반영됩니다.
 - Jun의 **LeetCode Premium 출제 제보**는 사용자가 Chrome Extension에서 저장한
   원본 CSV를 감지합니다. DGX Downloads와 전용 수신 폴더를 기존 David 프로필의
   `leetcode-company-import`에서 15분마다 확인합니다. 다른 PC는 Jun에서 폴더를

@@ -129,14 +129,16 @@ def test_papers_digest_requires_valid_dedicated_chat_id():
         )
 
 
-def test_scheduled_coding_stays_in_core_and_consolidates_after_coverage():
+def test_scheduled_coding_covers_dp_and_company_checkpoints_before_consolidation():
     jobs = {job["name"]: job for job in rc.load_jobs(JOBS)}
     prompt = jobs["coding-coach"]["prompt"]
 
     assert "plan coding --scheduled" in prompt
     assert "Core variants and Blind Review" in prompt
     assert "via the separate workbench Review button" in prompt
-    assert "assign Optional or Deferred" in prompt
+    assert "two completed practice sets" in prompt
+    assert "selected DP work" in prompt
+    assert "Other Optional and Deferred problems stay off this schedule" in prompt
 
 
 def test_reward_digest_is_staggered_and_never_claims_real_money_or_offers():

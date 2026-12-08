@@ -113,7 +113,8 @@ async function deskAction(body, success = "저장했습니다.") {
         const timer = localRead(key, {elapsed: 0, started: null});
         if (timer.started) localWrite(key, {elapsed: timer.elapsed + Date.now() - timer.started, started: null});
       }
-      bench.focusAssignment = previous?.diagnostic ? "" : null;
+      const following = result.result?.assignment;
+      bench.focusAssignment = following?.id || (previous?.diagnostic ? "" : null);
       if (!result.result?.assignment && !previous?.diagnostic)
         success += " 이어갈 새 문제가 없습니다. 주제 목록이나 스킵 기록에서 선택하세요.";
     }
@@ -161,6 +162,7 @@ function activeCoachAssignment(d) {
   const assignments = [...(d.pending || []), ...(d.pending_reviews || []), ...diagnostics];
   return (
     assignments.find((assignment) => assignment.id === bench.focusAssignment) ||
+    (bench.focusAssignment !== "" ? diagnostics.find((a) => a.company_checkpoint) : null) ||
     (bench.focusAssignment !== "" ? diagnostics.find((a) => a.scheduled_date === d.today) : null) ||
     (bench.focusAssignment !== "" ? d.pending_reviews?.find((a) => a.scheduled) : null) ||
     d.pending?.find((assignment) => assignment.id === d.coding_navigation?.active_assignment) ||
@@ -372,7 +374,9 @@ function codingPracticeSets(d) {
     const open = selected && (active || (group.completed_count > 0 && group.completed_count < group.problems.length));
     const due = group.problems.filter(problem => problem.review_date && problem.review_date <= d.today).length;
     const count = `${group.completed_count} / ${group.problems.length} 완료${due ? ` · 복습 ${due}개` : ""}`;
-    return `<details class="coding-topic" data-practice-panel="set-${esc(group.id)}" ${open ? "open" : ""}><summary><b>${esc(group.name)}</b><span>${esc(count)}</span></summary><ol class="coding-problems">${group.problems.map(problemRow).join("")}</ol></details>`;
+    const start = group.startable && group.completed_count < group.problems.length
+      ? `<div class="desk-actions"><button class="outline" data-coding-topic="${esc(group.topic)}">${active || group.completed_count ? "이어서 풀기" : "이 유형 시작"}</button></div>` : "";
+    return `<details class="coding-topic" data-practice-panel="set-${esc(group.id)}" ${open ? "open" : ""}><summary><b>${esc(group.name)}</b><span>${esc(count)}</span></summary><ol class="coding-problems">${group.problems.map(problemRow).join("")}</ol>${start}</details>`;
   };
   const families = topics.map(topic => {
     const sets = nav.practice_sets.filter(group => group.topic === topic.name);
@@ -388,6 +392,18 @@ function codingReviewButtons(d) {
   const diagnostic = d.coding_navigation?.diagnostic_available;
   return (review ? '<button id="desk-review" class="outline">복습하기</button><button id="desk-blind" class="outline">Blind Review</button>' : "")
     + (diagnostic ? '<button id="desk-diagnostic" class="outline">처음 보는 문제 진단</button>' : "");
+}
+function companyDiagnosticCard(d) {
+  const check = d.coding_navigation?.company_diagnostic;
+  if (!check?.next_at && !check?.attempted) return "";
+  const progress = check.next_at
+    ? (check.due ? (check.available ? "새 기업 기출을 풀 수 있어요." : "완료한 유형의 미풀이 기출을 기다리고 있어요.")
+      : `묶음 ${Number(check.completed_sets)}개 완료 · 다음 진단은 ${Number(check.next_at)}개 완료 후`)
+    : "묶음별 진단 완료";
+  const action = check.available
+    ? `<div class="desk-actions"><button id="desk-company-diagnostic" class="primary">${check.pending ? "진단 이어서 풀기" : "35분 진단 시작"}</button></div>` : "";
+  const results = check.attempted ? `<p>기준 충족 ${Number(check.passed)} / ${Number(check.attempted)}회</p>` : "";
+  return `<article class="desk-card"><h2>기업 기출 Medium 진단</h2><p>${progress}</p>${results}${action}</article>`;
 }
 const priorityLabels = {
   frequency_recency: "최근 출제 빈도",
@@ -676,6 +692,7 @@ function codingFeedback(assignment) {
       ${selectField(assignment.diagnostic ? "힌트·AI 없이 풀었나요?" : "독립적으로 풀었나요?", "independent", yesNo)}
       ${selectField("정답·해설을 봤나요?", "solution_viewed", yesNo)}
       ${selectField("사용한 힌트 단계", "hint_level", [0, 1, 2, 3].map(n => [n, String(n)]))}
+      ${assignment.company_checkpoint ? selectField("경계 조건을 테스트하고 시간·공간 복잡도를 설명했나요?", "tests_and_complexity", yesNo) : ""}
       <label class="desk-field">영어로 설명했나요?<select name="english_explained"><option value="">기록 안 함</option><option value="true">예</option><option value="false">아니오</option></select></label>
     </div><label class="desk-field">배운 점 또는 실수<textarea name="lesson" required maxlength="16000" rows="2"></textarea></label>
     <button class="primary">결과 저장</button></form></details>`;
@@ -688,11 +705,14 @@ function codingStudyDesk(d, a) {
   }
   const {item, blind, diagnostic} = a;
   const review = a.session_type === "review";
-  const mode = blind ? "Blind Review" : diagnostic ? "처음 보는 Medium 진단" : review ? "복습"
+  const mode = a.company_checkpoint ? "기업 기출 Medium 진단"
+    : diagnostic ? "처음 보는 Medium 진단" : blind ? "Blind Review" : review ? "복습"
     : a.foundation ? "기초 연습" : a.variant ? "핵심 변형" : "현재 문제";
   const practice = review || diagnostic ? "" : codingReviewButtons(d);
-  const intro = a.foundation && !review && !blind && !diagnostic && item.concept_intro;
-  const guidance = blind || diagnostic ? "35분 안에 힌트 없이 풀고, 접근법과 복잡도를 영어로 설명해 보세요." : "접근법, 경계 조건, 시간·공간 복잡도를 영어로 설명해 보세요.";
+  const intro = !review && !blind && !diagnostic && item.concept_intro;
+  const guidance = a.company_checkpoint
+    ? "35분 안에 힌트나 AI 없이 구현하고 경계 조건을 테스트하세요. 접근법과 시간·공간 복잡도를 영어로 설명해 보세요."
+    : blind || diagnostic ? "35분 안에 힌트 없이 풀고, 접근법과 복잡도를 영어로 설명해 보세요." : "접근법, 경계 조건, 시간·공간 복잡도를 영어로 설명해 보세요.";
   const metadata = [...(blind ? [] : [item.difficulty, item.pattern]), "목표 35분",
     a.hint_level > 0 ? `힌트 ${Number(a.hint_level)}/3` : ""].filter(Boolean).join(" · ");
   return `<article class="desk-card jun-session">
@@ -716,7 +736,7 @@ function junDesk(d, accountSettings = "") {
   const practice = codingPracticeSets(d);
   const curriculum = codingNavigationCard(d) || '<article class="desk-card"><p>커리큘럼을 불러올 수 없어요.</p></article>';
   const views = {
-    study: codingStudyDesk(d, assignment),
+    study: companyDiagnosticCard(d) + codingStudyDesk(d, assignment),
     curriculum: practice
       ? practice + `<details class="desk-help jun-assignment-order"><summary>배정 순서 · 스킵 기록</summary>${curriculum}</details>`
       : curriculum,
@@ -1076,6 +1096,9 @@ function renderWorkbench(d) {
   if ($("desk-diagnostic"))
     $("desk-diagnostic").onclick = () =>
       deskAction({ action: "plan", track: "coding", mode: "diagnostic" }, "처음 보는 문제 진단을 열었습니다.");
+  if ($("desk-company-diagnostic"))
+    $("desk-company-diagnostic").onclick = () =>
+      deskAction({ action: "plan", track: "coding", mode: "company-diagnostic" }, "기업 기출 Medium 진단을 열었습니다.");
   if ($("desk-current"))
     $("desk-current").onclick = () => {
       bench.focusAssignment = "";
@@ -1224,7 +1247,7 @@ function wireCoach(d) {
       if (k === "english_explained" && !v) continue;
       feedback[k] = ["lesson", "next_improvement"].includes(k)
         ? v
-        : ["independent", "solution_viewed", "english_explained"].includes(k)
+        : ["independent", "solution_viewed", "english_explained", "tests_and_complexity"].includes(k)
           ? v === "true"
           : Number(v);
     }

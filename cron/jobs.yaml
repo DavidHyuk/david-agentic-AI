@@ -97,18 +97,19 @@ jobs:
       when it exists, then run python3 ~/.hermes/scripts/interview_progress.py plan coding --scheduled
       and send the actual study message it returns. Use its concrete problem,
       35-minute target, and canonical LeetCode link, with NeetCode when provided.
-      For a Foundation assignment, include the returned concept and example
+      Whenever a concept introduction is supplied, include it and its example
       before the problem link so David can learn the technique before starting.
       Use Easy for introductions and Medium for main practice. Keep archived
       problems out of assignments, diagnostics and review.
       The helper uses confirmed local Companies observations when available.
       Treat them as user reports and keep bulk evidence in Jun.
-      During representative coverage, stay in the current Core block. Preserve
-      any weak-due suggestion via the separate workbench Review button. After the 54
-      representatives, keep scheduling Core variants and Blind Review. Never
-      assign Optional or Deferred problems on this schedule. Every other Saturday
-      starting December 5, use the unseen Medium diagnostic when the helper
-      returns one. For a Blind Review or diagnostic, preserve the statement
+      Follow the helper when it schedules a 35-minute company diagnostic after
+      two completed practice sets or when it continues selected DP work. Preserve
+      any weak-due suggestion via the separate workbench Review button. After
+      the 54 representatives and DP practice, keep scheduling Core variants
+      and Blind Review. Other Optional and Deferred problems stay off this schedule.
+      Every other Saturday starting December 5, use the unseen Medium diagnostic
+      when the helper returns one. For a Blind Review or diagnostic, preserve the statement
       link and omit pattern, goal, and solution resources. Ask for English
       explanation while coding and follow the returned independence rule.
       Offer staged hints only on request, never a solution first. Do not log a
