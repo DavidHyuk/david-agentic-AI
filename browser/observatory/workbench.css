@@ -4,6 +4,22 @@
   gap: 8px;
   margin-top: 14px;
 }
+.coding-practice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: 8px;
+  margin-top: 12px;
+}
+.coding-practice-grid .coding-problems {
+  padding-left: 0;
+}
+.jun-assignment-order {
+  margin-top: 16px;
+}
+.jun-assignment-order > summary {
+  margin-bottom: 8px;
+}
 .coding-topic,
 .coding-skip-history {
   border: 1px solid var(--line);

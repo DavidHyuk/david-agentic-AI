@@ -3,6 +3,16 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.64.0 — 2026-12-07 (minor: organize Jun practice by technique)
+
+- Display 26 five-problem sets under Jun's curriculum tab, covering all 99
+  existing coding exercises and 31 supplemental practice links. Separate Tree
+  BFS, recursive DFS, BST, and other solution patterns so David can review a
+  technique at a time.
+- Show completed problems and saved review dates inside each set. Keep the
+  original curriculum controls in a disclosure and preserve assignment order,
+  review scheduling, and learning records.
+
 ## v1.63.2 — 2026-12-06 (patch: teach queue traversal before level boundaries)
 
 - Sequence Tree BFS as Minimum Depth, Average of Levels, Level Order

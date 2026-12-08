@@ -6,7 +6,7 @@ David Choi의 David 및 English Hermes profile을 버전 관리하는
 `stage_english_profile.py`는 tutor와 podcast skill을 함께 가진 English
 profile을 `~/.hermes/profiles/english`로 동기화합니다.
 
-2026년 12월 6일 Tree BFS 기초 순서 변경 기준으로 `pytest -q` 1,073개가 통과했습니다.
+2026년 12월 7일 Jun 유형별 문제 묶음 추가 기준으로 `pytest -q` 1,075개가 통과했습니다.
 
 ---
 
@@ -1161,6 +1161,10 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   배정합니다. Tree BFS는 111번의 큐 순회, 637번의 레벨별 평균, 102번의
   레벨 묶기, 199번의 응용 순서로 진행합니다. 기초 진행률은 Core 대표 문제
   진행률과 별도입니다.
+- **Jun → 커리큘럼 → 유형별 5문제**는 기존 문제 99개와 추가 연습 31개를
+  풀이 패턴이 비슷한 26개 묶음으로 보여줍니다. Tree BFS, 재귀 DFS, BST와
+  고정·가변 윈도우 등의 목록에서 문제 링크, 완료 수, 복습일을 볼 수 있습니다.
+  **배정 순서 · 스킵 기록**에서 기존 커리큘럼과 과제 전환 기능을 사용합니다.
 - Jun의 **LeetCode Premium 출제 제보**는 사용자가 Chrome Extension에서 저장한
   원본 CSV를 감지합니다. DGX Downloads와 전용 수신 폴더를 기존 David 프로필의
   `leetcode-company-import`에서 15분마다 확인합니다. 다른 PC는 Jun에서 폴더를

@@ -29,6 +29,8 @@ def catalog(current_catalog):
     """Exercise original planning contracts against a catalog without introductions."""
     introductions = ip.coding_foundation_ids(current_catalog)
     current_catalog.pop('coding_foundations')
+    current_catalog.pop('coding_practice_sets')
+    current_catalog.pop('coding_practice_extras')
     current_catalog['problems'] = [row for row in current_catalog['problems'] if row['id'] not in introductions]
     return current_catalog
 
@@ -1123,6 +1125,35 @@ def test_tree_foundation_holds_saved_medium_until_bfs_practice_is_complete(curre
     ip.record_session(state, catalog, second['id'], today, feedback())
     resumed = ip.plan(state, catalog, 'coding', today, next_assignment=True)
     assert resumed['id'] == medium['id'] and resumed['hint_level'] == 2 and not resumed['paused']
+
+
+def test_practice_sets_cover_the_catalog_in_fives_and_use_saved_review_dates(current_catalog):
+    catalog = current_catalog
+    groups = catalog['coding_practice_sets']
+    ids = [slug for group in groups for slug in group['problems']]
+    extra = {row['id'] for row in catalog['coding_practice_extras']}
+    assert len(groups) == 26 and all(len(group['problems']) == 5 for group in groups)
+    assert len({group['id'] for group in groups}) == len(groups)
+    assert len(set(ids)) == len(ids)
+    assert set(ids) == {row['id'] for row in catalog['problems']} | extra
+    assert not extra & ip.core_practice_ids(catalog)
+    assert {group['topic'] for group in groups} == set(
+        ip.coding_topics(catalog) + ip.coding_topics(catalog, 'coding_optional'))
+    today = '2026-12-07'
+    state = ip.empty_state()
+    state['coding'].append({'item_id': 'minimum-depth-of-binary-tree', 'date': '2026-12-06',
+                            'next_review_date': '2026-12-13', **feedback()})
+    prior = deepcopy(state)
+    data = ip.coding_navigation_snapshot(state, catalog, today, frozenset({'average-of-levels-in-binary-tree'}))
+    bfs = next(group for group in data['practice_sets'] if group['id'] == 'tree-bfs')
+    dfs = next(group for group in data['practice_sets'] if group['id'] == 'tree-dfs')
+    assert [row['leetcode_id'] for row in bfs['problems']] == [111, 637, 102, 199, 103]
+    assert [row['leetcode_id'] for row in dfs['problems']] == [144, 104, 226, 543, 1448]
+    assert bfs['completed_count'] == 2
+    assert bfs['problems'][0]['review_date'] == '2026-12-13'
+    assert bfs['problems'][1]['status'] == 'accepted'
+    assert data['core_total'] == 54 and data['core_completed'] == 0
+    assert state == prior
 
 
 def test_premium_ranks_ready_mediums_without_skipping_easy_or_mutating_history(catalog):

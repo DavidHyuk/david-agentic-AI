@@ -271,7 +271,8 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
     active = active_coding_assignment(state, catalog, today)
     if active:
         by_item[active['item_id']] = active
-    items = {row['id']: row for row in coding_problem_metadata(catalog)}
+    extras = {item['id']: item for item in catalog.get('coding_practice_extras', [])}
+    items = {row['id']: row for row in coding_problem_metadata(catalog)} | extras
     archived = archived_coding_ids(catalog)
     policy = catalog.get('coding_policy', {})
     labels = policy.get('topic_labels', {})
@@ -309,6 +310,21 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
     core = inventory('coding_curriculum')
     optional = inventory('coding_optional')
     variants = catalog.get('coding_variants', {})
+    latest = latest_sessions(state, 'coding', today)
+    practice_sets = []
+    for group in catalog.get('coding_practice_sets', []):
+        entries = []
+        for slug in group['problems']:
+            practice = problem_view(slug)
+            if practice['status'] == 'upcoming' and slug in seen:
+                practice['status'] = 'accepted'
+            kind = ('extra' if slug in extras else 'foundation' if slug in foundation_ids
+                    else 'variant' if slug in variants else None)
+            entries.append({**practice, 'leetcode_id': items[slug]['leetcode_id'], 'kind': kind,
+                            'review_date': latest.get(slug, {}).get('next_review_date')})
+        practice_sets.append({'id': group['id'], 'name': group['name'], 'topic': group['topic'],
+                              'problems': entries, 'completed_count': sum(
+                                  row['status'] in ('completed', 'accepted') for row in entries)})
     paused_variants = [{'assignment': row['id'], 'name': items[row['item_id']]['name']}
                        for row in by_item.values() if row['item_id'] in variants
                        and row.get('paused') and not row.get('skipped')]
@@ -329,7 +345,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
                                    'skipped' if row.get('skipped') else
                                    'paused' if row.get('paused') else 'active')})
     navigation = state.get('coding_navigation', {})
-    return {'topics': core, 'optional_topics': optional,
+    return {'topics': core, 'optional_topics': optional, 'practice_sets': practice_sets,
             'core_completed': core_done, 'core_total': core_total,
             'foundation_total': len(foundation_ids),
             'foundation_completed': len(completed & foundation_ids),

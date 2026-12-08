@@ -1863,6 +1863,539 @@
     "design-twitter": "Heap",
     "find-minimum-in-rotated-sorted-array": "Binary Search"
   },
+  "coding_practice_sets": [
+    {
+      "id": "hash-lookup",
+      "topic": "HashMap",
+      "name": "해시 · 조회와 빈도표",
+      "problems": [
+        "contains-duplicate",
+        "ransom-note",
+        "valid-anagram",
+        "two-sum",
+        "isomorphic-strings"
+      ]
+    },
+    {
+      "id": "hash-grouping",
+      "topic": "HashMap",
+      "name": "해시 · 묶기와 집합",
+      "problems": [
+        "group-anagrams",
+        "valid-sudoku",
+        "longest-consecutive-sequence",
+        "top-k-frequent-elements",
+        "top-k-frequent-words"
+      ]
+    },
+    {
+      "id": "two-pointers-sorted",
+      "topic": "Two Pointers",
+      "name": "투 포인터 · 양끝 좁히기",
+      "problems": [
+        "two-sum-ii-input-array-is-sorted",
+        "container-with-most-water",
+        "boats-to-save-people",
+        "3sum",
+        "3sum-closest"
+      ]
+    },
+    {
+      "id": "two-pointers-forward",
+      "topic": "Two Pointers",
+      "name": "투 포인터 · 한 방향 읽기와 쓰기",
+      "problems": [
+        "is-subsequence",
+        "remove-element",
+        "move-zeroes",
+        "remove-duplicates-from-sorted-array",
+        "merge-sorted-array"
+      ]
+    },
+    {
+      "id": "two-pointers-palindrome",
+      "topic": "Two Pointers",
+      "name": "문자열 · 팰린드롬 검증과 확장",
+      "problems": [
+        "valid-palindrome",
+        "find-first-palindromic-string-in-the-array",
+        "valid-palindrome-ii",
+        "longest-palindromic-substring",
+        "palindromic-substrings"
+      ]
+    },
+    {
+      "id": "window-fixed",
+      "topic": "Sliding Window",
+      "name": "슬라이딩 윈도우 · 고정 길이",
+      "problems": [
+        "maximum-average-subarray-i",
+        "maximum-number-of-vowels-in-a-substring-of-given-length",
+        "number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold",
+        "permutation-in-string",
+        "find-all-anagrams-in-a-string"
+      ]
+    },
+    {
+      "id": "window-variable",
+      "topic": "Sliding Window",
+      "name": "슬라이딩 윈도우 · 가변 길이",
+      "problems": [
+        "longest-substring-without-repeating-characters",
+        "longest-repeating-character-replacement",
+        "max-consecutive-ones-iii",
+        "fruit-into-baskets",
+        "minimum-size-subarray-sum"
+      ]
+    },
+    {
+      "id": "stack-lifo",
+      "topic": "Stack",
+      "name": "스택 · 최근 상태 다루기",
+      "problems": [
+        "baseball-game",
+        "valid-parentheses",
+        "min-stack",
+        "evaluate-reverse-polish-notation",
+        "decode-string"
+      ]
+    },
+    {
+      "id": "stack-monotonic",
+      "topic": "Stack",
+      "name": "단조 스택 · 비교와 후보 제거",
+      "problems": [
+        "next-greater-element-i",
+        "daily-temperatures",
+        "next-greater-element-ii",
+        "online-stock-span",
+        "car-fleet"
+      ]
+    },
+    {
+      "id": "queue-fifo",
+      "topic": "Stack",
+      "name": "큐 · FIFO와 순서 유지",
+      "problems": [
+        "number-of-recent-calls",
+        "number-of-students-unable-to-eat-lunch",
+        "implement-queue-using-stacks",
+        "implement-stack-using-queues",
+        "design-circular-queue"
+      ]
+    },
+    {
+      "id": "tree-bfs",
+      "topic": "Tree / BFS / DFS",
+      "name": "Tree · BFS 레벨 순회",
+      "problems": [
+        "minimum-depth-of-binary-tree",
+        "average-of-levels-in-binary-tree",
+        "binary-tree-level-order-traversal",
+        "binary-tree-right-side-view",
+        "binary-tree-zigzag-level-order-traversal"
+      ]
+    },
+    {
+      "id": "tree-dfs",
+      "topic": "Tree / BFS / DFS",
+      "name": "Tree · 재귀 DFS 기초",
+      "problems": [
+        "binary-tree-preorder-traversal",
+        "maximum-depth-of-binary-tree",
+        "invert-binary-tree",
+        "diameter-of-binary-tree",
+        "count-good-nodes-in-binary-tree"
+      ]
+    },
+    {
+      "id": "tree-dfs-paths",
+      "topic": "Tree / BFS / DFS",
+      "name": "Tree · 재귀 DFS 경로와 서브트리",
+      "problems": [
+        "path-sum",
+        "sum-root-to-leaf-numbers",
+        "path-sum-ii",
+        "lowest-common-ancestor-of-a-binary-tree",
+        "construct-binary-tree-from-preorder-and-inorder-traversal"
+      ]
+    },
+    {
+      "id": "tree-bst",
+      "topic": "Tree / BFS / DFS",
+      "name": "BST · 값의 순서 활용",
+      "problems": [
+        "search-in-a-binary-search-tree",
+        "range-sum-of-bst",
+        "validate-binary-search-tree",
+        "kth-smallest-element-in-a-bst",
+        "lowest-common-ancestor-of-a-binary-search-tree"
+      ]
+    },
+    {
+      "id": "graph-areas",
+      "topic": "Graph",
+      "name": "격자 그래프 · 연결 영역",
+      "problems": [
+        "flood-fill",
+        "number-of-islands",
+        "surrounded-regions",
+        "number-of-enclaves",
+        "pacific-atlantic-water-flow"
+      ]
+    },
+    {
+      "id": "graph-distance",
+      "topic": "Graph",
+      "name": "격자 BFS · 거리와 다중 시작점",
+      "problems": [
+        "nearest-exit-from-entrance-in-maze",
+        "rotting-oranges",
+        "shortest-path-in-binary-matrix",
+        "01-matrix",
+        "as-far-from-land-as-possible"
+      ]
+    },
+    {
+      "id": "graph-neighbors",
+      "topic": "Graph",
+      "name": "일반 그래프 · 인접 관계와 방문",
+      "problems": [
+        "number-of-provinces",
+        "clone-graph",
+        "is-graph-bipartite",
+        "evaluate-division",
+        "accounts-merge"
+      ]
+    },
+    {
+      "id": "graph-topological",
+      "topic": "Graph",
+      "name": "그래프 · 의존성 해소와 위상 정렬",
+      "problems": [
+        "course-schedule",
+        "course-schedule-ii",
+        "find-all-possible-recipes-from-given-supplies",
+        "find-eventual-safe-states",
+        "course-schedule-iv"
+      ]
+    },
+    {
+      "id": "heap-selection",
+      "topic": "Heap",
+      "name": "힙 · 우선순위와 상위 K개",
+      "problems": [
+        "take-gifts-from-the-richest-pile",
+        "last-stone-weight",
+        "kth-largest-element-in-a-stream",
+        "kth-largest-element-in-an-array",
+        "k-closest-points-to-origin"
+      ]
+    },
+    {
+      "id": "heap-scheduling",
+      "topic": "Heap",
+      "name": "힙 · 순서가 바뀌는 작업과 이벤트",
+      "problems": [
+        "meeting-rooms-ii",
+        "task-scheduler",
+        "reorganize-string",
+        "single-threaded-cpu",
+        "design-twitter"
+      ]
+    },
+    {
+      "id": "binary-search-position",
+      "topic": "Binary Search",
+      "name": "이분 탐색 · 위치와 회전 구간",
+      "problems": [
+        "guess-number-higher-or-lower",
+        "binary-search",
+        "search-a-2d-matrix",
+        "find-minimum-in-rotated-sorted-array",
+        "search-in-rotated-sorted-array"
+      ]
+    },
+    {
+      "id": "binary-search-boundary",
+      "topic": "Binary Search",
+      "name": "이분 탐색 · 경계값과 가능한 답",
+      "problems": [
+        "search-insert-position",
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "time-based-key-value-store",
+        "koko-eating-bananas",
+        "capacity-to-ship-packages-within-d-days"
+      ]
+    },
+    {
+      "id": "intervals",
+      "topic": "Intervals / Sorting",
+      "name": "구간 · 정렬과 겹침",
+      "problems": [
+        "meeting-rooms",
+        "merge-intervals",
+        "insert-interval",
+        "non-overlapping-intervals",
+        "interval-list-intersections"
+      ]
+    },
+    {
+      "id": "prefix-state",
+      "topic": "Prefix Sum",
+      "name": "누적 상태 · 합, 곱, 최솟값",
+      "problems": [
+        "running-sum-of-1d-array",
+        "range-sum-query-immutable",
+        "best-time-to-buy-and-sell-stock",
+        "product-of-array-except-self",
+        "subarray-sum-equals-k"
+      ]
+    },
+    {
+      "id": "linked-list",
+      "topic": "Linked List",
+      "name": "연결 리스트 · 포인터 이동과 연결",
+      "problems": [
+        "convert-binary-number-in-a-linked-list-to-integer",
+        "middle-of-the-linked-list",
+        "remove-duplicates-from-sorted-list",
+        "reverse-linked-list",
+        "merge-two-sorted-lists"
+      ]
+    },
+    {
+      "id": "backtracking",
+      "topic": "Backtracking",
+      "name": "백트래킹 · 선택과 복원",
+      "problems": [
+        "binary-tree-paths",
+        "subsets",
+        "combinations",
+        "permutations",
+        "generate-parentheses"
+      ]
+    }
+  ],
+  "coding_practice_extras": [
+    {
+      "id": "valid-sudoku",
+      "leetcode_id": 36,
+      "name": "Valid Sudoku",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/valid-sudoku/"
+    },
+    {
+      "id": "remove-element",
+      "leetcode_id": 27,
+      "name": "Remove Element",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/remove-element/"
+    },
+    {
+      "id": "remove-duplicates-from-sorted-array",
+      "leetcode_id": 26,
+      "name": "Remove Duplicates from Sorted Array",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/"
+    },
+    {
+      "id": "merge-sorted-array",
+      "leetcode_id": 88,
+      "name": "Merge Sorted Array",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/merge-sorted-array/"
+    },
+    {
+      "id": "find-first-palindromic-string-in-the-array",
+      "leetcode_id": 2108,
+      "name": "Find First Palindromic String in the Array",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/find-first-palindromic-string-in-the-array/"
+    },
+    {
+      "id": "palindromic-substrings",
+      "leetcode_id": 647,
+      "name": "Palindromic Substrings",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/palindromic-substrings/"
+    },
+    {
+      "id": "number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold",
+      "leetcode_id": 1343,
+      "name": "Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/"
+    },
+    {
+      "id": "next-greater-element-i",
+      "leetcode_id": 496,
+      "name": "Next Greater Element I",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/next-greater-element-i/"
+    },
+    {
+      "id": "online-stock-span",
+      "leetcode_id": 901,
+      "name": "Online Stock Span",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/online-stock-span/"
+    },
+    {
+      "id": "number-of-students-unable-to-eat-lunch",
+      "leetcode_id": 1700,
+      "name": "Number of Students Unable to Eat Lunch",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/number-of-students-unable-to-eat-lunch/"
+    },
+    {
+      "id": "implement-stack-using-queues",
+      "leetcode_id": 225,
+      "name": "Implement Stack using Queues",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/implement-stack-using-queues/"
+    },
+    {
+      "id": "design-circular-queue",
+      "leetcode_id": 622,
+      "name": "Design Circular Queue",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/design-circular-queue/"
+    },
+    {
+      "id": "path-sum",
+      "leetcode_id": 112,
+      "name": "Path Sum",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/path-sum/"
+    },
+    {
+      "id": "sum-root-to-leaf-numbers",
+      "leetcode_id": 129,
+      "name": "Sum Root to Leaf Numbers",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/sum-root-to-leaf-numbers/"
+    },
+    {
+      "id": "search-in-a-binary-search-tree",
+      "leetcode_id": 700,
+      "name": "Search in a Binary Search Tree",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/search-in-a-binary-search-tree/"
+    },
+    {
+      "id": "range-sum-of-bst",
+      "leetcode_id": 938,
+      "name": "Range Sum of BST",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/range-sum-of-bst/"
+    },
+    {
+      "id": "lowest-common-ancestor-of-a-binary-search-tree",
+      "leetcode_id": 235,
+      "name": "Lowest Common Ancestor of a Binary Search Tree",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/"
+    },
+    {
+      "id": "number-of-enclaves",
+      "leetcode_id": 1020,
+      "name": "Number of Enclaves",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/number-of-enclaves/"
+    },
+    {
+      "id": "nearest-exit-from-entrance-in-maze",
+      "leetcode_id": 1926,
+      "name": "Nearest Exit from Entrance in Maze",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/"
+    },
+    {
+      "id": "as-far-from-land-as-possible",
+      "leetcode_id": 1162,
+      "name": "As Far from Land as Possible",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/as-far-from-land-as-possible/"
+    },
+    {
+      "id": "find-all-possible-recipes-from-given-supplies",
+      "leetcode_id": 2115,
+      "name": "Find All Possible Recipes from Given Supplies",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/find-all-possible-recipes-from-given-supplies/"
+    },
+    {
+      "id": "find-eventual-safe-states",
+      "leetcode_id": 802,
+      "name": "Find Eventual Safe States",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/find-eventual-safe-states/"
+    },
+    {
+      "id": "course-schedule-iv",
+      "leetcode_id": 1462,
+      "name": "Course Schedule IV",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/course-schedule-iv/"
+    },
+    {
+      "id": "single-threaded-cpu",
+      "leetcode_id": 1834,
+      "name": "Single-Threaded CPU",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/single-threaded-cpu/"
+    },
+    {
+      "id": "search-insert-position",
+      "leetcode_id": 35,
+      "name": "Search Insert Position",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/search-insert-position/"
+    },
+    {
+      "id": "non-overlapping-intervals",
+      "leetcode_id": 435,
+      "name": "Non-overlapping Intervals",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/non-overlapping-intervals/"
+    },
+    {
+      "id": "interval-list-intersections",
+      "leetcode_id": 986,
+      "name": "Interval List Intersections",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/interval-list-intersections/"
+    },
+    {
+      "id": "middle-of-the-linked-list",
+      "leetcode_id": 876,
+      "name": "Middle of the Linked List",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/middle-of-the-linked-list/"
+    },
+    {
+      "id": "remove-duplicates-from-sorted-list",
+      "leetcode_id": 83,
+      "name": "Remove Duplicates from Sorted List",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/remove-duplicates-from-sorted-list/"
+    },
+    {
+      "id": "combinations",
+      "leetcode_id": 77,
+      "name": "Combinations",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/combinations/"
+    },
+    {
+      "id": "permutations",
+      "leetcode_id": 46,
+      "name": "Permutations",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/permutations/"
+    }
+  ],
   "coding_archive": [
     {
       "id": "trapping-rain-water",

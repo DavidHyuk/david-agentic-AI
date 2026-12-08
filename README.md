@@ -1061,6 +1061,12 @@ These are initial personal review weights. The review engine adjusts for time
 since practice, weaknesses, independent success, and hint dependence.
 
 Tree and Graph follow the listed order in **Jun → 커리큘럼** for new problems.
+The **유형별 5문제** view groups all 99 existing problems and 31 supplemental
+exercises into 26 sets. It splits Tree BFS, recursive DFS, and BST, and separates
+other techniques such as fixed and variable windows. Each set links to the
+problems and shows completion and saved review dates. Expand **배정 순서 ·
+스킵 기록** to use the original assignment controls.
+
 Tree starts with Maximum Depth, Invert Binary Tree, and Diameter of Binary Tree.
 Fifteen Easy foundation problems sit immediately before the Core or Optional
 problems they prepare you for. **기초 시작** opens any unfinished foundation

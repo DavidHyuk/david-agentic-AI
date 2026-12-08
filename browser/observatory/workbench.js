@@ -352,6 +352,37 @@ function codingNavigationCard(d) {
   ${navigation.paused_variants?.length ? `<details class="coding-skip-history"><summary>보관된 핵심 변형 문제</summary>${navigation.paused_variants.map(row => `<div class="coding-problem"><b>${esc(row.name)}</b><button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button></div>`).join("")}</details>` : ""}
   ${history.length ? `<details class="coding-skip-history" ${!d.pending?.length && history.some(row => row.status === "skipped") ? "open" : ""}><summary><b>스킵 기록 · ${history.length}문제</b><span>나중에 다시 풀기</span></summary>${history.map(row => `<div class="coding-problem"><div><b>${esc(row.name)}</b><small>${esc(row.topic || "")} · ${esc(row.difficulty)} · ${labels[row.status]}<br>최근 스킵 ${esc(row.skip_dates.at(-1))} · ${row.skip_dates.length}회</small></div>${!row.diagnostic && ["skipped", "paused"].includes(row.status) ? `<button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button>` : ""}</div>`).join("")}</details>` : ""}</article>`;
 }
+function codingPracticeSets(d) {
+  const nav = d.coding_navigation;
+  if (!nav?.practice_sets?.length) return "";
+  const labels = {completed: "완료", accepted: "LeetCode 완료", active: "현재 문제", paused: "이어풀기",
+    skipped: "스킵", upcoming: "미시작", blocked: "기초 완료 후"};
+  const kinds = {foundation: "기초", variant: "변형", extra: "추가 연습"};
+  const topics = [...nav.topics, ...(nav.optional_topics || [])];
+  const problemRow = (problem) => {
+    const due = problem.review_date && problem.review_date <= d.today;
+    const metadata = [problem.difficulty, kinds[problem.kind], labels[problem.status],
+      problem.review_date && (due ? `복습일 도래 · ${problem.review_date}` : `다음 복습 ${problem.review_date}`)];
+    const resume = ["paused", "skipped"].includes(problem.status) && problem.assignment;
+    const title = `${problem.leetcode_id}. ${problem.name}`;
+    return `<li class="coding-problem ${esc(problem.status)}"><div>${safeLink(`https://leetcode.com/problems/${encodeURIComponent(problem.item_id)}/`, title)}<small>${esc(metadata.filter(Boolean).join(" · "))}</small></div>${resume ? `<button class="outline" data-coding-resume="${esc(problem.assignment)}">이어풀기</button>` : ""}</li>`;
+  };
+  const renderSet = (group, selected) => {
+    const active = group.problems.some(problem => problem.status === "active");
+    const open = selected && (active || (group.completed_count > 0 && group.completed_count < group.problems.length));
+    const due = group.problems.filter(problem => problem.review_date && problem.review_date <= d.today).length;
+    const count = `${group.completed_count} / ${group.problems.length} 완료${due ? ` · 복습 ${due}개` : ""}`;
+    return `<details class="coding-topic" data-practice-panel="set-${esc(group.id)}" ${open ? "open" : ""}><summary><b>${esc(group.name)}</b><span>${esc(count)}</span></summary><ol class="coding-problems">${group.problems.map(problemRow).join("")}</ol></details>`;
+  };
+  const families = topics.map(topic => {
+    const sets = nav.practice_sets.filter(group => group.topic === topic.name);
+    if (!sets.length) return "";
+    const selected = nav.selected_topic === topic.name;
+    const title = topic.name === "Tree / BFS / DFS" ? "Tree / BST" : topic.label || topic.name;
+    return `<details class="coding-topic" data-practice-panel="topic-${esc(topic.name)}" ${selected ? "open" : ""}><summary><b>${esc(title)}</b><span>${sets.length}개 유형</span></summary><div class="coding-practice-grid">${sets.map(group => renderSet(group, selected)).join("")}</div></details>`;
+  }).join("");
+  return `<article class="desk-card"><h2>유형별 5문제</h2><div class="coding-topics">${families}</div></article>`;
+}
 function codingReviewButtons(d) {
   const review = d.coding_navigation?.review_available ?? Boolean(d.completed?.length);
   const diagnostic = d.coding_navigation?.diagnostic_available;
@@ -682,9 +713,13 @@ const junViews = {study: "오늘 학습", curriculum: "커리큘럼", records: "
 function junDesk(d, accountSettings = "") {
   const assignment = activeCoachAssignment(d);
   if (assignment?.blind) return `<div class="jun-panel">${codingStudyDesk(d, assignment)}</div>`;
+  const practice = codingPracticeSets(d);
+  const curriculum = codingNavigationCard(d) || '<article class="desk-card"><p>커리큘럼을 불러올 수 없어요.</p></article>';
   const views = {
     study: codingStudyDesk(d, assignment),
-    curriculum: codingNavigationCard(d) || '<article class="desk-card"><p>커리큘럼을 불러올 수 없어요.</p></article>',
+    curriculum: practice
+      ? practice + `<details class="desk-help jun-assignment-order"><summary>배정 순서 · 스킵 기록</summary>${curriculum}</details>`
+      : curriculum,
     records: codingReviewCard(d) + `<details class="desk-card jun-disclosure"><summary>학습 완료 기록</summary>${learningHistory(d, false)}</details>`,
     settings: premiumCompanyCard(d.coding_navigation?.premium_priority) +
       `<details class="desk-card jun-disclosure" id="jun-account"><summary>계정·연결 설정</summary>${accountSettings}</details>`,
@@ -891,6 +926,8 @@ function workbenchSidebar(d, draft, editable) {
 }
 function renderWorkbench(d) {
   const coding = d.room === "coding";
+  const practicePanels = coding ? [...document.querySelectorAll("[data-practice-panel], .jun-assignment-order")] : [];
+  const openPracticePanels = new Set(practicePanels.filter(panel => panel.open).map(panel => panel.dataset.practicePanel));
   const theo = d.room === "interview";
   const openTheoPanels = theo && new Set(Array.from(document.querySelectorAll("[data-theo-panel][open]"),
     panel => panel.dataset.theoPanel));
@@ -924,6 +961,11 @@ function renderWorkbench(d) {
   $("bench-content").innerHTML = coding ? junDesk(d, accountSettings) :
     `<div class="workbench-grid"><div class="desk-main">${accountSettings}${body}</div><aside class="desk-side">${workbenchSidebar(d, draft, editable)}</aside></div>`;
   if (coding) {
+    if (practicePanels.length) {
+      for (const panel of document.querySelectorAll("[data-practice-panel], .jun-assignment-order")) {
+        panel.open = openPracticePanels.has(panel.dataset.practicePanel);
+      }
+    }
     if (openFeedback && $("jun-feedback")?.dataset.assignment === openFeedback) $("jun-feedback").open = true;
     if (openAccount && $("jun-account")) $("jun-account").open = true;
     wireJunTabs();

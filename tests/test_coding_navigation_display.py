@@ -47,6 +47,25 @@ def test_completed_skip_history_retains_record_without_resume_button():
     assert 'data-coding-resume' not in html
 
 
+def test_five_problem_view_uses_pattern_labels_and_shows_review_dates():
+    tree = 'Tree / BFS / DFS'
+    html = render('codingPracticeSets', {'today': '2026-12-07', 'coding_navigation': {
+        'selected_topic': tree, 'topics': [{'name': tree}],
+        'practice_sets': [
+            {'id': 'tree-bfs', 'topic': tree, 'name': 'Tree · BFS 레벨 순회', 'completed_count': 1,
+             'problems': [{'item_id': 'minimum-depth-of-binary-tree', 'name': 'Minimum Depth of Binary Tree',
+                           'leetcode_id': 111, 'difficulty': 'Easy', 'kind': 'foundation',
+                           'status': 'completed', 'review_date': '2026-12-07'}]},
+            {'id': 'tree-dfs', 'topic': tree, 'name': 'Tree · 재귀 DFS 기초', 'completed_count': 0,
+             'problems': [{'item_id': 'maximum-depth-of-binary-tree', 'name': 'Maximum Depth of Binary Tree',
+                           'leetcode_id': 104, 'difficulty': 'Easy', 'status': 'upcoming'}]},
+        ]}})
+    assert '유형별 5문제' in html and 'Tree / BST' in html
+    assert 'BFS 레벨 순회' in html and '재귀 DFS 기초' in html
+    assert '복습일 도래 · 2026-12-07' in html and '복습 1개' in html
+    assert '111. Minimum Depth of Binary Tree' in html
+
+
 def test_mission_shows_skip_only_for_new_problem_and_keeps_topic_controls():
     item = {'name': 'Hard Problem', 'goal': 'Try it', 'pattern': 'Two Pointers'}
     assignment = {'id': 'coding:first', 'date': '2026-10-09', 'session_type': 'new', 'item': item}
