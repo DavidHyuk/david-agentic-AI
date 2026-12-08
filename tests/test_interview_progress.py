@@ -1163,6 +1163,26 @@ def test_practice_sets_cover_the_catalog_in_fives_and_use_saved_review_dates(cur
     assert state == prior
 
 
+def test_practice_progress_counts_each_curriculum_tier(current_catalog):
+    today = '2026-12-07'
+    state = ip.empty_state()
+    solved = ('two-sum', 'minimum-depth-of-binary-tree', 'longest-consecutive-sequence',
+              'climbing-stairs', 'merge-intervals', 'binary-search-tree-iterator')
+    state['external_coding'] = {slug: {'date': today, 'item_id': slug} for slug in solved}
+    seen = frozenset({'two-sum', 'valid-sudoku', 'rotate-list'})
+    result = ip.coding_navigation_snapshot(state, current_catalog, today, seen)
+    assert result['practice_progress'] == {
+        'overall': {'completed': 6, 'total': 135},
+        'core': {'completed': 1, 'total': 54},
+        'foundation': {'completed': 1, 'total': 15},
+        'variant': {'completed': 1, 'total': 22},
+        'dp': {'completed': 1, 'total': 5},
+        'optional': {'completed': 1, 'total': 8},
+        'extra': {'completed': 1, 'total': 31},
+    }
+    assert sum(group['completed_count'] for group in result['practice_sets']) == 6
+
+
 def test_dp_set_opens_with_a_primer_and_continues_in_order(current_catalog):
     catalog = current_catalog
     today = '2026-12-07'

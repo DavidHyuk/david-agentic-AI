@@ -944,6 +944,22 @@ function workbenchSidebar(d, draft, editable) {
   return (note ? `<article class="desk-card"><h2>작업실 노트</h2>${note}</article>` : "")
     + `<article class="desk-card"><h2>최근 기록</h2>${recent || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>${learningHistory(d)}<article class="desk-card"><h2>작업실 활동</h2>${activity || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article>`;
 }
+
+function codingProgressSummary(navigation) {
+  const progress = navigation?.practice_progress ?? {};
+  const overall = progress.overall;
+  const total = overall?.total ?? navigation?.core_total;
+  if (!total) return "";
+  const done = overall?.completed ?? navigation.core_completed;
+  const label = overall ? "전체 진행률" : "Core 진행률";
+  const breakdown = [
+    ["core", "Core"], ["foundation", "기초"], ["variant", "핵심 변형"],
+    ["dp", "DP"], ["optional", "선택 문제"], ["extra", "추가 연습"],
+  ].filter(([tier]) => progress[tier]?.total).map(([tier, title]) =>
+    `<div><dt>${title}</dt><dd>${Number(progress[tier].completed)} / ${Number(progress[tier].total)}</dd></div>`).join("");
+  return `<div class="jun-progress"><span>${label}</span><b>${Number(done)} / ${Number(total)}</b><progress aria-label="${label}" value="${Number(done)}" max="${Number(total)}"></progress></div>${breakdown ? `<dl class="jun-progress-breakdown">${breakdown}</dl>` : ""}`;
+}
+
 function renderWorkbench(d) {
   const coding = d.room === "coding";
   const practicePanels = coding ? [...document.querySelectorAll("[data-practice-panel], .jun-assignment-order")] : [];
@@ -955,19 +971,17 @@ function renderWorkbench(d) {
   const openFeedback = feedback?.open ? feedback.dataset.assignment : null;
   const openAccount = coding && $("jun-account")?.open;
   let body;
-  if (coding) {
-    const nav = d.coding_navigation;
-    const summary = $("bench-summary");
-    summary.hidden = !nav?.core_total;
-    summary.innerHTML = nav?.core_total ? `<div class="jun-progress"><span>Core 진행률</span><b>${Number(nav.core_completed)} / ${Number(nav.core_total)}</b><progress aria-label="Core 진행률" value="${Number(nav.core_completed)}" max="${Number(nav.core_total)}"></progress></div>` : "";
-  }
-  else if (d.room === "design") body = designDesk(d);
+  const summary = $("bench-summary");
+  const progress = coding ? codingProgressSummary(d.coding_navigation) : "";
+  summary.hidden = !progress;
+  summary.innerHTML = progress;
+  if (d.room === "design") body = designDesk(d);
   else if (d.room === "english") body = englishDesk(d);
   else if (d.room === "podcast") body = podcastDesk(d);
   else if (d.room === "papers") body = papersDesk(d);
   else if (d.room === "hq") body = hqDesk(d);
   else if (theo) body = theoPracticeDesk(d);
-  else
+  else if (!coding)
     body =
       '<article class="desk-card"><h2>프로필 활동</h2><p>이 독립 프로필의 대화·작업 기록을 확인할 수 있습니다.</p></article>';
   if (d.automation_paused)

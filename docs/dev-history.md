@@ -3,6 +3,11 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.65.1 — 2026-12-07 (patch: show progress across Jun's full curriculum)
+
+- Display overall progress and completion counts for each curriculum tier in
+  Jun's header. Use the same completion status as the five-problem sets.
+
 ## v1.65.0 — 2026-12-07 (minor: add DP basics and company coding diagnostics)
 
 - Add a five-problem introductory Dynamic Programming set to Jun. Start from

@@ -66,6 +66,19 @@ def test_five_problem_view_uses_pattern_labels_and_shows_review_dates():
     assert '111. Minimum Depth of Binary Tree' in html
 
 
+def test_jun_header_shows_overall_and_each_tier_including_zero_progress():
+    progress = {key: {'completed': done, 'total': total} for key, done, total in (
+        ('overall', 27, 135), ('core', 25, 54), ('foundation', 2, 15), ('variant', 0, 22),
+        ('dp', 0, 5), ('optional', 0, 8), ('extra', 0, 31))}
+    html = render('codingProgressSummary', {'practice_progress': progress})
+    assert 'aria-label="전체 진행률" value="27" max="135"' in html
+    assert '<dt>Core</dt><dd>25 / 54</dd>' in html and '<dt>기초</dt><dd>2 / 15</dd>' in html
+    for label, total in (('핵심 변형', 22), ('DP', 5), ('선택 문제', 8), ('추가 연습', 31)):
+        assert f'<dt>{label}</dt><dd>0 / {total}</dd>' in html
+    assert 'aria-label="Core 진행률" value="25" max="54"' in render(
+        'codingProgressSummary', {'core_completed': 25, 'core_total': 54})
+
+
 def test_mission_shows_skip_only_for_new_problem_and_keeps_topic_controls():
     item = {'name': 'Hard Problem', 'goal': 'Try it', 'pattern': 'Two Pointers'}
     assignment = {'id': 'coding:first', 'date': '2026-10-09', 'session_type': 'new', 'item': item}

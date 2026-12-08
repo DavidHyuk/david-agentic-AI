@@ -1074,6 +1074,10 @@ other techniques such as fixed and variable windows. Each set links to the
 problems and shows completion and saved review dates. Expand **배정 순서 ·
 스킵 기록** to use the original assignment controls.
 
+Jun's header shows progress for the full curriculum and for Core, foundations,
+Core variants, DP, optional topics, and supplemental practice. The counts match
+the completion status shown in the five-problem sets.
+
 Tree starts with Maximum Depth, Invert Binary Tree, and Diameter of Binary Tree.
 Fifteen Easy foundation problems sit immediately before the Core or Optional
 problems they prepare you for. **기초 시작** opens any unfinished foundation

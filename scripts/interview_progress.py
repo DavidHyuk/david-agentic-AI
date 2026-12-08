@@ -314,20 +314,35 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
     variants = catalog.get('coding_variants', {})
     latest = latest_sessions(state, 'coding', today)
     practice_sets = []
+    practice_progress = {}
+    optional_tiers = {problem['item_id']: 'dp' if topic['name'] == 'Dynamic Programming' else 'optional'
+                      for topic in optional for problem in topic['problems']}
+    practice_totals = Counter()
+    practice_completions = Counter()
     for group in catalog.get('coding_practice_sets', []):
         entries = []
+        group_completed = 0
         for slug in group['problems']:
             practice = problem_view(slug)
             if practice['status'] == 'upcoming' and slug in seen:
                 practice['status'] = 'accepted'
             kind = ('extra' if slug in extras else 'foundation' if slug in foundation_ids
                     else 'variant' if slug in variants else None)
+            tier = kind or optional_tiers.get(slug, 'core')
+            is_complete = practice['status'] in ('completed', 'accepted')
+            practice_totals[tier] += 1
+            practice_completions[tier] += is_complete
+            group_completed += is_complete
             entries.append({**practice, 'leetcode_id': items[slug]['leetcode_id'], 'kind': kind,
                             'review_date': latest.get(slug, {}).get('next_review_date')})
         practice_sets.append({'id': group['id'], 'name': group['name'], 'topic': group['topic'],
                               'startable': group['topic'] in policy.get('phase_one_topics', []),
-                              'problems': entries, 'completed_count': sum(
-                                  row['status'] in ('completed', 'accepted') for row in entries)})
+                              'problems': entries, 'completed_count': group_completed})
+    if practice_totals:
+        practice_progress = {tier: {'completed': practice_completions[tier], 'total': total}
+                             for tier, total in practice_totals.items()}
+        practice_progress['overall'] = {'completed': sum(practice_completions.values()),
+                                        'total': sum(practice_totals.values())}
     paused_variants = [{'assignment': row['id'], 'name': items[row['item_id']]['name']}
                        for row in by_item.values() if row['item_id'] in variants
                        and row.get('paused') and not row.get('skipped')]
@@ -350,6 +365,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
     navigation = state.get('coding_navigation', {})
     company_check, _ = company_diagnostic_offer(state, catalog, today, seen)
     return {'topics': core, 'optional_topics': optional, 'practice_sets': practice_sets,
+            'practice_progress': practice_progress,
             'core_completed': core_done, 'core_total': core_total,
             'foundation_total': len(foundation_ids),
             'foundation_completed': len(completed & foundation_ids),
