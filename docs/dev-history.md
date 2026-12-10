@@ -3,6 +3,11 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.66.1 — 2026-12-10 (patch: align LeetCode links in Jun)
+
+- Keep each curriculum row's LeetCode link on the right while long problem
+  titles wrap in the left column.
+
 ## v1.66.0 — 2026-12-09 (minor: open any Jun curriculum problem in Today)
 
 - Make curriculum titles open their exact problems in the study view. Reuse

@@ -50,15 +50,16 @@
   margin-bottom: 0;
 }
 .coding-problem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: 10px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
   font-size: 12px;
 }
+.coding-problem > :first-child { overflow-wrap: anywhere; }
+.coding-problem > :last-child:not(:first-child) { justify-self: end; }
 .coding-problem:last-child {
   border-bottom: 0;
 }
@@ -70,10 +71,10 @@
 .coding-problem.active {
   font-weight: 650;
 }
-.coding-problem-title { padding: 0; border: 0; background: transparent; color: var(--link); font: inherit; text-align: start; }
+.coding-problem-title { max-width: 100%; padding: 0; border: 0; background: transparent; color: var(--link); font: inherit; text-align: start; white-space: normal; }
 .coding-problem-title:hover { text-decoration: underline; }
 .coding-problem-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.coding-problem .coding-source-link { color: var(--muted); font-size: 11px; }
+.coding-problem .coding-source-link { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .coding-skip-history {
   margin-top: 16px;
 }
