@@ -5,15 +5,15 @@ from pathlib import Path
 import subprocess
 
 
-def render(function, data):
+def render(function, data, *arguments):
     source = Path(__file__).resolve().parents[1] / 'browser/observatory/workbench.js'
     script = '''const fs=require('fs'), vm=require('vm');
-const data=JSON.parse(fs.readFileSync(0,'utf8'));
+const arguments_=JSON.parse(fs.readFileSync(0,'utf8'));
 const context={$:()=>({}),window:{},setInterval:()=>0,
 esc:value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
 vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8'),context);
-process.stdout.write(context[process.argv[2]](data));'''
-    return subprocess.run(['node', '-e', script, str(source), function], input=json.dumps(data),
+process.stdout.write(context[process.argv[2]](...arguments_));'''
+    return subprocess.run(['node', '-e', script, str(source), function], input=json.dumps([data, *arguments]),
                           capture_output=True, text=True, check=True, timeout=10).stdout
 
 
@@ -77,11 +77,53 @@ def test_jun_header_shows_overall_and_each_tier_including_zero_progress():
         ('dp', 0, 5), ('optional', 0, 8), ('extra', 0, 46))}
     html = render('codingProgressSummary', {'practice_progress': progress})
     assert 'aria-label="전체 진행률" value="27" max="150"' in html
-    assert '<dt>Core</dt><dd>25 / 54</dd>' in html and '<dt>기초</dt><dd>2 / 15</dd>' in html
-    for label, total in (('핵심 변형', 22), ('DP', 5), ('선택 문제', 8), ('추가 연습', 46)):
-        assert f'<dt>{label}</dt><dd>0 / {total}</dd>' in html
+    for key, label, done, total in (
+            ('core', 'Core', 25, 54), ('foundation', '기초', 2, 15), ('variant', '핵심 변형', 0, 22),
+            ('dp', 'DP', 0, 5), ('optional', '선택 문제', 0, 8), ('extra', '추가 연습', 0, 46)):
+        assert f'data-coding-tier="{key}"' in html
+        assert f'>{label} <span aria-hidden="true">›</span></button></dt><dd>{done} / {total}</dd>' in html
+    assert 'data-coding-tier' not in render('codingProgressSummary', {'practice_progress': progress}, False)
     assert 'aria-label="Core 진행률" value="25" max="54"' in render(
         'codingProgressSummary', {'core_completed': 25, 'core_total': 54})
+
+
+def test_jun_curriculum_filters_by_progress_tier_and_shows_tags():
+    problems = [
+        {'item_id': 'validate-binary-search-tree', 'name': 'Validate Binary Search Tree', 'leetcode_id': 98,
+         'difficulty': 'Medium', 'tier': 'core', 'status': 'completed'},
+        {'item_id': 'lowest-common-ancestor-of-a-binary-search-tree', 'name': 'Lowest Common Ancestor',
+         'leetcode_id': 235, 'difficulty': 'Medium', 'tier': 'extra', 'status': 'upcoming'},
+    ]
+    data = {'coding_navigation': {'topics': [], 'practice_sets': [
+        {'id': 'tree-bst', 'topic': 'Tree / BFS / DFS', 'name': 'BST', 'completed_count': 1, 'problems': problems}
+    ]}}
+    all_rows = render('codingPracticeSets', data)
+    assert 'class="coding-tier-tag">Core' in all_rows and 'class="coding-tier-tag">추가 연습' in all_rows
+    extras = render('codingPracticeSets', data, 'extra')
+    assert '추가 연습 문제' in extras and 'LeetCode 링크로 골라 푸는 보충 문제' in extras
+    assert '235. Lowest Common Ancestor' in extras and '0 / 1 완료' in extras
+    assert '98. Validate Binary Search Tree' not in extras and '전체 보기' in extras
+
+
+def test_jun_explains_fixed_curriculum_order_without_disclosing_blind_evidence():
+    topic = 'Tree / BFS / DFS'
+    nav = {'fixed_order_topics': [topic], 'topics': [{
+        'name': topic, 'label': 'Tree / BST', 'problems': [
+            {'name': 'Kth Smallest Element in a BST', 'status': 'skipped'},
+            {'name': 'Path Sum II', 'status': 'active'},
+        ],
+    }]}
+    assignment = {'id': 'coding:today', 'item': {'name': 'Path Sum II'}, 'session_type': 'new',
+                  'pattern_block': topic, 'block_index': 2, 'block_size': 10,
+                  'priority': {'companies': ['Amazon', 'Google', 'Salesforce']}}
+    html = render('codingStudyDesk', {'coding_navigation': nav}, assignment)
+    assert '왜 이 문제인가요?' in html and 'Tree / BST Core 2/10 순서' in html
+    assert '(Kth Smallest Element in a BST)를 스킵해서' in html
+    assert 'Amazon, Google, Salesforce' in html
+    blind = render('codingStudyDesk', {'coding_navigation': nav},
+                   {**assignment, 'blind': True, 'diagnostic': True, 'company_checkpoint': 1})
+    assert '5문제 묶음 두 개를 마쳐' in blind
+    assert 'Tree / BST' not in blind and 'Salesforce' not in blind
 
 
 def test_mission_shows_skip_only_for_new_problem_and_keeps_topic_controls():

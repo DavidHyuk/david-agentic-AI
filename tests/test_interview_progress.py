@@ -1172,6 +1172,12 @@ def test_practice_progress_counts_each_curriculum_tier(current_catalog):
     state['external_coding'] = {slug: {'date': today, 'item_id': slug} for slug in solved}
     seen = frozenset({'two-sum', 'valid-sudoku', 'rotate-list'})
     result = ip.coding_navigation_snapshot(state, current_catalog, today, seen)
+    tiers = {row['item_id']: row['tier'] for group in result['practice_sets'] for row in group['problems']}
+    assert {slug: tiers[slug] for slug in (*solved[:-1], 'valid-sudoku')} == {
+        'two-sum': 'core', 'minimum-depth-of-binary-tree': 'foundation',
+        'longest-consecutive-sequence': 'variant', 'climbing-stairs': 'dp',
+        'merge-intervals': 'optional', 'valid-sudoku': 'extra',
+    }
     assert result['practice_progress'] == {
         'overall': {'completed': 6, 'total': 150},
         'core': {'completed': 1, 'total': 54},

@@ -1078,7 +1078,10 @@ links in each set and track completion and saved review dates there. Expand
 
 Jun's header shows progress for the full curriculum and for Core, foundations,
 Core variants, DP, optional topics, and supplemental practice. The counts match
-the completion status shown in the five-problem sets.
+the completion status shown in the five-problem sets. Click a category in the
+header to see its definition and matching tagged problems in the curriculum.
+Open **왜 이 문제인가요?** on today's assignment to see its curriculum position,
+review or diagnostic reason, and saved company evidence when available.
 
 Tree starts with Maximum Depth, Invert Binary Tree, and Diameter of Binary Tree.
 Fifteen Easy foundation problems sit immediately before the Core or Optional

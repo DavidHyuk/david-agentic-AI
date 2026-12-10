@@ -333,7 +333,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
             practice_totals[tier] += 1
             practice_completions[tier] += is_complete
             group_completed += is_complete
-            entries.append({**practice, 'leetcode_id': items[slug]['leetcode_id'], 'kind': kind,
+            entries.append({**practice, 'leetcode_id': items[slug]['leetcode_id'], 'kind': kind, 'tier': tier,
                             'review_date': latest.get(slug, {}).get('next_review_date')})
         practice_sets.append({'id': group['id'], 'name': group['name'], 'topic': group['topic'],
                               'startable': group['topic'] in policy.get('phase_one_topics', []),
@@ -366,6 +366,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
     company_check, _ = company_diagnostic_offer(state, catalog, today, seen)
     return {'topics': core, 'optional_topics': optional, 'practice_sets': practice_sets,
             'practice_progress': practice_progress,
+            'fixed_order_topics': policy.get('fixed_new_order', []),
             'core_completed': core_done, 'core_total': core_total,
             'foundation_total': len(foundation_ids),
             'foundation_completed': len(completed & foundation_ids),

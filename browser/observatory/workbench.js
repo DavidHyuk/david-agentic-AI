@@ -50,6 +50,7 @@ async function openWorkbench(room, historyMode = "push") {
   bench.data = null;
   bench.focusAssignment = null;
   bench.junView = "study";
+  bench.junTier = null;
   setWorkbenchChatOpen(false);
   $("workbench-view").classList.toggle("jun-workbench", room === "coding");
   view("workbench", historyMode, { room });
@@ -354,37 +355,54 @@ function codingNavigationCard(d) {
   ${navigation.paused_variants?.length ? `<details class="coding-skip-history"><summary>보관된 핵심 변형 문제</summary>${navigation.paused_variants.map(row => `<div class="coding-problem"><b>${esc(row.name)}</b><button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button></div>`).join("")}</details>` : ""}
   ${history.length ? `<details class="coding-skip-history" ${!d.pending?.length && history.some(row => row.status === "skipped") ? "open" : ""}><summary><b>스킵 기록 · ${history.length}문제</b><span>나중에 다시 풀기</span></summary>${history.map(row => `<div class="coding-problem"><div><b>${esc(row.name)}</b><small>${esc(row.topic || "")} · ${esc(row.difficulty)} · ${labels[row.status]}<br>최근 스킵 ${esc(row.skip_dates.at(-1))} · ${row.skip_dates.length}회</small></div>${!row.diagnostic && ["skipped", "paused"].includes(row.status) ? `<button class="outline" data-coding-resume="${esc(row.assignment)}">다시 풀기</button>` : ""}</div>`).join("")}</details>` : ""}</article>`;
 }
-function codingPracticeSets(d) {
+const codingTiers = {
+  core: {label: "Core", description: "Jun이 기본 학습으로 배정하는 유형별 대표 문제"},
+  foundation: {label: "기초", description: "새 풀이 패턴을 배우는 Easy 입문 문제"},
+  variant: {label: "핵심 변형", description: "배운 핵심 패턴을 새로운 조건에서 적용하는 문제"},
+  dp: {label: "DP", description: "상태 정의와 점화식을 배우는 동적 계획법 문제"},
+  optional: {label: "선택 문제", description: "구간, 누적합, 연결 리스트, 백트래킹에서 직접 골라 푸는 문제"},
+  extra: {label: "추가 연습", description: "유형별 묶음에서 LeetCode 링크로 골라 푸는 보충 문제"},
+};
+
+function codingPracticeSets(d, tier = null) {
   const nav = d.coding_navigation;
   if (!nav?.practice_sets?.length) return "";
+  const filter = codingTiers[tier];
+  const groups = filter ? nav.practice_sets.map(group => {
+    const problems = group.problems.filter(problem => problem.tier === tier);
+    const completed_count = problems.filter(problem => ["completed", "accepted"].includes(problem.status)).length;
+    return {...group, problems, completed_count};
+  }).filter(group => group.problems.length) : nav.practice_sets;
   const labels = {completed: "완료", accepted: "LeetCode 완료", active: "현재 문제", paused: "이어풀기",
     skipped: "스킵", upcoming: "미시작", blocked: "기초 완료 후"};
-  const kinds = {foundation: "기초", variant: "변형", extra: "추가 연습"};
   const topicLabels = new Map([...nav.topics, ...(nav.optional_topics || [])].map(topic => [topic.name, topic.label]));
   const problemRow = (problem) => {
     const due = problem.review_date && problem.review_date <= d.today;
-    const metadata = [problem.difficulty, kinds[problem.kind], labels[problem.status],
+    const category = codingTiers[problem.tier ?? problem.kind];
+    const tag = category ? `<span class="coding-tier-tag">${esc(category.label)}</span>` : "";
+    const metadata = [problem.difficulty, labels[problem.status],
       problem.review_date && (due ? `복습일 도래 · ${problem.review_date}` : `다음 복습 ${problem.review_date}`)];
     const resume = ["paused", "skipped"].includes(problem.status) && problem.assignment;
     const title = `${problem.leetcode_id}. ${problem.name}`;
-    return `<li class="coding-problem ${esc(problem.status)}"><div>${safeLink(`https://leetcode.com/problems/${encodeURIComponent(problem.item_id)}/`, title)}<small>${esc(metadata.filter(Boolean).join(" · "))}</small></div>${resume ? `<button class="outline" data-coding-resume="${esc(problem.assignment)}">이어풀기</button>` : ""}</li>`;
+    return `<li class="coding-problem ${esc(problem.status)}"><div>${safeLink(`https://leetcode.com/problems/${encodeURIComponent(problem.item_id)}/`, title)}<small>${tag}${esc(metadata.filter(Boolean).join(" · "))}</small></div>${resume ? `<button class="outline" data-coding-resume="${esc(problem.assignment)}">이어풀기</button>` : ""}</li>`;
   };
   const renderSet = (group, selected) => {
     const active = group.problems.some(problem => problem.status === "active");
-    const open = selected && (active || (group.completed_count > 0 && group.completed_count < group.problems.length));
+    const open = filter || selected && (active || (group.completed_count > 0 && group.completed_count < group.problems.length));
     const due = group.problems.filter(problem => problem.review_date && problem.review_date <= d.today).length;
     const count = `${group.completed_count} / ${group.problems.length} 완료${due ? ` · 복습 ${due}개` : ""}`;
     const start = group.startable && group.completed_count < group.problems.length
       ? `<div class="desk-actions"><button class="outline" data-coding-topic="${esc(group.topic)}">${active || group.completed_count ? "이어서 풀기" : "이 유형 시작"}</button></div>` : "";
     return `<details class="coding-topic" data-practice-panel="set-${esc(group.id)}" ${open ? "open" : ""}><summary><b>${esc(group.name)}</b><span>${esc(count)}</span></summary><ol class="coding-problems">${group.problems.map(problemRow).join("")}</ol>${start}</details>`;
   };
-  const families = [...new Set(nav.practice_sets.map(group => group.topic))].map(topic => {
-    const sets = nav.practice_sets.filter(group => group.topic === topic);
+  const families = [...new Set(groups.map(group => group.topic))].map(topic => {
+    const sets = groups.filter(group => group.topic === topic);
     const selected = nav.selected_topic === topic;
     const title = topic === "Tree / BFS / DFS" ? "Tree / BST" : topicLabels.get(topic) || topic;
-    return `<details class="coding-topic" data-practice-panel="topic-${esc(topic)}" ${selected ? "open" : ""}><summary><b>${esc(title)}</b><span>${sets.length}개 유형</span></summary><div class="coding-practice-grid">${sets.map(group => renderSet(group, selected)).join("")}</div></details>`;
+    return `<details class="coding-topic" data-practice-panel="topic-${esc(topic)}" ${filter || selected ? "open" : ""}><summary><b>${esc(title)}</b><span>${sets.length}개 유형</span></summary><div class="coding-practice-grid">${sets.map(group => renderSet(group, selected)).join("")}</div></details>`;
   }).join("");
-  return `<article class="desk-card"><h2>유형별 5문제</h2><div class="coding-topics">${families}</div></article>`;
+  const heading = filter ? `<div class="coding-filter-heading"><div><h2>${esc(filter.label)} 문제</h2><p class="muted">${esc(filter.description)}</p></div><button class="outline" data-coding-tier="">전체 보기</button></div>` : "<h2>유형별 5문제</h2>";
+  return `<article class="desk-card">${heading}<div class="coding-topics">${families}</div></article>`;
 }
 function codingReviewButtons(d) {
   const review = d.coding_navigation?.review_available ?? Boolean(d.completed?.length);
@@ -697,6 +715,37 @@ function codingFeedback(assignment) {
     <button class="primary">결과 저장</button></form></details>`;
 }
 
+function codingAssignmentReason(navigation, assignment) {
+  const {blind, diagnostic, foundation, pattern_block: block, reason} = assignment;
+  const topic = navigation?.topics?.find(entry => entry.name === block);
+  const fixedOrder = navigation?.fixed_order_topics?.includes(block);
+  let explanation = "이어갈 수 있는 미완료 학습 과제예요.";
+  if (assignment.company_checkpoint) {
+    explanation = "5문제 묶음 두 개를 마쳐 기업 기출 Medium 진단이 열렸어요.";
+  } else if (diagnostic) {
+    explanation = "익힌 풀이를 처음 보는 Medium에서도 적용할 수 있는지 확인하는 진단이에요.";
+  } else if (assignment.session_type === "review") {
+    explanation = "복습일과 이전 풀이의 독립 해결 여부, 힌트 사용을 바탕으로 골랐어요.";
+  } else if (!blind && foundation) {
+    explanation = "이 유형의 첫 연습에 필요한 개념을 익히는 기초 문제예요.";
+  } else if (!blind && reason === "prerequisite practice") {
+    explanation = "다음 대표 문제에 필요한 선행 연습이에요.";
+  } else if (!blind && fixedOrder && assignment.block_index) {
+    const previous = topic?.problems?.[assignment.block_index - 2];
+    const next = previous?.status === "skipped" ? `앞 문제(${previous.name})를 스킵해서 넘어왔어요.` : "이 주제의 다음 미완료 문제예요.";
+    explanation = `${topic?.label || block} Core ${assignment.block_index}/${assignment.block_size} 순서예요. ${next}`;
+  } else if (!blind && assignment.priority) {
+    explanation = "배정 가능한 후보에 최근 기업 기출, 여러 기업에서의 등장, 패턴 대표성, 내 풀이 기록과 난이도를 반영했어요.";
+  } else if (!blind && assignment.variant) {
+    explanation = "학습한 핵심 패턴을 다른 조건에 적용해 보는 변형 문제예요.";
+  } else if (!blind && block) {
+    explanation = `${topic?.label || block}의 다음 커리큘럼 문제예요.`;
+  }
+  const companies = blind ? [] : assignment.priority?.companies || [];
+  const evidence = companies.length ? `<p class="muted">저장된 기출 목록에 포함된 기업 · ${esc(companies.join(", "))}</p>` : "";
+  return `<details class="desk-help"><summary>왜 이 문제인가요?</summary><p>${esc(explanation)}</p>${evidence}</details>`;
+}
+
 function codingStudyDesk(d, a) {
   if (!a) {
     const practice = d.catalog_available ? codingReviewButtons(d) : "";
@@ -721,6 +770,7 @@ function codingStudyDesk(d, a) {
     ${intro ? `<p class="jun-guidance">${esc(intro)}</p>` : ""}
     <div class="desk-actions jun-start">${safeLink(item.leetcode_url, "LeetCode 문제 열기", "primary")}${studyTimer(true)}</div>
     <p class="muted jun-guidance">${guidance}</p>
+    ${codingAssignmentReason(d.coding_navigation, a)}
     ${!blind && (item.goal || item.neetcode_url) ? `<details class="desk-help"><summary>문제 정보·참고 링크</summary>${item.goal ? `<p>${esc(item.goal)}</p>` : ""}${safeLink(item.neetcode_url, "NeetCode 문제")}</details>` : ""}
     ${diagnostic || !review ? `<button id="desk-skip" class="text-button">${diagnostic ? "이미 본 문제 · 제외" : "잠시 스킵 · 다음 문제"}</button>` : ""}
     ${review || diagnostic ? '<button id="desk-current" class="text-button">최신 문제로 돌아가기</button>' : ""}
@@ -732,7 +782,7 @@ const junViews = {study: "오늘 학습", curriculum: "커리큘럼", records: "
 function junDesk(d, accountSettings = "") {
   const assignment = activeCoachAssignment(d);
   if (assignment?.blind) return `<div class="jun-panel">${codingStudyDesk(d, assignment)}</div>`;
-  const practice = codingPracticeSets(d);
+  const practice = codingPracticeSets(d, bench.junTier);
   const curriculum = codingNavigationCard(d) || '<article class="desk-card"><p>커리큘럼을 불러올 수 없어요.</p></article>';
   const views = {
     study: companyDiagnosticCard(d) + codingStudyDesk(d, assignment),
@@ -944,24 +994,25 @@ function workbenchSidebar(d, draft, editable) {
     + `<article class="desk-card"><h2>최근 기록</h2>${recent || '<p class="muted">저장된 세션이 없습니다.</p>'}</article>${learningHistory(d)}<article class="desk-card"><h2>작업실 활동</h2>${activity || '<p class="muted">노트와 읽기 목록 변경이 여기에 남습니다.</p>'}</article>`;
 }
 
-function codingProgressSummary(navigation) {
+function codingProgressSummary(navigation, filterable = true) {
   const progress = navigation?.practice_progress ?? {};
   const overall = progress.overall;
   const total = overall?.total ?? navigation?.core_total;
   if (!total) return "";
   const done = overall?.completed ?? navigation.core_completed;
   const label = overall ? "전체 진행률" : "Core 진행률";
-  const breakdown = [
-    ["core", "Core"], ["foundation", "기초"], ["variant", "핵심 변형"],
-    ["dp", "DP"], ["optional", "선택 문제"], ["extra", "추가 연습"],
-  ].filter(([tier]) => progress[tier]?.total).map(([tier, title]) =>
-    `<div><dt>${title}</dt><dd>${Number(progress[tier].completed)} / ${Number(progress[tier].total)}</dd></div>`).join("");
+  const breakdown = Object.entries(codingTiers).filter(([tier]) => progress[tier]?.total)
+    .map(([tier, {label: title, description}]) => {
+      const name = filterable
+        ? `<button type="button" data-coding-tier="${tier}" aria-controls="jun-panel-curriculum" aria-pressed="${bench.junTier === tier}" title="${esc(description)}">${esc(title)} <span aria-hidden="true">›</span></button>` : esc(title);
+      return `<div><dt>${name}</dt><dd>${Number(progress[tier].completed)} / ${Number(progress[tier].total)}</dd></div>`;
+    }).join("");
   return `<div class="jun-progress"><span>${label}</span><b>${Number(done)} / ${Number(total)}</b><progress aria-label="${label}" value="${Number(done)}" max="${Number(total)}"></progress></div>${breakdown ? `<dl class="jun-progress-breakdown">${breakdown}</dl>` : ""}`;
 }
 
-function renderWorkbench(d) {
+function renderWorkbench(d, preservePracticePanels = true) {
   const coding = d.room === "coding";
-  const practicePanels = coding ? [...document.querySelectorAll("[data-practice-panel], .jun-assignment-order")] : [];
+  const practicePanels = coding && preservePracticePanels ? [...document.querySelectorAll("[data-practice-panel], .jun-assignment-order")] : [];
   const openPracticePanels = new Set(practicePanels.filter(panel => panel.open).map(panel => panel.dataset.practicePanel));
   const theo = d.room === "interview";
   const openTheoPanels = theo && new Set(Array.from(document.querySelectorAll("[data-theo-panel][open]"),
@@ -971,7 +1022,7 @@ function renderWorkbench(d) {
   const openAccount = coding && $("jun-account")?.open;
   let body;
   const summary = $("bench-summary");
-  const progress = coding ? codingProgressSummary(d.coding_navigation) : "";
+  const progress = coding ? codingProgressSummary(d.coding_navigation, !activeCoachAssignment(d)?.blind) : "";
   summary.hidden = !progress;
   summary.innerHTML = progress;
   if (d.room === "design") body = designDesk(d);
@@ -1002,6 +1053,14 @@ function renderWorkbench(d) {
     if (openFeedback && $("jun-feedback")?.dataset.assignment === openFeedback) $("jun-feedback").open = true;
     if (openAccount && $("jun-account")) $("jun-account").open = true;
     wireJunTabs();
+    for (const button of document.querySelectorAll("[data-coding-tier]")) {
+      button.onclick = () => {
+        bench.junTier = button.dataset.codingTier || null;
+        bench.junView = "curriculum";
+        renderWorkbench(d, false);
+        $("jun-panel-curriculum").focus();
+      };
+    }
   }
   if (openTheoPanels?.size) {
     for (const panel of document.querySelectorAll("[data-theo-panel]")) {

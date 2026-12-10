@@ -3,6 +3,14 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.65.4 — 2026-12-09 (patch: explain Jun problem types and assignments)
+
+- Label each problem with its curriculum category and link the progress
+  breakdown to filtered problem lists with short definitions.
+- Explain the current assignment's curriculum order, recent skip, review
+  trigger, or diagnostic milestone. Show saved company matches when available
+  and preserve the blind session's hidden topic.
+
 ## v1.65.3 — 2026-12-09 (patch: refresh Jun progress in the same request)
 
 - Refresh the LeetCode account snapshot before computing Jun's curriculum
