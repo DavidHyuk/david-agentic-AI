@@ -1982,6 +1982,42 @@
       ]
     },
     {
+      "id": "hash-state",
+      "topic": "HashMap",
+      "name": "해시 · 빈도, 인덱스와 누적 상태",
+      "problems": [
+        "first-unique-character-in-a-string",
+        "contains-duplicate-ii",
+        "contiguous-array",
+        "subarray-sums-divisible-by-k",
+        "insert-delete-getrandom-o1"
+      ]
+    },
+    {
+      "id": "array-matrix",
+      "topic": "Array / Matrix",
+      "name": "2D 배열 · 순회와 제자리 변경",
+      "problems": [
+        "transpose-matrix",
+        "shift-2d-grid",
+        "spiral-matrix",
+        "rotate-image",
+        "set-matrix-zeroes"
+      ]
+    },
+    {
+      "id": "string-boundaries",
+      "topic": "String / Parsing",
+      "name": "문자열 · 인덱스와 경계",
+      "problems": [
+        "merge-strings-alternately",
+        "find-the-index-of-the-first-occurrence-in-a-string",
+        "rotate-string",
+        "reverse-words-in-a-string",
+        "zigzag-conversion"
+      ]
+    },
+    {
       "id": "two-pointers-sorted",
       "topic": "Two Pointers",
       "name": "투 포인터 · 양끝 좁히기",
@@ -2738,6 +2774,54 @@
       "difficulty": "Medium",
       "leetcode_url": "https://leetcode.com/problems/partition-equal-subset-sum/",
       "pattern": "Dynamic Programming"
+    },
+    {
+      "id": "spiral-matrix-ii",
+      "leetcode_id": 59,
+      "name": "Spiral Matrix II",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/spiral-matrix-ii/",
+      "pattern": "Array / Matrix"
+    },
+    {
+      "id": "search-a-2d-matrix-ii",
+      "leetcode_id": 240,
+      "name": "Search a 2D Matrix II",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/search-a-2d-matrix-ii/",
+      "pattern": "Array / Matrix"
+    },
+    {
+      "id": "image-overlap",
+      "leetcode_id": 835,
+      "name": "Image Overlap",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/image-overlap/",
+      "pattern": "Array / Matrix"
+    },
+    {
+      "id": "string-to-integer-atoi",
+      "leetcode_id": 8,
+      "name": "String to Integer (atoi)",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/string-to-integer-atoi/",
+      "pattern": "String / Parsing"
+    },
+    {
+      "id": "integer-to-roman",
+      "leetcode_id": 12,
+      "name": "Integer to Roman",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/integer-to-roman/",
+      "pattern": "String / Parsing"
+    },
+    {
+      "id": "multiply-strings",
+      "leetcode_id": 43,
+      "name": "Multiply Strings",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/multiply-strings/",
+      "pattern": "String / Parsing"
     }
   ],
   "coding_practice_extras": [
@@ -2957,6 +3041,111 @@
       "name": "Permutations",
       "difficulty": "Medium",
       "leetcode_url": "https://leetcode.com/problems/permutations/"
+    },
+    {
+      "id": "first-unique-character-in-a-string",
+      "leetcode_id": 387,
+      "name": "First Unique Character in a String",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/first-unique-character-in-a-string/"
+    },
+    {
+      "id": "contains-duplicate-ii",
+      "leetcode_id": 219,
+      "name": "Contains Duplicate II",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/contains-duplicate-ii/"
+    },
+    {
+      "id": "contiguous-array",
+      "leetcode_id": 525,
+      "name": "Contiguous Array",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/contiguous-array/"
+    },
+    {
+      "id": "subarray-sums-divisible-by-k",
+      "leetcode_id": 974,
+      "name": "Subarray Sums Divisible by K",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/subarray-sums-divisible-by-k/"
+    },
+    {
+      "id": "insert-delete-getrandom-o1",
+      "leetcode_id": 380,
+      "name": "Insert Delete GetRandom O(1)",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/insert-delete-getrandom-o1/"
+    },
+    {
+      "id": "transpose-matrix",
+      "leetcode_id": 867,
+      "name": "Transpose Matrix",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/transpose-matrix/"
+    },
+    {
+      "id": "shift-2d-grid",
+      "leetcode_id": 1260,
+      "name": "Shift 2D Grid",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/shift-2d-grid/"
+    },
+    {
+      "id": "spiral-matrix",
+      "leetcode_id": 54,
+      "name": "Spiral Matrix",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/spiral-matrix/"
+    },
+    {
+      "id": "rotate-image",
+      "leetcode_id": 48,
+      "name": "Rotate Image",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/rotate-image/"
+    },
+    {
+      "id": "set-matrix-zeroes",
+      "leetcode_id": 73,
+      "name": "Set Matrix Zeroes",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/set-matrix-zeroes/"
+    },
+    {
+      "id": "merge-strings-alternately",
+      "leetcode_id": 1768,
+      "name": "Merge Strings Alternately",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/merge-strings-alternately/"
+    },
+    {
+      "id": "find-the-index-of-the-first-occurrence-in-a-string",
+      "leetcode_id": 28,
+      "name": "Find the Index of the First Occurrence in a String",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/"
+    },
+    {
+      "id": "rotate-string",
+      "leetcode_id": 796,
+      "name": "Rotate String",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/rotate-string/"
+    },
+    {
+      "id": "reverse-words-in-a-string",
+      "leetcode_id": 151,
+      "name": "Reverse Words in a String",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/reverse-words-in-a-string/"
+    },
+    {
+      "id": "zigzag-conversion",
+      "leetcode_id": 6,
+      "name": "Zigzag Conversion",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/zigzag-conversion/"
     }
   ],
   "coding_archive": [

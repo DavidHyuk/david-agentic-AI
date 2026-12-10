@@ -360,7 +360,7 @@ function codingPracticeSets(d) {
   const labels = {completed: "완료", accepted: "LeetCode 완료", active: "현재 문제", paused: "이어풀기",
     skipped: "스킵", upcoming: "미시작", blocked: "기초 완료 후"};
   const kinds = {foundation: "기초", variant: "변형", extra: "추가 연습"};
-  const topics = [...nav.topics, ...(nav.optional_topics || [])];
+  const topicLabels = new Map([...nav.topics, ...(nav.optional_topics || [])].map(topic => [topic.name, topic.label]));
   const problemRow = (problem) => {
     const due = problem.review_date && problem.review_date <= d.today;
     const metadata = [problem.difficulty, kinds[problem.kind], labels[problem.status],
@@ -378,12 +378,11 @@ function codingPracticeSets(d) {
       ? `<div class="desk-actions"><button class="outline" data-coding-topic="${esc(group.topic)}">${active || group.completed_count ? "이어서 풀기" : "이 유형 시작"}</button></div>` : "";
     return `<details class="coding-topic" data-practice-panel="set-${esc(group.id)}" ${open ? "open" : ""}><summary><b>${esc(group.name)}</b><span>${esc(count)}</span></summary><ol class="coding-problems">${group.problems.map(problemRow).join("")}</ol>${start}</details>`;
   };
-  const families = topics.map(topic => {
-    const sets = nav.practice_sets.filter(group => group.topic === topic.name);
-    if (!sets.length) return "";
-    const selected = nav.selected_topic === topic.name;
-    const title = topic.name === "Tree / BFS / DFS" ? "Tree / BST" : topic.label || topic.name;
-    return `<details class="coding-topic" data-practice-panel="topic-${esc(topic.name)}" ${selected ? "open" : ""}><summary><b>${esc(title)}</b><span>${sets.length}개 유형</span></summary><div class="coding-practice-grid">${sets.map(group => renderSet(group, selected)).join("")}</div></details>`;
+  const families = [...new Set(nav.practice_sets.map(group => group.topic))].map(topic => {
+    const sets = nav.practice_sets.filter(group => group.topic === topic);
+    const selected = nav.selected_topic === topic;
+    const title = topic === "Tree / BFS / DFS" ? "Tree / BST" : topicLabels.get(topic) || topic;
+    return `<details class="coding-topic" data-practice-panel="topic-${esc(topic)}" ${selected ? "open" : ""}><summary><b>${esc(title)}</b><span>${sets.length}개 유형</span></summary><div class="coding-practice-grid">${sets.map(group => renderSet(group, selected)).join("")}</div></details>`;
   }).join("");
   return `<article class="desk-card"><h2>유형별 5문제</h2><div class="coding-topics">${families}</div></article>`;
 }

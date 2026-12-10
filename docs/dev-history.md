@@ -3,6 +3,16 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.65.2 — 2026-12-09 (patch: add Hash, Array, and String practice)
+
+- Add 15 exercises in three five-problem sets based on saved six-month company
+  lists. The sets cover frequency and prefix state, 2D array traversal and
+  in-place changes, and string indexing and boundaries. Begin each set with
+  Easy exercises before the Mediums.
+- Show the Matrix and String practice topics in Jun's curriculum. Include them
+  in the 150-problem progress total and provide eligible company diagnostic
+  candidates for both topics.
+
 ## v1.65.1 — 2026-12-07 (patch: show progress across Jun's full curriculum)
 
 - Display overall progress and completion counts for each curriculum tier in

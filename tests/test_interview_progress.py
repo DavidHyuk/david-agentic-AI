@@ -1139,13 +1139,14 @@ def test_practice_sets_cover_the_catalog_in_fives_and_use_saved_review_dates(cur
     groups = catalog['coding_practice_sets']
     ids = [slug for group in groups for slug in group['problems']]
     extra = {row['id'] for row in catalog['coding_practice_extras']}
-    assert len(groups) == 27 and len(ids) == 135 and all(len(group['problems']) == 5 for group in groups)
+    assert len(groups) == 30 and len(ids) == 150 and all(len(group['problems']) == 5 for group in groups)
     assert len({group['id'] for group in groups}) == len(groups)
     assert len(set(ids)) == len(ids)
     assert set(ids) == {row['id'] for row in catalog['problems']} | extra
     assert not extra & ip.core_practice_ids(catalog)
     assert {group['topic'] for group in groups} == set(
-        ip.coding_topics(catalog) + ip.coding_topics(catalog, 'coding_optional'))
+        ip.coding_topics(catalog) + ip.coding_topics(catalog, 'coding_optional')) | {
+            'Array / Matrix', 'String / Parsing'}
     today = '2026-12-07'
     state = ip.empty_state()
     state['coding'].append({'item_id': 'minimum-depth-of-binary-tree', 'date': '2026-12-06',
@@ -1172,15 +1173,38 @@ def test_practice_progress_counts_each_curriculum_tier(current_catalog):
     seen = frozenset({'two-sum', 'valid-sudoku', 'rotate-list'})
     result = ip.coding_navigation_snapshot(state, current_catalog, today, seen)
     assert result['practice_progress'] == {
-        'overall': {'completed': 6, 'total': 135},
+        'overall': {'completed': 6, 'total': 150},
         'core': {'completed': 1, 'total': 54},
         'foundation': {'completed': 1, 'total': 15},
         'variant': {'completed': 1, 'total': 22},
         'dp': {'completed': 1, 'total': 5},
         'optional': {'completed': 1, 'total': 8},
-        'extra': {'completed': 1, 'total': 31},
+        'extra': {'completed': 1, 'total': 46},
     }
     assert sum(group['completed_count'] for group in result['practice_sets']) == 6
+
+
+def test_hash_array_and_string_sets_cover_new_problems_and_unlock_company_practice(current_catalog):
+    catalog = current_catalog
+    expected = {'hash-state': [387, 219, 525, 974, 380], 'array-matrix': [867, 1260, 54, 48, 73],
+                'string-boundaries': [1768, 28, 796, 151, 6]}
+    today = '2026-12-09'
+    state = ip.empty_state()
+    snapshot = ip.coding_navigation_snapshot(state, catalog, today)
+    extras = {item['id']: item for item in catalog['coding_practice_extras']}
+    sets = {group['id']: group['problems'] for group in snapshot['practice_sets'] if group['id'] in expected}
+    assert {key: [row['leetcode_id'] for row in rows] for key, rows in sets.items()} == expected
+    for rows in sets.values():
+        assert [row['difficulty'] for row in rows] == sorted(row['difficulty'] for row in rows)
+        for row in rows:
+            slug = row['item_id']
+            assert row['status'] == 'upcoming' and row['kind'] == 'extra'
+            assert extras[slug]['leetcode_url'] == f'https://leetcode.com/problems/{slug}/'
+    seen = frozenset(row['item_id'] for key in ('array-matrix', 'string-boundaries') for row in sets[key])
+    catalog['_company_diagnostic_ranks'] = {'spiral-matrix-ii': [.6], 'string-to-integer-atoi': [.9]}
+    check, slug = ip.company_diagnostic_offer(state, catalog, today, seen)
+    assert check['completed_sets'] == 2 and check['available']
+    assert slug == 'string-to-integer-atoi'
 
 
 def test_dp_set_opens_with_a_primer_and_continues_in_order(current_catalog):

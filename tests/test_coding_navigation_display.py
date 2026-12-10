@@ -59,21 +59,26 @@ def test_five_problem_view_uses_pattern_labels_and_shows_review_dates():
             {'id': 'tree-dfs', 'topic': tree, 'name': 'Tree · 재귀 DFS 기초', 'completed_count': 0,
              'problems': [{'item_id': 'maximum-depth-of-binary-tree', 'name': 'Maximum Depth of Binary Tree',
                            'leetcode_id': 104, 'difficulty': 'Easy', 'status': 'upcoming'}]},
+            {'id': 'array-matrix', 'topic': 'Array / Matrix', 'name': '2D 배열 · 순회와 제자리 변경',
+             'completed_count': 0, 'problems': [
+                 {'item_id': 'transpose-matrix', 'name': 'Transpose Matrix', 'leetcode_id': 867,
+                  'difficulty': 'Easy', 'kind': 'extra', 'status': 'upcoming'}]},
         ]}})
     assert '유형별 5문제' in html and 'Tree / BST' in html
     assert 'BFS 레벨 순회' in html and '재귀 DFS 기초' in html
     assert '복습일 도래 · 2026-12-07' in html and '복습 1개' in html
     assert '111. Minimum Depth of Binary Tree' in html
+    assert 'Array / Matrix' in html and '867. Transpose Matrix' in html
 
 
 def test_jun_header_shows_overall_and_each_tier_including_zero_progress():
     progress = {key: {'completed': done, 'total': total} for key, done, total in (
-        ('overall', 27, 135), ('core', 25, 54), ('foundation', 2, 15), ('variant', 0, 22),
-        ('dp', 0, 5), ('optional', 0, 8), ('extra', 0, 31))}
+        ('overall', 27, 150), ('core', 25, 54), ('foundation', 2, 15), ('variant', 0, 22),
+        ('dp', 0, 5), ('optional', 0, 8), ('extra', 0, 46))}
     html = render('codingProgressSummary', {'practice_progress': progress})
-    assert 'aria-label="전체 진행률" value="27" max="135"' in html
+    assert 'aria-label="전체 진행률" value="27" max="150"' in html
     assert '<dt>Core</dt><dd>25 / 54</dd>' in html and '<dt>기초</dt><dd>2 / 15</dd>' in html
-    for label, total in (('핵심 변형', 22), ('DP', 5), ('선택 문제', 8), ('추가 연습', 31)):
+    for label, total in (('핵심 변형', 22), ('DP', 5), ('선택 문제', 8), ('추가 연습', 46)):
         assert f'<dt>{label}</dt><dd>0 / {total}</dd>' in html
     assert 'aria-label="Core 진행률" value="25" max="54"' in render(
         'codingProgressSummary', {'core_completed': 25, 'core_total': 54})

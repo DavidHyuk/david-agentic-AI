@@ -1068,11 +1068,13 @@ These are initial personal review weights. The review engine adjusts for time
 since practice, weaknesses, independent success, and hint dependence.
 
 Tree and Graph follow the listed order in **Jun → 커리큘럼** for new problems.
-The **유형별 5문제** view groups 135 problems into 27 sets, including 31 supplemental
-exercises and the five-problem Dynamic Programming sequence. It splits Tree BFS, recursive DFS, and BST, and separates
-other techniques such as fixed and variable windows. Each set links to the
-problems and shows completion and saved review dates. Expand **배정 순서 ·
-스킵 기록** to use the original assignment controls.
+The **유형별 5문제** view groups 150 problems into 30 sets, including 46 supplemental
+exercises and the five-problem Dynamic Programming sequence. It separates
+techniques such as Tree BFS, recursive DFS, BST, and fixed and variable windows.
+Find additional sets for hash frequency and prefix state, 2D array traversal
+and in-place updates, and string indices and boundaries. Open the LeetCode
+links in each set and track completion and saved review dates there. Expand
+**배정 순서 · 스킵 기록** to use the original assignment controls.
 
 Jun's header shows progress for the full curriculum and for Core, foundations,
 Core variants, DP, optional topics, and supplemental practice. The counts match
