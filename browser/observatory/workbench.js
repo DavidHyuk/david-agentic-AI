@@ -378,6 +378,21 @@ function codingDisplayTier(tier) {
   return tier === "dp" || tier === "optional" ? "extra" : tier;
 }
 
+function codingInterviewTip(group) {
+  const tip = group.interview_tip;
+  if (!tip) return "";
+  const sections = [
+    ["signal", "유형 판단", "Pattern cue"],
+    ["approach", "풀이 접근", "Approach"],
+    ["time", "시간복잡도", "Time complexity"],
+    ["space", "공간복잡도", "Space complexity"],
+    ["phrase", "면접에서 이렇게 말해요", "What to say"],
+  ];
+  const rows = sections.filter(([key]) => tip[key]?.ko && tip[key]?.en)
+    .map(([key, label, english]) => `<div class="coding-tip-row"><dt>${label} <span lang="en">${english}</span></dt><dd><p lang="ko">${esc(tip[key].ko)}</p><p lang="en">${esc(tip[key].en)}</p></dd></div>`).join("");
+  return `<details class="coding-interview-tip" data-practice-panel="tip-${esc(group.id)}"><summary>면접 팁 · 한국어 / English</summary><dl>${rows}</dl></details>`;
+}
+
 function codingPracticeSets(d, tier = null) {
   const nav = d.coding_navigation;
   if (!nav?.practice_sets?.length) return "";
@@ -406,7 +421,7 @@ function codingPracticeSets(d, tier = null) {
     const count = `${group.completed_count} / ${group.problems.length} 완료${due ? ` · 복습 ${due}개` : ""}`;
     const start = group.startable && group.completed_count < group.problems.length
       ? `<div class="desk-actions"><button class="outline" data-coding-topic="${esc(group.topic)}">${active || group.completed_count ? "이어서 풀기" : "이 유형 시작"}</button></div>` : "";
-    return `<details class="coding-topic" data-practice-panel="set-${esc(group.id)}" ${open ? "open" : ""}><summary><b>${esc(group.name)}</b><span>${esc(count)}</span></summary><ol class="coding-problems">${group.problems.map(problemRow).join("")}</ol>${start}</details>`;
+    return `<details class="coding-topic" data-practice-panel="set-${esc(group.id)}" ${open ? "open" : ""}><summary><b>${esc(group.name)}</b><span>${esc(count)}</span></summary>${codingInterviewTip(group)}<ol class="coding-problems">${group.problems.map(problemRow).join("")}</ol>${start}</details>`;
   };
   const families = [...new Set(groups.map(group => group.topic))].map(topic => {
     const sets = groups.filter(group => group.topic === topic);

@@ -1211,6 +1211,21 @@ def test_practice_progress_counts_each_curriculum_tier(current_catalog):
     assert sum(group['completed_count'] for group in result['practice_sets']) == 6
 
 
+def test_all_coding_sets_have_bilingual_interview_tips(current_catalog):
+    snapshot = ip.coding_navigation_snapshot(ip.empty_state(), current_catalog, '2026-12-10')
+    tips = {group['id']: group['interview_tip'] for group in snapshot['practice_sets']}
+    assert len(tips) == 30
+    for tip in tips.values():
+        assert set(tip) == {'signal', 'approach', 'time', 'space', 'phrase'}
+        for section in tip.values():
+            assert set(section) == {'ko', 'en'}
+            assert all(isinstance(text, str) and text.strip() for text in section.values())
+        assert all('O(' in text for text in tip['time'].values())
+        assert all('O(' in text for text in tip['space'].values())
+    assert 'O(w)' in tips['tree-bfs']['space']['en']
+    assert 'O(h)' in tips['tree-dfs']['space']['en']
+
+
 def test_hash_array_and_string_sets_cover_new_problems_and_unlock_company_practice(current_catalog):
     catalog = current_catalog
     expected = {'hash-state': [387, 219, 525, 974, 380], 'array-matrix': [867, 1260, 54, 48, 73],

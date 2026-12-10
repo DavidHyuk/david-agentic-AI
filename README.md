@@ -1076,6 +1076,11 @@ and in-place updates, and string indices and boundaries. Open the LeetCode
 links in each set and track completion and saved review dates there. Expand
 **배정 순서 · 스킵 기록** to use the original assignment controls.
 
+Inside each set, open **면접 팁 · 한국어 / English** for a pattern cue, a solution
+approach, time and auxiliary-space analysis, and an interview-ready phrase in
+both languages. The complexity notes name the input sizes and explain when
+sorting, output size, or a constraint changes the bound.
+
 Jun's header shows overall progress along with counts for Core, foundations,
 Core variants, and additional practice. Additional practice combines DP,
 optional topics, and supplemental problems. Click a category to see its

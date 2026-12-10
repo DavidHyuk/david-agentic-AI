@@ -343,6 +343,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
                             'review_date': latest.get(slug, {}).get('next_review_date')})
         practice_sets.append({'id': group['id'], 'name': group['name'], 'topic': group['topic'],
                               'startable': group['topic'] in policy.get('phase_one_topics', []),
+                              'interview_tip': group.get('interview_tip'),
                               'problems': entries, 'completed_count': group_completed})
     if practice_totals:
         practice_progress = {tier: {'completed': practice_completions[tier], 'total': total}

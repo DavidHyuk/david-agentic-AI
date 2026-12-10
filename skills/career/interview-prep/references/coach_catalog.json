@@ -1967,7 +1967,29 @@
         "valid-anagram",
         "two-sum",
         "isomorphic-strings"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "중복, 빈도, 짝이 되는 값, 문자 간 대응이 필요하면 해시를 떠올려요.",
+          "en": "Look for duplicates, frequencies, a matching value, or a mapping between characters."
+        },
+        "approach": {
+          "ko": "존재 여부는 set, 횟수나 인덱스는 map에 저장해요. 1:1 대응이면 양쪽 방향을 확인해요.",
+          "en": "Use a set for membership and a map for counts or indices. For a one-to-one mapping, check both directions."
+        },
+        "time": {
+          "ko": "원소나 문자 총 n개를 순회하고 조회·갱신이 평균 O(1)이면 전체 시간은 평균 O(n)이에요.",
+          "en": "For n elements or characters, a single scan with expected O(1) lookups and updates takes expected O(n) time."
+        },
+        "space": {
+          "ko": "서로 다른 키가 u개면 O(u) 보조 공간이에요. 입력에서 알파벳 크기가 고정되면 문자 빈도 배열은 O(1)이에요.",
+          "en": "Auxiliary space is O(u) for u distinct keys. A frequency array for a fixed alphabet uses O(1) space."
+        },
+        "phrase": {
+          "ko": "이미 본 값을 해시에 저장하면 매번 앞부분을 훑는 대신 평균 상수 시간에 조회할 수 있습니다.",
+          "en": "I’ll keep the values I’ve already seen in a hash table, so each lookup takes expected constant time."
+        }
+      }
     },
     {
       "id": "hash-grouping",
@@ -1979,7 +2001,29 @@
         "longest-consecutive-sequence",
         "top-k-frequent-elements",
         "top-k-frequent-words"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "순서가 달라도 같은 묶음을 만들거나, 집합에서 연속 구간을 찾거나, 빈도 상위 K개를 고르는 문제예요.",
+          "en": "Look for equivalent groups, runs of consecutive values, or the K most frequent items."
+        },
+        "approach": {
+          "ko": "같은 그룹이 같은 키를 갖게 만들어요. 연속 구간은 바로 앞 값이 없는 곳에서만 시작하고, 상위 K개는 빈도를 센 뒤 추려요.",
+          "en": "Build a key shared by equivalent items. Start consecutive runs only when the predecessor is absent. Count frequencies before selecting the top K."
+        },
+        "time": {
+          "ko": "정수 연속 구간은 n개 원소에 대해 평균 O(n)이에요. 애너그램은 고정 알파벳 빈도 키면 입력 크기에 선형, 단어를 정렬하면 그 정렬 비용이 추가돼요. 상위 K개를 고르는 크기 K 힙은 u개 고유 항목에 O(u log K)예요(K≥2, 상수 시간 비교 가정).",
+          "en": "Consecutive runs take expected O(n) for n items. Fixed-alphabet signatures for anagrams are linear in the input size, while sorted signatures add sorting work. A size-K heap adds O(u log K) work for u unique items, assuming constant-time comparisons and K ≥ 2."
+        },
+        "space": {
+          "ko": "정수 집합이나 빈도표는 O(u), 힙은 O(K)예요. 그룹화할 때는 각 키의 크기와 출력 목록도 계산해요.",
+          "en": "The set or frequency map takes O(u), and the heap takes O(K). For grouping, account for the sizes of the stored keys and the output."
+        },
+        "phrase": {
+          "ko": "같은 그룹에 속하는 입력이 같은 키를 갖도록 만들겠습니다. 이 키를 계산하는 비용까지 세겠습니다.",
+          "en": "I’ll give equivalent inputs the same key, and I’ll include the cost of building that key."
+        }
+      }
     },
     {
       "id": "hash-state",
@@ -1991,7 +2035,29 @@
         "contiguous-array",
         "subarray-sums-divisible-by-k",
         "insert-delete-getrandom-o1"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "이전 위치와의 차이, 구간의 합이나 균형, 또는 빠른 조회와 삭제를 동시에 요구하면 저장할 상태를 먼저 정해요.",
+          "en": "Look for a distance to a previous occurrence, a subarray balance or sum, or a structure that needs both fast lookup and deletion."
+        },
+        "approach": {
+          "ko": "가장 긴 구간은 상태의 첫 위치를 보존하고, 가능한 구간의 개수는 상태가 나온 횟수를 세요. 무작위 접근과 삭제를 함께 지원할 때는 배열과 값→인덱스 map을 써요.",
+          "en": "Keep the earliest index for the longest span, and count occurrences when counting spans. Combine an array with a value-to-index map for random access and deletion."
+        },
+        "time": {
+          "ko": "원소 n개를 한 번 훑는 상태 해시는 평균 O(n)이에요. 배열과 해시를 쓰는 설계 문제는 연산당 평균 상각 O(1)이에요.",
+          "en": "A one-pass state map takes expected O(n) time for n items. In the array-plus-map design, operations take expected amortized O(1) time."
+        },
+        "space": {
+          "ko": "서로 다른 상태가 u개면 보조 공간 O(u)예요. 자료구조를 설계하는 문제는 현재 들어 있는 원소 수에 비례해요.",
+          "en": "Auxiliary space is O(u) for u distinct states. In a data structure design, space is proportional to the number of stored items."
+        },
+        "phrase": {
+          "ko": "가장 긴 구간을 찾고 있으므로 이 상태를 처음 본 위치를 보존하겠습니다.",
+          "en": "Since I want the longest span, I’ll keep the earliest index at which this state appeared."
+        }
+      }
     },
     {
       "id": "array-matrix",
@@ -2003,7 +2069,29 @@
         "spiral-matrix",
         "rotate-image",
         "set-matrix-zeroes"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "행·열 위치를 바꾸거나, 테두리 순서대로 읽거나, 제자리 갱신이 필요한 2D 배열 문제예요.",
+          "en": "Look for a 2D grid with coordinate changes, boundary traversal, or an in-place update requirement."
+        },
+        "approach": {
+          "ko": "출력 칸의 좌표 관계나 현재 탐색 경계를 먼저 써요. 원본과 결과가 같은 배열이면 덮어쓰기가 언제 안전한지 설명해요.",
+          "en": "Write down the coordinate mapping or current bounds first. If the input is also the output, explain when it is safe to overwrite a cell."
+        },
+        "time": {
+          "ko": "R×C 배열 전체를 훑는 전치·나선 순회·표식 갱신은 O(R×C)이에요. 정사각형 제자리 회전은 같은 식에서 R=C예요.",
+          "en": "Transpose, spiral traversal, and marker-based updates take O(R×C) time when scanning an R-by-C grid. For square in-place rotation, R equals C."
+        },
+        "space": {
+          "ko": "제자리 회전이나 네 경계를 쓰는 나선 순회는 O(1) 보조 공간이에요. 새 배열이나 순회 결과는 O(R×C) 출력 공간을 써요.",
+          "en": "In-place rotation or a four-boundary spiral scan uses O(1) auxiliary space. A new grid or traversal result can take O(R×C) output space."
+        },
+        "phrase": {
+          "ko": "먼저 작은 직사각형 예제로 행과 열의 경계를 확인하겠습니다. 결과 배열 외에 저장해야 할 상태도 따로 세겠습니다.",
+          "en": "I’ll trace the row and column boundaries on a small rectangular example. I’ll count any extra state separately from the output."
+        }
+      }
     },
     {
       "id": "string-boundaries",
@@ -2015,7 +2103,29 @@
         "rotate-string",
         "reverse-words-in-a-string",
         "zigzag-conversion"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "문자열을 순서대로 합치거나, 단어 시작·끝을 찾아 재구성하거나, 부분 문자열의 시작 위치를 찾는 문제예요.",
+          "en": "Look for merging characters in order, working with word boundaries, or locating the start of a substring."
+        },
+        "approach": {
+          "ko": "인덱스로 문자나 토큰의 끝을 추적해요. 결과 문자열이 필요하면 조각을 모아 한 번에 붙여 반복 복사를 줄여요.",
+          "en": "Track character or token boundaries with indices. For string construction, collect pieces and join once to avoid repeated copying."
+        },
+        "time": {
+          "ko": "길이 n, m인 문자열을 한 번씩 읽으면 O(n+m)이에요. 부분 문자열을 후보마다 비교하면 최악 O(nm), KMP는 O(n+m)이에요.",
+          "en": "Scanning strings of lengths n and m takes O(n+m). Naive substring matching can take O(nm), while KMP takes O(n+m)."
+        },
+        "space": {
+          "ko": "인덱스만 움직이면 출력 외 O(1)이에요. 조각 버퍼나 토큰 목록을 만들면 그 크기를, KMP는 길이 m인 패턴 표 O(m)을 계산해요.",
+          "en": "Index-only scanning can use O(1) auxiliary space. Count any piece or token buffer separately, and count KMP’s O(m) table for a pattern of length m."
+        },
+        "phrase": {
+          "ko": "빈 문자열과 연속 공백을 어떻게 다뤄야 하는지 먼저 확인하고, 토큰 경계마다 언제 결과를 추가할지 정하겠습니다.",
+          "en": "I’ll clarify how to handle empty input and consecutive spaces, then decide when to emit each token."
+        }
+      }
     },
     {
       "id": "two-pointers-sorted",
@@ -2027,7 +2137,29 @@
         "boats-to-save-people",
         "3sum",
         "3sum-closest"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "정렬된 값에서 두 수의 합이나 조건을 찾거나, 양끝 중 한쪽을 움직일 때 후보를 안전하게 버릴 수 있으면 투 포인터를 고려해요.",
+          "en": "Consider two pointers for pairs in sorted data or whenever moving one endpoint safely eliminates candidates."
+        },
+        "approach": {
+          "ko": "포인터를 옮기기 전에 왜 버린 후보가 답이 될 수 없는지 설명해요. 3Sum은 값 하나를 고정한 뒤 나머지 두 수를 찾아요.",
+          "en": "Explain why the discarded candidates cannot be answers. For 3Sum, fix one value and use two pointers for the remaining pair."
+        },
+        "time": {
+          "ko": "길이 n의 정렬 배열에서 양끝 순회는 O(n)이에요. 정렬부터 하면 O(n log n), 3Sum은 바깥 루프까지 O(n²)이에요.",
+          "en": "A two-ended scan over a sorted array of length n takes O(n). Sorting first takes O(n log n) overall for a one-pass pairing problem. For 3Sum, fixing each first element gives O(n²)."
+        },
+        "space": {
+          "ko": "포인터 자체는 O(1) 보조 공간이에요. 입력 정렬에 쓰는 작업 공간과 반환하는 답 목록은 별도로 계산해요.",
+          "en": "The pointers take O(1) auxiliary space. Count sorting workspace and the returned results separately."
+        },
+        "phrase": {
+          "ko": "합이 너무 작으면 왼쪽 값을 더 작은 후보와 짝지어도 목표를 만들 수 없습니다. 그래서 왼쪽 포인터를 올리겠습니다.",
+          "en": "If the sum is too small, pairing the current left value with any smaller right value cannot reach the target. I’ll move the left pointer forward."
+        }
+      }
     },
     {
       "id": "two-pointers-forward",
@@ -2039,7 +2171,29 @@
         "move-zeroes",
         "remove-duplicates-from-sorted-array",
         "merge-sorted-array"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "순서를 유지하며 일부만 남기거나, 두 입력을 순서대로 맞추거나, 같은 배열에 결과를 덮어쓰는 문제예요.",
+          "en": "Look for keeping order while filtering, matching two sequences, or writing the result back into the same array."
+        },
+        "approach": {
+          "ko": "읽는 위치와 쓸 위치를 분리해요. 여유 공간이 뒤에 있는 정렬 배열 병합은 큰 값부터 뒤로 써서 아직 읽지 않은 값을 보호해요.",
+          "en": "Keep separate read and write positions. When merging into a buffer with free space at the end, write the larger values from the back."
+        },
+        "time": {
+          "ko": "원소 n개를 각각 한 번 읽으면 O(n)이에요. 길이 n, m의 두 입력은 한 번씩만 지나면 O(n+m)이에요.",
+          "en": "A single pass over n items is O(n). A scan that progresses through inputs of lengths n and m is O(n+m)."
+        },
+        "space": {
+          "ko": "입력 배열을 수정하는 방식은 포인터만 써서 O(1) 보조 공간이에요. 새 결과를 반환하면 그 출력 공간을 따로 계산해요.",
+          "en": "An in-place implementation uses O(1) auxiliary space for the pointers. Count any new result separately."
+        },
+        "phrase": {
+          "ko": "쓰기 포인터 앞에는 지금까지 유지하기로 한 값만 순서대로 들어 있습니다.",
+          "en": "Everything before the write pointer contains exactly the values I’ve decided to keep, in order."
+        }
+      }
     },
     {
       "id": "two-pointers-palindrome",
@@ -2051,7 +2205,29 @@
         "valid-palindrome-ii",
         "longest-palindromic-substring",
         "palindromic-substrings"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "회문인지 확인하려면 양끝을 비교해요. 가장 긴 회문이나 모든 회문의 개수를 묻는다면 가능한 중심을 생각해요.",
+          "en": "Use endpoints to test a palindrome. If the task asks for the longest palindrome or its count, think in terms of centers."
+        },
+        "approach": {
+          "ko": "검증은 좌우에서 안쪽으로 가요. 삭제가 한 번 가능하면 불일치에서 양쪽을 각각 건너뛴 경우를 검사해요. 중심 확장은 홀수·짝수 길이를 모두 확인해요.",
+          "en": "Verify by moving in from both ends. With one deletion allowed, test both possible skips at the first mismatch. Expand around both odd and even centers when searching."
+        },
+        "time": {
+          "ko": "길이 n 문자열의 검증은 O(n)이에요. 중심 확장은 최악 O(n²)이고, 선형 시간이 필요하면 Manacher 알고리즘으로 O(n)에 반지름을 구할 수 있어요.",
+          "en": "Verification is O(n) for a string of length n. Center expansion is O(n²) in the worst case. Manacher’s algorithm computes the radii in O(n) if linear time is required."
+        },
+        "space": {
+          "ko": "검증과 중심 확장은 인덱스만 쓰면 O(1) 보조 공간이에요. Manacher는 반지름 배열에 O(n)을 써요.",
+          "en": "Verification and center expansion use O(1) auxiliary space with indices. Manacher’s algorithm uses O(n) space for the radii."
+        },
+        "phrase": {
+          "ko": "검증이라면 한 쌍씩 비교하겠습니다. 가장 긴 회문을 찾아야 한다면 홀수와 짝수 중심을 모두 고려하겠습니다.",
+          "en": "For verification, I’ll compare one pair at a time. To find the longest palindrome, I’ll consider both odd and even centers."
+        }
+      }
     },
     {
       "id": "window-fixed",
@@ -2063,7 +2239,29 @@
         "number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold",
         "permutation-in-string",
         "find-all-anagrams-in-a-string"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "연속된 구간의 길이가 K로 고정되어 있고 각 구간의 합, 평균, 문자 빈도를 비교하면 고정 길이 윈도우예요.",
+          "en": "Look for contiguous windows of a fixed length K whose sum, average, or character frequencies you need to compare."
+        },
+        "approach": {
+          "ko": "한 칸 이동할 때 들어오는 원소를 더하고 나가는 원소를 빼요. 빈도 일치는 달라진 키의 조건만 갱신해요.",
+          "en": "On each shift, add the incoming item and remove the outgoing one. When matching frequencies, update the condition only for affected keys."
+        },
+        "time": {
+          "ko": "입력 길이가 n이고 윈도우 갱신이 O(1)이면 O(n)이에요. 패턴 길이 m의 빈도표를 따로 준비하면 O(n+m)이에요.",
+          "en": "With O(1) window updates, a length-n scan takes O(n). Preprocessing a separate pattern of length m gives O(n+m)."
+        },
+        "space": {
+          "ko": "합만 유지하면 O(1)이에요. 빈도는 추적하는 고유 문자가 u개일 때 O(u), 고정 알파벳이면 O(1)이에요.",
+          "en": "A running sum takes O(1) space. Frequencies take O(u) for u tracked characters, or O(1) with a fixed alphabet."
+        },
+        "phrase": {
+          "ko": "옆 창과 대부분의 원소가 같으니, 창이 이동할 때 바뀌는 두 원소만 갱신하겠습니다.",
+          "en": "Adjacent windows share most of their elements, so I’ll update only the item leaving and the one entering."
+        }
+      }
     },
     {
       "id": "window-variable",
@@ -2075,7 +2273,29 @@
         "max-consecutive-ones-iii",
         "fruit-into-baskets",
         "minimum-size-subarray-sum"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "조건을 만족하는 가장 긴·짧은 연속 구간에서, 오른쪽으로 확장한 뒤 왼쪽을 줄이는 규칙을 설명할 수 있으면 가변 윈도우예요.",
+          "en": "Consider a variable window for a longest or shortest valid contiguous segment when you can justify how shrinking from the left changes validity."
+        },
+        "approach": {
+          "ko": "창의 유효 조건과 답을 갱신하는 시점을 정해요. 최소 합 구간에서 양수 조건이 있으면 줄여 갈 수 있고, 음수가 섞이면 그 규칙을 다시 검토해요.",
+          "en": "State the window condition and when to update the answer. For a minimum-length sum window, positive numbers make shrinking predictable. Recheck that property if negatives are allowed."
+        },
+        "time": {
+          "ko": "길이 n에서 두 포인터가 각각 앞으로 최대 n번 움직여요. 원소 추가·제거가 평균 O(1)이면 전체 평균 O(n)이에요.",
+          "en": "Each pointer advances at most n times. With expected O(1) insertion and removal updates, the total time is expected O(n)."
+        },
+        "space": {
+          "ko": "합이나 고정 알파벳 빈도는 O(1), 서로 다른 값 u개를 추적하면 O(u) 보조 공간이에요.",
+          "en": "A running total or fixed-alphabet counts use O(1) space. Tracking u distinct values uses O(u) auxiliary space."
+        },
+        "phrase": {
+          "ko": "안쪽 반복문이 있어도 왼쪽 포인터는 뒤로 가지 않습니다. 그래서 두 포인터의 총 이동량은 입력 크기에 비례합니다.",
+          "en": "Even though there’s an inner loop, the left pointer never moves backward. The total number of pointer advances is linear."
+        }
+      }
     },
     {
       "id": "stack-lifo",
@@ -2087,7 +2307,29 @@
         "min-stack",
         "evaluate-reverse-polish-notation",
         "decode-string"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "마지막에 열린 괄호를 닫거나, 최근 연산을 취소하거나, 안쪽부터 해석해야 하는 식이면 스택을 떠올려요.",
+          "en": "Think of a stack when you need to close the most recent opening, undo the most recent operation, or evaluate nested input from the inside."
+        },
+        "approach": {
+          "ko": "스택에는 아직 짝이 없거나 완료되지 않은 상태를 쌓아요. 최솟값 조회처럼 현재 상태의 요약이 필요하면 함께 저장해요.",
+          "en": "Store unmatched or unfinished states on the stack. If an operation also needs a running summary, such as a minimum, store it with the state."
+        },
+        "time": {
+          "ko": "토큰 n개를 처리하며 각 토큰에 상수 시간 연산만 하면 O(n)이에요. 문자열 디코딩은 결과 길이만큼 쓰는 비용과 중첩에서 반복 복사하는 비용도 확인해요.",
+          "en": "Processing n tokens takes O(n) when each token does constant work. For string decoding, include the cost of writing the output and any repeated copying in nested expansions."
+        },
+        "space": {
+          "ko": "스택에 토큰이 최대 n개 남을 수 있어 O(n) 보조 공간이에요. 디코딩에서는 결과와 중간 버퍼의 크기도 따로 봐요.",
+          "en": "The stack may hold up to n tokens, so it uses O(n) auxiliary space. For decoding, account for output and intermediate buffers separately."
+        },
+        "phrase": {
+          "ko": "현재 닫는 기호는 가장 최근에 열린 기호와 맞아야 하므로, 스택의 맨 위를 확인하겠습니다.",
+          "en": "The closing token must match the most recent unmatched opening token, so I’ll check the top of the stack."
+        }
+      }
     },
     {
       "id": "stack-monotonic",
@@ -2099,7 +2341,29 @@
         "next-greater-element-ii",
         "online-stock-span",
         "car-fleet"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "다음으로 큰 값이나 이전으로 작은 값처럼, 가까운 곳에서 처음으로 조건을 만족하는 원소를 찾을 때 떠올려요.",
+          "en": "Look for the nearest element that first satisfies a comparison, such as the next greater or previous smaller element."
+        },
+        "approach": {
+          "ko": "아직 답이 정해지지 않은 인덱스를 쌓고, 새 값이 조건을 만족하면 꺼내면서 답을 확정해요. 엄격한 부등호인지 먼저 확인해요.",
+          "en": "Store unresolved indices. When a new value satisfies their condition, pop them and finalize their answers. Clarify whether the comparison is strict."
+        },
+        "time": {
+          "ko": "n개 인덱스가 각각 최대 한 번 들어가고 나오므로 순회는 O(n)이에요. Car Fleet처럼 먼저 정렬하면 전체가 O(n log n)이에요.",
+          "en": "Each of n indices is pushed and popped at most once, so the scan takes O(n). If sorting comes first, as in Car Fleet, the total is O(n log n)."
+        },
+        "space": {
+          "ko": "최악에는 해결되지 않은 인덱스가 모두 쌓여 O(n) 보조 공간이에요.",
+          "en": "All indices may remain unresolved at once, so the stack can use O(n) auxiliary space."
+        },
+        "phrase": {
+          "ko": "한 반복에서 여러 값을 꺼내더라도, 각 인덱스가 두 번 꺼내지는 경우는 없습니다. 그래서 총 연산 수가 선형입니다.",
+          "en": "A single iteration may pop several items, but no index is popped twice. That bounds the total work by a linear number of operations."
+        }
+      }
     },
     {
       "id": "queue-fifo",
@@ -2111,7 +2375,29 @@
         "implement-queue-using-stacks",
         "implement-stack-using-queues",
         "design-circular-queue"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "먼저 들어온 요청부터 처리하거나, 가장 오래된 항목을 시간창 밖으로 빼는 문제예요.",
+          "en": "Look for processing items in arrival order or expiring the oldest entries from a time window."
+        },
+        "approach": {
+          "ko": "양끝 큐(deque)를 쓰고, 연산 비용을 계산할 때는 양쪽 끝 삽입·삭제만 O(1)이라고 가정해요. 두 스택으로 큐를 만들면 출력 스택이 빌 때만 한꺼번에 옮겨요.",
+          "en": "Use a deque and count constant time for operations at its ends. With a two-stack queue, transfer only when the output stack is empty."
+        },
+        "time": {
+          "ko": "요청 n개를 각각 한 번 넣고 빼면 총 O(n)이에요. 두 스택 큐는 연산당 상각 O(1), 옮기는 한 번은 O(n)이에요. 큐로 스택을 구현하면 삽입이나 제거 중 한쪽에서 재배치 비용이 들어요.",
+          "en": "If each of n requests is added and removed once, total work is O(n). A two-stack queue uses amortized O(1) per operation, with an O(n) worst-case transfer. A stack built from queues pays for reordering on a push or a pop."
+        },
+        "space": {
+          "ko": "동시에 보관한 항목 수 w에 대해 O(w)예요. 용량 K의 원형 큐를 미리 할당하면 O(K)예요.",
+          "en": "Space is O(w) for w items stored at once. A preallocated circular queue of capacity K uses O(K) space."
+        },
+        "phrase": {
+          "ko": "한 요청에서 여러 항목을 정리할 수 있지만, 각 항목은 한 번만 만료됩니다. 그래서 요청당 비용은 상각 상수 시간입니다.",
+          "en": "One request can expire several items, but each item expires only once. That makes the cost per request amortized constant."
+        }
+      }
     },
     {
       "id": "tree-bfs",
@@ -2123,7 +2409,29 @@
         "binary-tree-level-order-traversal",
         "binary-tree-right-side-view",
         "binary-tree-zigzag-level-order-traversal"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "레벨별 결과, 가장 얕은 잎, 같은 깊이에서 보이는 노드를 묻는다면 BFS가 자연스러워요.",
+          "en": "Think BFS for level-by-level output, the shallowest leaf, or a view at each depth."
+        },
+        "approach": {
+          "ko": "큐에 다음으로 탐색할 노드를 넣어요. 레벨의 시작에서 큐 길이를 읽으면 현재 레벨과 다음 레벨을 나눌 수 있어요.",
+          "en": "Use a queue for upcoming nodes. Take its size at the start of a level to separate that level from the next one."
+        },
+        "time": {
+          "ko": "노드가 n개면 최악 O(n)이에요. 각 노드를 최대 한 번 방문하고, 최소 깊이는 첫 잎에서 끝낼 수 있어요.",
+          "en": "The worst case is O(n) for n nodes. Each node is visited at most once, and a minimum-depth search can stop at the first leaf."
+        },
+        "space": {
+          "ko": "트리의 최대 레벨 너비가 w면 큐에 O(w) 보조 공간을 써요. 모든 노드를 반환하는 레벨 순회는 출력이 O(n)이에요.",
+          "en": "The queue uses O(w) auxiliary space for maximum level width w. Returning every node by level takes O(n) output space."
+        },
+        "phrase": {
+          "ko": "깊이 순서가 답에 중요하므로 BFS를 쓰겠습니다. 각 노드를 한 번씩 보고, 큐 크기는 트리의 최대 너비에 비례합니다.",
+          "en": "Depth order matters here, so I’ll use BFS. I visit each node once, and the queue size is proportional to the maximum width."
+        }
+      }
     },
     {
       "id": "tree-dfs",
@@ -2135,7 +2443,29 @@
         "invert-binary-tree",
         "diameter-of-binary-tree",
         "count-good-nodes-in-binary-tree"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "노드 아래의 높이·개수를 합치거나, 루트에서 내려오며 상태를 유지해야 하면 재귀 DFS를 고려해요.",
+          "en": "Think recursive DFS when combining heights or counts from subtrees, or when carrying state down from the root."
+        },
+        "approach": {
+          "ko": "함수가 노드 하나를 받았을 때 무엇을 반환하는지 정해요. 높이는 자식에게서 받고, 경로의 최댓값은 자식에게 전달해요.",
+          "en": "Define what one recursive call returns. Height comes back from the children, while a running maximum can be passed down to them."
+        },
+        "time": {
+          "ko": "각 노드에서 상수 시간만 쓰면 노드 n개를 한 번씩 방문하므로 O(n)이에요.",
+          "en": "If each visit does constant work, visiting n nodes once takes O(n) time."
+        },
+        "space": {
+          "ko": "높이가 h면 재귀 스택이 O(h)예요. 균형 트리에서는 O(log n), 한쪽으로 치우치면 O(n)이에요.",
+          "en": "The recursion stack uses O(h), where h is the height. That is O(log n) for a balanced tree and O(n) for a skewed tree."
+        },
+        "phrase": {
+          "ko": "빈 서브트리의 반환값부터 정의하고, 각 노드에서는 두 자식의 결과를 한 번만 합치겠습니다.",
+          "en": "I’ll define the base case for an empty subtree and combine the results from the two children once per node."
+        }
+      }
     },
     {
       "id": "tree-dfs-paths",
@@ -2147,7 +2477,29 @@
         "path-sum-ii",
         "lowest-common-ancestor-of-a-binary-tree",
         "construct-binary-tree-from-preorder-and-inorder-traversal"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "루트에서 잎까지의 경로, 서브트리의 공통 조상, 두 순회 순서에서 트리를 복원하는 문제예요.",
+          "en": "Look for root-to-leaf paths, a common ancestor across subtrees, or reconstructing a tree from traversal orders."
+        },
+        "approach": {
+          "ko": "경로 상태는 내려갈 때 갱신하고 올라올 때 복원해요. 트리 복원은 배열을 매번 자르는 대신 인덱스 구간과 위치표를 써요.",
+          "en": "Update path state on the way down and undo it on the way up. For reconstruction, use index ranges and a position map to avoid slicing at every call."
+        },
+        "time": {
+          "ko": "노드 n개의 순회는 O(n)이에요. 모든 경로를 반환하면 복사한 원소 총량 S까지 O(n+S)이고, 트리 복원은 고유 값 위치표로 평균 O(n)이에요.",
+          "en": "Traversing n nodes takes O(n). Returning paths takes O(n+S), where S is the number of elements copied into results. With a position map and distinct values, reconstruction takes expected O(n)."
+        },
+        "space": {
+          "ko": "트리 높이가 h이면 재귀와 현재 경로는 O(h)예요. 복원용 위치표는 O(n), 반환 경로는 O(S)예요.",
+          "en": "The stack and current path use O(h) for tree height h. A reconstruction map takes O(n), and returned paths take O(S)."
+        },
+        "phrase": {
+          "ko": "재귀로 현재 경로 하나만 유지하고, 조건을 만족하는 잎에서만 결과용 복사본을 만들겠습니다.",
+          "en": "I’ll keep one mutable path during recursion and make a copy only when I reach a qualifying leaf."
+        }
+      }
     },
     {
       "id": "tree-bst",
@@ -2159,7 +2511,29 @@
         "validate-binary-search-tree",
         "kth-smallest-element-in-a-bst",
         "lowest-common-ancestor-of-a-binary-search-tree"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "왼쪽 값이 더 작고 오른쪽 값이 더 크다는 조건이 있으면, 값으로 가지를 버리거나 정렬 순서로 노드를 볼 수 있어요.",
+          "en": "In a BST, key ordering lets you prune branches or visit nodes in sorted order."
+        },
+        "approach": {
+          "ko": "탐색과 BST 공통 조상은 값 비교로 내려가요. 검증은 조상에게서 물려받은 범위를 확인하고, K번째 값은 중위 순회를 이용해요.",
+          "en": "Use key comparisons for search and BST LCA. Validate against inherited bounds, and use inorder traversal for the Kth smallest value."
+        },
+        "time": {
+          "ko": "높이가 h면 한 경로를 따라가는 탐색·BST 공통 조상은 O(h)이에요. 노드 n개의 검증은 O(n), K번째 찾기는 O(h+K)이에요. 범위 합은 가지치기를 하더라도 최악 O(n)이에요.",
+          "en": "A single-path search or BST LCA takes O(h) for height h. Validation over n nodes takes O(n), and the Kth smallest takes O(h+K). Range sum with pruning can still take O(n) in the worst case."
+        },
+        "space": {
+          "ko": "한 경로를 반복문으로 내려가면 O(1) 보조 공간이에요. 재귀나 스택을 쓰는 검증·중위 순회는 O(h)이에요.",
+          "en": "Following one path iteratively takes O(1) auxiliary space. Recursive or stack-based validation and inorder traversal use O(h)."
+        },
+        "phrase": {
+          "ko": "이 연산은 트리 높이에 비례합니다. 균형이 잡혔다고 가정할 수 있으면 로그 시간이고, 치우친 트리에서는 선형까지 가능합니다.",
+          "en": "The cost depends on the tree height. It’s logarithmic for a balanced tree and can be linear for a skewed tree."
+        }
+      }
     },
     {
       "id": "graph-areas",
@@ -2171,7 +2545,29 @@
         "surrounded-regions",
         "number-of-enclaves",
         "pacific-atlantic-water-flow"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "격자에서 연결된 영역의 수나 크기, 경계까지 이어지는 칸을 묻는다면 격자 DFS/BFS예요.",
+          "en": "Think grid DFS or BFS for counting regions, measuring their size, or checking which cells connect to a boundary."
+        },
+        "approach": {
+          "ko": "같은 칸을 다시 처리하지 않도록 방문할 때 표시해요. 테두리나 도착지가 정해져 있으면 거기서 역으로 탐색할 수 있는지 확인해요.",
+          "en": "Mark cells as visited when you discover them. If a boundary or destination is known, consider searching backward from it."
+        },
+        "time": {
+          "ko": "R×C 격자에서 각 칸과 상수 개의 이웃을 확인하면 O(R×C)이에요.",
+          "en": "Checking each cell and a constant number of neighbors in an R-by-C grid takes O(R×C) time."
+        },
+        "space": {
+          "ko": "방문 배열이나 큐·재귀 스택은 최악 O(R×C)이에요. 격자를 수정할 수 있으면 방문 배열을 줄일 수 있어요.",
+          "en": "The visited array or traversal frontier can take O(R×C) space. If you can mutate the grid, you can avoid a separate visited array."
+        },
+        "phrase": {
+          "ko": "각 영역을 한 번만 세도록 칸을 처음 발견할 때 방문 표시하겠습니다.",
+          "en": "I’ll mark cells when I discover them so each connected region is counted once."
+        }
+      }
     },
     {
       "id": "graph-distance",
@@ -2183,7 +2579,29 @@
         "shortest-path-in-binary-matrix",
         "01-matrix",
         "as-far-from-land-as-possible"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "이동 비용이 같고 최소 이동 수나 전파 시간을 구하면 BFS를 고려해요. 여러 시작점이 같은 시각에 출발하면 다중 시작점 BFS예요.",
+          "en": "Think BFS for minimum steps or spreading time when moves have equal cost. Use multi-source BFS if several sources start at once."
+        },
+        "approach": {
+          "ko": "모든 시작점을 거리 0으로 큐에 넣어요. 방문 표시는 큐에 넣는 순간 하고, 가중치가 달라지면 알고리즘 선택을 다시 확인해요.",
+          "en": "Enqueue all sources at distance zero. Mark a cell when it is enqueued, and reconsider the algorithm if moves have different weights."
+        },
+        "time": {
+          "ko": "R×C 격자에서 각 칸을 최대 한 번 큐에 넣고 상수 개의 이웃을 보면 O(R×C)이에요.",
+          "en": "Each cell is enqueued at most once and has a constant number of neighbors, so an R-by-C grid takes O(R×C) time."
+        },
+        "space": {
+          "ko": "거리 또는 방문 상태와 큐는 최악 O(R×C)이에요. 거리표를 출력으로 쓰더라도 큐는 보조 공간으로 세요.",
+          "en": "Distance or visited state and the queue can take O(R×C) space. The queue still counts as auxiliary space if the distance grid is the output."
+        },
+        "phrase": {
+          "ko": "이동 비용이 같아서 처음 이 칸에 도달한 거리가 최단 거리입니다. 시작점은 모두 같은 레벨에 넣겠습니다.",
+          "en": "All moves have the same cost, so the first time we reach a cell gives its shortest distance. I’ll start all sources at the same level."
+        }
+      }
     },
     {
       "id": "graph-neighbors",
@@ -2195,7 +2613,29 @@
         "is-graph-bipartite",
         "evaluate-division",
         "accounts-merge"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "노드 사이 관계, 연결 요소, 그래프 복제, 두 그룹으로 나눌 수 있는지를 물으면 일반 그래프 순회부터 검토해요.",
+          "en": "Consider general graph traversal for relationships, components, graph cloning, or checking if nodes can be split into two groups."
+        },
+        "approach": {
+          "ko": "간선으로 인접 관계를 만들고 방문 상태에 필요한 값을 함께 저장해요. 복제는 기존→새 노드, 이분 그래프는 각 노드의 색을 저장해요.",
+          "en": "Build adjacency from the edges and store the state you need per visited node. For cloning, map old nodes to new ones. For bipartiteness, store a color."
+        },
+        "time": {
+          "ko": "정점 V, 간선 E의 인접 리스트를 한 번 순회하면 O(V+E), 인접 행렬은 O(V²)이에요. 질의마다 다시 탐색하거나 반환할 문자열을 정렬하면 그 비용을 더해요.",
+          "en": "One adjacency-list traversal takes O(V+E) for V vertices and E edges. An adjacency matrix takes O(V²) to scan. Include the cost of a search per query or sorting any output strings."
+        },
+        "space": {
+          "ko": "인접 리스트를 새로 만들면 저장 공간 O(V+E), 이미 주어졌으면 방문 상태와 큐·스택에 O(V) 보조 공간을 써요.",
+          "en": "Building the adjacency list takes O(V+E) space. If it is given, visited state and the queue or stack use O(V) auxiliary space."
+        },
+        "phrase": {
+          "ko": "연결이 끊긴 컴포넌트도 있을 수 있으니, 아직 방문하지 않은 정점에서 순회를 다시 시작하겠습니다.",
+          "en": "The graph may be disconnected, so I’ll restart the traversal from each unvisited vertex."
+        }
+      }
     },
     {
       "id": "graph-topological",
@@ -2207,7 +2647,29 @@
         "find-all-possible-recipes-from-given-supplies",
         "find-eventual-safe-states",
         "course-schedule-iv"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "선행 과목, 재료, 작업 순서 등 한 작업이 다른 작업의 완료에 의존한다면 방향 그래프와 위상 정렬을 살펴봐요.",
+          "en": "Look for directed dependencies, such as prerequisites, ingredients, or an ordering of tasks."
+        },
+        "approach": {
+          "ko": "선행 항목에서 다음 항목으로 간선을 만들고, 진입 차수가 0이 된 정점부터 처리해요. 일반 의존성 그래프에서 일부 정점이 끝까지 남으면 사이클이 있어요.",
+          "en": "Direct edges from prerequisites to dependents, then process vertices as their indegree reaches zero. In a dependency graph, unprocessed vertices after the queue runs out indicate a cycle."
+        },
+        "time": {
+          "ko": "정점 V개, 간선 E개면 한 번의 위상 정렬은 O(V+E)이에요. 선행 관계 질의를 위해 모든 출발점에서 도달 가능성을 미리 계산하면 O(V(V+E))이고, 표 조회는 질의당 O(1)이에요.",
+          "en": "A topological sort takes O(V+E) for V vertices and E edges. Precomputing reachability by searching from every vertex takes O(V(V+E)), followed by O(1) per query."
+        },
+        "space": {
+          "ko": "인접 리스트를 만들면 O(V+E), 진입 차수와 큐는 O(V)예요. 모든 쌍의 도달 가능성을 표로 저장하면 O(V²)이 추가돼요.",
+          "en": "The adjacency list uses O(V+E), and indegrees and the queue use O(V). A full reachability table adds O(V²)."
+        },
+        "phrase": {
+          "ko": "이 작업은 아직 처리하지 않은 선행 항목이 없을 때만 큐에 넣겠습니다.",
+          "en": "I’ll enqueue a task exactly when it has no remaining prerequisites."
+        }
+      }
     },
     {
       "id": "heap-selection",
@@ -2219,7 +2681,29 @@
         "kth-largest-element-in-a-stream",
         "kth-largest-element-in-an-array",
         "k-closest-points-to-origin"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "상위 K개를 유지하거나, 데이터가 계속 들어올 때 K번째 값·최댓값을 반복해서 찾는다면 힙을 고려해요.",
+          "en": "Consider a heap for maintaining the top K or repeatedly retrieving a rank or extreme as items arrive."
+        },
+        "approach": {
+          "ko": "상위 K개는 크기 K의 최소 힙으로 유지해요. 가장 작은 후보를 바로 확인하고, 더 좋은 값이 들어올 때만 교체해요.",
+          "en": "Maintain the top K in a size-K min-heap. Its root is the smallest retained candidate, so you can replace it when a better value arrives."
+        },
+        "time": {
+          "ko": "원소 n개를 크기 K 힙으로 처리하면 O(n log(K+1)) 시간이에요. 한 번만 K번째 값을 구하면 무작위 Quickselect는 평균 O(n), 최악 O(n²)이에요.",
+          "en": "Processing n items with a size-K heap takes O(n log(K+1)). For a one-off selection, randomized Quickselect takes expected O(n), with an O(n²) worst case."
+        },
+        "space": {
+          "ko": "크기 K 힙은 O(K) 보조 공간이에요. 전체 후보를 힙으로 유지해야 하는 문제는 원소 수만큼 공간을 써요.",
+          "en": "The bounded heap uses O(K) auxiliary space. A heap that must retain the full set takes space proportional to the number of items."
+        },
+        "phrase": {
+          "ko": "상위 K개만 유지하면 새 값이 들어올 때 전체를 다시 정렬할 필요가 없습니다. 힙의 맨 위가 교체할 후보입니다.",
+          "en": "By keeping only the top K, I avoid re-sorting on each arrival. The heap root tells me which candidate to replace."
+        }
+      }
     },
     {
       "id": "heap-scheduling",
@@ -2231,7 +2715,29 @@
         "reorganize-string",
         "single-threaded-cpu",
         "design-twitter"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "다음으로 끝나는 작업, 현재 가능한 작업 중 최우선 항목, 여러 정렬된 스트림의 최신 결과를 찾는 문제예요.",
+          "en": "Look for the next finishing job, the best currently eligible task, or the newest item across sorted streams."
+        },
+        "approach": {
+          "ko": "시작 시각으로 정렬한 뒤 현재 처리할 수 있는 항목만 힙에 넣어요. 힙의 키에 우선순위와 동점 처리 기준을 명시해요.",
+          "en": "Sort arrivals by time, then keep only eligible items in the heap. Define the priority key and the tie-breaking rule explicitly."
+        },
+        "time": {
+          "ko": "n개 작업을 정렬하고 각 작업을 힙에 한 번 넣고 빼면 O(n log n)이에요. F개 스트림 헤드로 힙을 만들고 L개 결과를 뽑는 병합은 O(F+L log(F+1))이에요.",
+          "en": "Sorting n jobs and pushing and popping each once takes O(n log n). Heapifying F stream heads and emitting L results takes O(F+L log(F+1))."
+        },
+        "space": {
+          "ko": "동시에 대기하는 작업이 w개면 힙은 O(w)이에요. 정렬 작업 공간, 저장된 전체 데이터와 결과는 따로 계산해요.",
+          "en": "The heap takes O(w) for w pending items. Count sorting workspace, persistent data, and results separately."
+        },
+        "phrase": {
+          "ko": "힙에 들어 있는 작업은 모두 지금 실행할 수 있습니다. 이제 우선순위 규칙에 따라 맨 위를 선택하겠습니다.",
+          "en": "Every task in the heap is eligible to run now. I’ll select the root according to the priority rule."
+        }
+      }
     },
     {
       "id": "binary-search-position",
@@ -2243,7 +2749,29 @@
         "search-a-2d-matrix",
         "find-minimum-in-rotated-sorted-array",
         "search-in-rotated-sorted-array"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "정렬된 배열에서 값이나 위치를 찾고, 비교 한 번으로 남은 후보의 절반을 버릴 수 있으면 이분 탐색이에요.",
+          "en": "Use binary search when the data is ordered and one comparison can discard half of the remaining candidates."
+        },
+        "approach": {
+          "ko": "답이 남아 있는 인덱스 범위를 유지해요. 회전 배열은 어느 절반이 정렬됐는지 확인하고 그 구간에 답이 가능한지 봐요.",
+          "en": "Maintain the index interval that can still contain the answer. In a rotated array, find the sorted half and check whether it can contain the target."
+        },
+        "time": {
+          "ko": "후보 n개를 절반씩 줄이고 비교가 O(1)이면 O(log n)이에요. 회전 배열에서 중복 때문에 방향을 판별할 수 없으면 최악에 O(n)이 될 수 있어요.",
+          "en": "Halving n candidates with O(1) comparisons takes O(log n). Duplicates in a rotated array can make the search linear if you cannot identify the sorted side."
+        },
+        "space": {
+          "ko": "반복문은 양끝 인덱스만 유지해 O(1) 보조 공간이에요. 단순 재귀 구현은 깊이에 비례한 스택을 써요.",
+          "en": "An iterative search uses O(1) auxiliary space for the bounds. A recursive search also uses a stack proportional to its depth."
+        },
+        "phrase": {
+          "ko": "매 비교가 끝날 때마다 답이 있을 수 있는 범위를 절반 정도로 줄이겠습니다.",
+          "en": "After each comparison, I can rule out roughly half of the interval that could contain the answer."
+        }
+      }
     },
     {
       "id": "binary-search-boundary",
@@ -2255,7 +2783,29 @@
         "time-based-key-value-store",
         "koko-eating-bananas",
         "capacity-to-ship-packages-within-d-days"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "처음 또는 마지막 위치, 혹은 최소 속도·최소 용량처럼 가능한 답의 경계를 찾는 문제예요.",
+          "en": "Look for the first or last valid position, or a boundary in feasible answers such as minimum speed or capacity."
+        },
+        "approach": {
+          "ko": "정렬된 인덱스에선 경계 조건을 쓰고, 답을 탐색할 때는 후보가 커질수록 가능 여부가 한 번만 바뀌는지 확인해요.",
+          "en": "Use a boundary condition on sorted indices. When searching over answers, verify that feasibility changes at most once as the candidate increases."
+        },
+        "time": {
+          "ko": "길이 n의 배열 경계는 O(log n)이에요. 가능한 정수 답이 R개이고 한 번의 판정이 O(n)이면 전체는 O(n log(R+1))이에요.",
+          "en": "A boundary search on n array entries takes O(log n). With R possible integer answers and an O(n) feasibility check, the total is O(n log(R+1))."
+        },
+        "space": {
+          "ko": "반복 탐색과 한 번의 순회로 판정하면 보통 O(1) 보조 공간이에요. 시각 검색처럼 저장하는 데이터가 있으면 그 공간은 따로 세요.",
+          "en": "Iterative search with a one-pass check usually uses O(1) auxiliary space. Count persistent storage separately, such as stored timestamped entries."
+        },
+        "phrase": {
+          "ko": "이 용량으로 가능하면 더 큰 용량으로도 가능합니다. 그래서 가능 여부가 처음 참이 되는 지점을 이분 탐색하겠습니다.",
+          "en": "If this capacity works, any larger capacity also works. I’ll binary-search for the first feasible value."
+        }
+      }
     },
     {
       "id": "intervals",
@@ -2267,7 +2817,29 @@
         "insert-interval",
         "non-overlapping-intervals",
         "interval-list-intersections"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "시작·종료 시각이 있는 구간을 합치거나, 겹치지 않는 구간을 고르거나, 두 일정의 교집합을 구하는 문제예요.",
+          "en": "Think intervals when merging ranges, selecting non-overlapping appointments, or intersecting schedules."
+        },
+        "approach": {
+          "ko": "병합은 시작이 빠른 순서로 보고, 겹치지 않게 최대한 많이 고를 때는 끝나는 시각이 빠른 순서로 봐요. 경계가 닿을 때 겹치는지는 조건을 확인해요.",
+          "en": "Sort by start time for merging and by end time when maximizing the number of compatible intervals. Clarify whether touching endpoints overlap."
+        },
+        "time": {
+          "ko": "구간 n개를 정렬하면 O(n log n)이에요. 이미 정렬된 길이 n, m의 두 목록을 교차 비교하면 O(n+m)이에요.",
+          "en": "Sorting n intervals takes O(n log n). Intersecting two already sorted lists of lengths n and m takes O(n+m)."
+        },
+        "space": {
+          "ko": "한 번 훑는 데 필요한 현재 구간·포인터는 O(1)이에요. 정렬에 필요한 작업 공간과 반환 구간 목록은 별도로 세요.",
+          "en": "The current interval and pointers take O(1) space during the scan. Count sorting workspace and returned intervals separately."
+        },
+        "phrase": {
+          "ko": "끝점이 같은 두 구간도 겹치는지 확인할게요. 그 조건에 맞춰 병합하는 부등호를 고르겠습니다.",
+          "en": "Do two intervals overlap if they share an endpoint? That determines which comparison I’ll use to merge them."
+        }
+      }
     },
     {
       "id": "prefix-state",
@@ -2279,7 +2851,29 @@
         "best-time-to-buy-and-sell-stock",
         "product-of-array-except-self",
         "subarray-sum-equals-k"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "구간 합을 반복해서 물어보거나, 합이 K인 구간을 세거나, 현재 인덱스 양쪽의 누적 정보가 필요하면 누적 상태를 고려해요.",
+          "en": "Think prefix state for repeated range queries, counting subarrays with a target sum, or combining information from both sides of an index."
+        },
+        "approach": {
+          "ko": "구간 합은 두 누적합의 차이로 구하고, 구간 개수는 필요한 이전 누적합의 빈도를 조회해요. 최대 수익 문제는 현재 가격보다 앞에 나온 최저가만 유지하면 돼요.",
+          "en": "Subtract two prefix sums for a range sum and look up prior prefix frequencies to count subarrays. For maximum stock profit, keep the minimum price before the current one."
+        },
+        "time": {
+          "ko": "원소 n개를 전처리하면 O(n), 구간 합 질의는 O(1)이에요. 누적합과 해시로 구간 개수를 세면 평균 O(n)이에요.",
+          "en": "Building prefix sums for n elements takes O(n), and each range-sum query takes O(1). Counting with prefix sums and a hash map takes expected O(n)."
+        },
+        "space": {
+          "ko": "누적합 배열과 해시 빈도표는 최악 O(n)이에요. 자기 자신을 제외한 곱처럼 결과 배열과 누적 변수만 쓰는 두 번 순회는 출력 외 O(1)이에요.",
+          "en": "A prefix array or prefix-frequency map can use O(n) space. A two-pass product-except-self algorithm can use O(1) auxiliary space beyond the output."
+        },
+        "phrase": {
+          "ko": "매번 구간을 다시 더하는 대신 누적합 두 개를 빼겠습니다. 시작 위치가 0인 구간도 포함되도록 빈 접두사를 초기화하겠습니다.",
+          "en": "I’ll subtract two prefix sums instead of summing each range again. I’ll initialize the empty prefix to handle ranges starting at index zero."
+        }
+      }
     },
     {
       "id": "linked-list",
@@ -2291,7 +2885,29 @@
         "remove-duplicates-from-sorted-list",
         "reverse-linked-list",
         "merge-two-sorted-lists"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "배열처럼 인덱스로 접근할 수 없고, 한 번씩 따라가며 가운데를 찾거나 노드 순서를 바꾸면 연결 리스트 포인터를 생각해요.",
+          "en": "Think pointer manipulation when there is no random access and you need to find a midpoint or reorder linked nodes."
+        },
+        "approach": {
+          "ko": "연결을 바꾸기 전에 다음 노드를 저장해요. 가운데는 속도가 다른 두 포인터를 쓰고, 병합에서 첫 노드가 자주 바뀌면 더미 노드를 고려해요.",
+          "en": "Save the next node before changing a link. Use fast and slow pointers for the midpoint, and consider a dummy node when merging may change the head."
+        },
+        "time": {
+          "ko": "길이 n의 목록을 한 번 지나면 O(n), 길이 n, m의 두 목록을 병합하면 O(n+m)이에요.",
+          "en": "One traversal of a list of length n takes O(n). Merging two lists of lengths n and m takes O(n+m)."
+        },
+        "space": {
+          "ko": "기존 노드를 반복문으로 다시 연결하면 O(1) 보조 공간이에요. 재귀로 구현하면 깊이만큼 스택을 써요.",
+          "en": "Rewiring existing nodes iteratively takes O(1) auxiliary space. A recursive approach uses stack space proportional to its depth."
+        },
+        "phrase": {
+          "ko": "현재 링크를 뒤집기 전에 다음 노드를 저장해서, 아직 처리하지 않은 나머지 목록을 잃지 않겠습니다.",
+          "en": "I’ll save the next node before reversing the link so I don’t lose the unprocessed part of the list."
+        }
+      }
     },
     {
       "id": "backtracking",
@@ -2303,7 +2919,29 @@
         "combinations",
         "permutations",
         "generate-parentheses"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "가능한 모든 경로, 부분집합, 순열, 유효한 문자열을 만들어야 하면 선택을 하나씩 시도하는 백트래킹을 떠올려요.",
+          "en": "Think backtracking when you must enumerate paths, subsets, permutations, or valid strings."
+        },
+        "approach": {
+          "ko": "현재 선택을 추가하고 재귀로 진행한 뒤 복원해요. 같은 조합을 여러 번 만들지 않도록 다음 시작 인덱스나 사용한 원소를 관리해요.",
+          "en": "Make a choice, recurse, then undo it. Track the next start index or used elements to avoid generating duplicate combinations."
+        },
+        "time": {
+          "ko": "분기 수와 결과를 복사하는 비용을 세요. 원소 n개의 부분집합을 모두 저장하면 O(n·2ⁿ), 순열 전체는 O(n·n!)이 필요해요.",
+          "en": "Count the search branches and the cost of copying results. Storing all subsets of n items takes O(n·2ⁿ) time, and storing all permutations takes O(n·n!)."
+        },
+        "space": {
+          "ko": "한 경로의 상태만 유지하면 재귀·현재 선택에 O(깊이)를 써요. 순열의 사용 여부 배열은 O(n), 저장한 결과 크기는 별도로 세요.",
+          "en": "Keeping one current path uses space proportional to the recursion depth. A permutation used-array takes O(n), and stored output is counted separately."
+        },
+        "phrase": {
+          "ko": "모든 결과를 반환해야 하므로 결과를 만드는 비용이 있습니다. 조건을 다시 만족할 수 없는 가지는 일찍 잘라내겠습니다.",
+          "en": "Since I have to return every result, the output size matters. I’ll prune a branch as soon as it cannot become valid."
+        }
+      }
     },
     {
       "id": "dynamic-programming",
@@ -2315,7 +2953,29 @@
         "unique-paths",
         "coin-change",
         "longest-common-subsequence"
-      ]
+      ],
+      "interview_tip": {
+        "signal": {
+          "ko": "경우의 수나 최솟값·최댓값을 구할 때 같은 부분 문제가 반복되고, 이전 답으로 현재 답을 만들 수 있으면 DP를 고려해요.",
+          "en": "Think DP for counting or optimizing when subproblems repeat and earlier answers can be combined into the current answer."
+        },
+        "approach": {
+          "ko": "dp의 각 칸이 무엇을 뜻하는지 먼저 말한 뒤 기저값, 점화식, 채우는 순서를 정해요. 직전 상태만 읽으면 공간을 줄일 수 있어요.",
+          "en": "Define what each DP entry means, then give the base cases, transition, and evaluation order. If you only need recent states, you can keep fewer rows or entries."
+        },
+        "time": {
+          "ko": "시간은 상태 수 × 상태당 비용이에요. 상태당 상수 시간이면 1D는 O(n), R×C 격자는 O(R×C), 두 문자열의 LCS는 O(n×m)이에요. 금액 A에서 동전 C종을 확인하면 Coin Change는 O(A×C)이에요.",
+          "en": "Time is the number of states times the work per state. With constant work per state, these examples take O(n) for 1D, O(R×C) for a grid, and O(n×m) for LCS. Coin Change takes O(A×C) for amount A and C denominations."
+        },
+        "space": {
+          "ko": "앞의 값 몇 개만 필요한 1D는 O(1), Coin Change는 O(A)예요. 격자나 LCS에서 직전 행만 필요하면 짧은 축 길이에 비례하는 공간으로 줄일 수 있어요. LCS는 길이만 구할 때예요.",
+          "en": "A 1D DP with a fixed number of recent states uses O(1) space. Coin Change uses O(A). A grid or LCS DP that needs only the previous row can use space proportional to the shorter dimension. For LCS, this applies when returning the length."
+        },
+        "phrase": {
+          "ko": "코드를 쓰기 전에 dp의 상태와 기저값을 정의하겠습니다. 그다음 전이당 비용과 동시에 보관할 상태 수를 세겠습니다.",
+          "en": "Before coding, I’ll define the DP state and base cases. Then I’ll count the work per transition and the states I need to keep in memory."
+        }
+      }
     }
   ],
   "coding_company_practice": [

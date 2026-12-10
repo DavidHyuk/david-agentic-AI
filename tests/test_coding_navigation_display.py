@@ -90,6 +90,18 @@ def test_jun_header_combines_supplemental_tiers_and_preserves_zero_progress():
         'codingProgressSummary', {'core_completed': 25, 'core_total': 54})
 
 
+def test_interview_tips_render_both_languages_and_escape_content():
+    tip = {key: {'ko': '한국어 설명 <script>', 'en': 'English explanation & examples'}
+           for key in ('signal', 'approach', 'time', 'space', 'phrase')}
+    html = render('codingInterviewTip', {'id': 'tree-bfs', 'interview_tip': tip})
+    assert '<details class="coding-interview-tip" data-practice-panel="tip-tree-bfs">' in html
+    for label in ('유형 판단', '풀이 접근', '시간복잡도', '공간복잡도', '면접에서 이렇게 말해요'):
+        assert label in html
+    assert html.count('<p lang="ko">한국어 설명 &lt;script&gt;</p>') == 5
+    assert html.count('<p lang="en">English explanation &amp; examples</p>') == 5
+    assert render('codingInterviewTip', {'id': 'tree-bfs'}) == ''
+
+
 def test_jun_curriculum_filters_by_progress_tier_and_shows_tags():
     problems = [
         {'item_id': 'validate-binary-search-tree', 'name': 'Validate Binary Search Tree', 'leetcode_id': 98,

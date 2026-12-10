@@ -3,6 +3,13 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.67.0 — 2026-12-10 (minor: add bilingual coding interview tips)
+
+- Add interview tips to all 30 practice sets. Describe how to identify the
+  pattern, choose an approach, and explain time and space in Korean and
+  English, with a sample answer to say aloud.
+- Show the tips in a disclosure within each set in Jun's curriculum.
+
 ## v1.66.1 — 2026-12-10 (patch: align LeetCode links in Jun)
 
 - Keep each curriculum row's LeetCode link on the right while long problem
