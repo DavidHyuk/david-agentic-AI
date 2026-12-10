@@ -71,15 +71,16 @@ def test_five_problem_view_uses_pattern_labels_and_shows_review_dates():
     assert 'Array / Matrix' in html and '867. Transpose Matrix' in html
 
 
-def test_jun_header_shows_overall_and_each_tier_including_zero_progress():
+def test_jun_header_combines_supplemental_tiers_and_preserves_zero_progress():
     progress = {key: {'completed': done, 'total': total} for key, done, total in (
-        ('overall', 27, 150), ('core', 25, 54), ('foundation', 2, 15), ('variant', 0, 22),
-        ('dp', 0, 5), ('optional', 0, 8), ('extra', 0, 46))}
+        ('overall', 33, 150), ('core', 25, 54), ('foundation', 2, 15), ('variant', 0, 22),
+        ('dp', 1, 5), ('optional', 2, 8), ('extra', 3, 46))}
     html = render('codingProgressSummary', {'practice_progress': progress})
-    assert 'aria-label="전체 진행률" value="27" max="150"' in html
+    assert 'aria-label="전체 진행률" value="33" max="150"' in html
+    assert html.count('data-coding-tier=') == 4
     for key, label, done, total in (
             ('core', 'Core', 25, 54), ('foundation', '기초', 2, 15), ('variant', '핵심 변형', 0, 22),
-            ('dp', 'DP', 0, 5), ('optional', '선택 문제', 0, 8), ('extra', '추가 연습', 0, 46)):
+            ('extra', '추가 학습', 6, 59)):
         assert f'data-coding-tier="{key}"' in html
         assert f'>{label} <span aria-hidden="true">›</span></button></dt><dd>{done} / {total}</dd>' in html
     assert 'data-coding-tier' not in render('codingProgressSummary', {'practice_progress': progress}, False)
@@ -93,15 +94,20 @@ def test_jun_curriculum_filters_by_progress_tier_and_shows_tags():
          'difficulty': 'Medium', 'tier': 'core', 'status': 'completed'},
         {'item_id': 'lowest-common-ancestor-of-a-binary-search-tree', 'name': 'Lowest Common Ancestor',
          'leetcode_id': 235, 'difficulty': 'Medium', 'tier': 'extra', 'status': 'upcoming'},
+        {'item_id': 'climbing-stairs', 'name': 'Climbing Stairs', 'leetcode_id': 70,
+         'difficulty': 'Easy', 'tier': 'dp', 'status': 'completed'},
+        {'item_id': 'merge-intervals', 'name': 'Merge Intervals', 'leetcode_id': 56,
+         'difficulty': 'Medium', 'tier': 'optional', 'status': 'accepted'},
     ]
     data = {'coding_navigation': {'topics': [], 'practice_sets': [
-        {'id': 'tree-bst', 'topic': 'Tree / BFS / DFS', 'name': 'BST', 'completed_count': 1, 'problems': problems}
+        {'id': 'tree-bst', 'topic': 'Tree / BFS / DFS', 'name': 'BST', 'completed_count': 3, 'problems': problems}
     ]}}
     all_rows = render('codingPracticeSets', data)
-    assert 'class="coding-tier-tag">Core' in all_rows and 'class="coding-tier-tag">추가 연습' in all_rows
+    assert 'class="coding-tier-tag">Core' in all_rows and all_rows.count('class="coding-tier-tag">추가 학습') == 3
     extras = render('codingPracticeSets', data, 'extra')
-    assert '추가 연습 문제' in extras and 'LeetCode 링크로 골라 푸는 보충 문제' in extras
-    assert '235. Lowest Common Ancestor' in extras and '0 / 1 완료' in extras
+    assert '추가 학습 문제' in extras and '선택 문제는 배정 순서에서 주제를 고르면' in extras
+    assert all(name in extras for name in ('235. Lowest Common Ancestor', '70. Climbing Stairs', '56. Merge Intervals'))
+    assert '2 / 3 완료' in extras
     assert '98. Validate Binary Search Tree' not in extras and '전체 보기' in extras
 
 

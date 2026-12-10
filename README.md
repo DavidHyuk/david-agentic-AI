@@ -1076,10 +1076,10 @@ and in-place updates, and string indices and boundaries. Open the LeetCode
 links in each set and track completion and saved review dates there. Expand
 **배정 순서 · 스킵 기록** to use the original assignment controls.
 
-Jun's header shows progress for the full curriculum and for Core, foundations,
-Core variants, DP, optional topics, and supplemental practice. The counts match
-the completion status shown in the five-problem sets. Click a category in the
-header to see its definition and matching tagged problems in the curriculum.
+Jun's header shows overall progress along with counts for Core, foundations,
+Core variants, and additional practice. Additional practice combines DP,
+optional topics, and supplemental problems. Click a category to see its
+definition and matching tagged problems in the curriculum.
 Open **왜 이 문제인가요?** on today's assignment to see its curriculum position,
 review or diagnostic reason, and saved company evidence when available.
 

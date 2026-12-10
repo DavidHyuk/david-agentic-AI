@@ -3,6 +3,11 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.65.5 — 2026-12-09 (patch: combine Jun's additional practice categories)
+
+- Show DP, optional topics, and supplemental problems together as additional
+  practice in the progress summary, tags, and curriculum filter.
+
 ## v1.65.4 — 2026-12-09 (patch: explain Jun problem types and assignments)
 
 - Label each problem with its curriculum category and link the progress

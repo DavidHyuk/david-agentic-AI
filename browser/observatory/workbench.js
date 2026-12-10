@@ -359,17 +359,19 @@ const codingTiers = {
   core: {label: "Core", description: "Jun이 기본 학습으로 배정하는 유형별 대표 문제"},
   foundation: {label: "기초", description: "새 풀이 패턴을 배우는 Easy 입문 문제"},
   variant: {label: "핵심 변형", description: "배운 핵심 패턴을 새로운 조건에서 적용하는 문제"},
-  dp: {label: "DP", description: "상태 정의와 점화식을 배우는 동적 계획법 문제"},
-  optional: {label: "선택 문제", description: "구간, 누적합, 연결 리스트, 백트래킹에서 직접 골라 푸는 문제"},
-  extra: {label: "추가 연습", description: "유형별 묶음에서 LeetCode 링크로 골라 푸는 보충 문제"},
+  extra: {label: "추가 학습", description: "동적 계획법(DP)은 순서대로 풀고, 선택 문제는 배정 순서에서 주제를 고르면 돼요. 보충 연습은 문제 링크로 열어 풀 수 있어요."},
 };
+
+function codingDisplayTier(tier) {
+  return tier === "dp" || tier === "optional" ? "extra" : tier;
+}
 
 function codingPracticeSets(d, tier = null) {
   const nav = d.coding_navigation;
   if (!nav?.practice_sets?.length) return "";
   const filter = codingTiers[tier];
   const groups = filter ? nav.practice_sets.map(group => {
-    const problems = group.problems.filter(problem => problem.tier === tier);
+    const problems = group.problems.filter(problem => codingDisplayTier(problem.tier ?? problem.kind) === tier);
     const completed_count = problems.filter(problem => ["completed", "accepted"].includes(problem.status)).length;
     return {...group, problems, completed_count};
   }).filter(group => group.problems.length) : nav.practice_sets;
@@ -378,7 +380,7 @@ function codingPracticeSets(d, tier = null) {
   const topicLabels = new Map([...nav.topics, ...(nav.optional_topics || [])].map(topic => [topic.name, topic.label]));
   const problemRow = (problem) => {
     const due = problem.review_date && problem.review_date <= d.today;
-    const category = codingTiers[problem.tier ?? problem.kind];
+    const category = codingTiers[codingDisplayTier(problem.tier ?? problem.kind)];
     const tag = category ? `<span class="coding-tier-tag">${esc(category.label)}</span>` : "";
     const metadata = [problem.difficulty, labels[problem.status],
       problem.review_date && (due ? `복습일 도래 · ${problem.review_date}` : `다음 복습 ${problem.review_date}`)];
@@ -1001,11 +1003,19 @@ function codingProgressSummary(navigation, filterable = true) {
   if (!total) return "";
   const done = overall?.completed ?? navigation.core_completed;
   const label = overall ? "전체 진행률" : "Core 진행률";
-  const breakdown = Object.entries(codingTiers).filter(([tier]) => progress[tier]?.total)
+  const displayProgress = {};
+  for (const [tier, counts] of Object.entries(progress)) {
+    const key = codingDisplayTier(tier);
+    if (!Object.hasOwn(codingTiers, key)) continue;
+    const metric = (displayProgress[key] ??= {completed: 0, total: 0});
+    metric.completed += Number(counts.completed);
+    metric.total += Number(counts.total);
+  }
+  const breakdown = Object.entries(codingTiers).filter(([tier]) => displayProgress[tier]?.total)
     .map(([tier, {label: title, description}]) => {
       const name = filterable
         ? `<button type="button" data-coding-tier="${tier}" aria-controls="jun-panel-curriculum" aria-pressed="${bench.junTier === tier}" title="${esc(description)}">${esc(title)} <span aria-hidden="true">›</span></button>` : esc(title);
-      return `<div><dt>${name}</dt><dd>${Number(progress[tier].completed)} / ${Number(progress[tier].total)}</dd></div>`;
+      return `<div><dt>${name}</dt><dd>${displayProgress[tier].completed} / ${displayProgress[tier].total}</dd></div>`;
     }).join("");
   return `<div class="jun-progress"><span>${label}</span><b>${Number(done)} / ${Number(total)}</b><progress aria-label="${label}" value="${Number(done)}" max="${Number(total)}"></progress></div>${breakdown ? `<dl class="jun-progress-breakdown">${breakdown}</dl>` : ""}`;
 }
