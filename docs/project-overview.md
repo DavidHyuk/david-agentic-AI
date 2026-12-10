@@ -6,7 +6,7 @@ David Choi의 David 및 English Hermes profile을 버전 관리하는
 `stage_english_profile.py`는 tutor와 podcast skill을 함께 가진 English
 profile을 `~/.hermes/profiles/english`로 동기화합니다.
 
-2026년 12월 9일 Jun 해시·배열·문자열 연습 확장 기준으로 `pytest -q` 1,082개가 통과했습니다.
+2026년 12월 9일 Jun 완료 상태 갱신 수정 기준으로 `pytest -q` 1,082개가 통과했습니다.
 
 ---
 
@@ -1237,8 +1237,9 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   명시하며, GUI가 없을 때 숨김 세션 입력 `connect`가 fallback입니다. `0600` 세션 파일과
   별도 `0600` 풀이 snapshot을 만들며 코드 제출·계정 변경은 없습니다. 매일 06:35 cron과
   Coding Coach 직전 동기화가 최근 정답/난이도별 해결 수를 갱신하고 LeetCode Gym
-  Observatory 입장·다시 불러오기는 `sync --stats-only`로 계정 풀이 수를 최대 분당
-  한 번 갱신합니다. 보고하지 않은 풀이도 전체 해결 수에 포함하고 코치 완료 기록은
+  Observatory 입장·다시 불러오기는 `sync --stats-only`로 최대 분당 한 번 동기화한 뒤
+  같은 화면 요청에서 최신 커리큘럼 완료 상태와 계정 풀이 수를 표시합니다.
+  보고하지 않은 풀이도 전체 해결 수에 포함하고 코치 완료 기록은
   별도로 유지합니다. 제출 코드 수집 실패에도 계정 통계는 갱신하고 계정 조회 실패는
   마지막 저장 시각과 갱신 실패를 표시합니다. 작업실 입장 시 최대 5분마다
   `sync --missing-only`를 백그라운드로 실행해 보고하지 않은 최근 문제의 Accepted

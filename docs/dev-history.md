@@ -3,6 +3,11 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.65.3 — 2026-12-09 (patch: refresh Jun progress in the same request)
+
+- Refresh the LeetCode account snapshot before computing Jun's curriculum
+  status so newly synced Accepted problems appear on the same load.
+
 ## v1.65.2 — 2026-12-09 (patch: add Hash, Array, and String practice)
 
 - Add 15 exercises in three five-problem sets based on saved six-month company

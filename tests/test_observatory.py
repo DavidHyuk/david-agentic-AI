@@ -1375,19 +1375,25 @@ def test_podcast_workbench_exposes_only_safe_interactive_login_state(store, stat
     assert 'private.example' not in json.dumps(state)
 
 
-def test_coding_workbench_refreshes_account_without_creating_coach_completions(store, monkeypatch):
+def test_coding_workbench_refreshes_curriculum_on_first_load_without_coach_completions(study_store, monkeypatch):
+    store = study_store
     monkeypatch.setattr(store, 'refresh_leetcode_sources', lambda: None)
     root = store.home / 'data/interview'
     root.mkdir(parents=True)
     (root / 'leetcode_session.json').write_text('{}')
+    original_helper = store.helper
     calls = []
     def helper(name, args):
-        calls.append((name, args))
+        calls.append(name)
+        if name == 'interview_progress.py':
+            return original_helper(name, args)
         if name == 'leetcode_review.py':
             return {'items': [], 'ready_count': 0}
+        assert (name, args) == ('leetcode_sync.py', ['sync', '--stats-only'])
         (root / 'leetcode_history.json').write_text(json.dumps({
             'version': 1, 'username': 'david', 'total_solved': 99,
             'synced_at': '2026-10-04T00:00:00+00:00',
+            'recent_accepted': [{'slug': 'lowest-common-ancestor-of-a-binary-search-tree'}],
         }))
         return {'synced': True}
     monkeypatch.setattr(store, 'helper', helper)
@@ -1396,8 +1402,11 @@ def test_coding_workbench_refreshes_account_without_creating_coach_completions(s
         assert data['leetcode_history']['total_solved'] == 99
         assert data['completed'] == []
         assert data['leetcode_refresh']['status'] == 'updated'
-    assert calls == [('leetcode_sync.py', ['sync', '--stats-only']),
-                     ('leetcode_review.py', ['list']), ('leetcode_review.py', ['list'])]
+        group = next(g for g in data['coding_navigation']['practice_sets'] if g['id'] == 'tree-bst')
+        assert group['completed_count'] == 1
+        assert next(p for p in group['problems'] if p['leetcode_id'] == 235)['status'] == 'accepted'
+    assert calls == ['leetcode_sync.py', 'interview_progress.py', 'leetcode_review.py',
+                     'interview_progress.py', 'leetcode_review.py']
 
 
 def test_coding_workbench_reports_stale_snapshot_on_account_failure(store, monkeypatch):

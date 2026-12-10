@@ -1386,6 +1386,10 @@ reads saved caption records. The podcast delivery jobs are paused.
 
 ### LeetCode account history and Ask Leet (read-only)
 
+Open Jun or choose **↻ 다시 불러오기** to check for recent Accepted submissions.
+The dashboard checks at most once per minute and uses the available snapshot
+for curriculum completion and progress in that same load.
+
 Starting with the December 2, 2026 Min Stack Accepted submission, Jun reads
 Ask Leet conversations for that problem and later Accepted problems. The
 existing 06:35 LeetCode job and Jun's background refresh check for transcripts

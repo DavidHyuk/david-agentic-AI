@@ -498,6 +498,7 @@ class Observatory:
                         today_assignment=today_assignments[-1] if today_assignments else None,
                         catalog_available=bool(items))
             if room == 'coding':
+                data['leetcode_refresh'] = self.refresh_leetcode_progress()
                 data['coding_navigation'] = (self.helper('interview_progress.py', [
                     '--state', str(self.home / 'data/interview/coach_state.json'),
                     '--catalog', str(self.catalog_path()), '--date', today,
@@ -524,7 +525,6 @@ class Observatory:
                         datetime.fromisoformat(today) - datetime.fromisoformat(last_completed)
                     ).days if last_completed else None,
                 }
-                data['leetcode_refresh'] = self.refresh_leetcode_progress()
                 self.refresh_leetcode_sources()
                 snapshot = read_json(self.home / 'data/interview/leetcode_history.json', {}) or {}
                 data['leetcode_history'] = {
