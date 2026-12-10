@@ -107,22 +107,22 @@ async function deskAction(body, success = "저장했습니다.") {
     if (body.action === "plan")
       bench.focusAssignment = result.result?.id || null;
     if (body.action === "feedback") bench.focusAssignment = null;
-    if (["coding_skip", "coding_resume", "coding_topic", "coding_foundation"].includes(body.action)) {
+    if (["coding_skip", "coding_resume", "coding_topic", "coding_foundation", "coding_problem", "coding_current"].includes(body.action)) {
       const previous = activeCoachAssignment(bench.data);
-      if (previous) {
+      const following = result.result?.assignment;
+      if (previous && previous.id !== following?.id) {
         const key = "hermes-timer:" + previous.id;
         const timer = localRead(key, {elapsed: 0, started: null});
         if (timer.started) localWrite(key, {elapsed: timer.elapsed + Date.now() - timer.started, started: null});
       }
-      const following = result.result?.assignment;
-      bench.focusAssignment = following?.id || (previous?.diagnostic ? "" : null);
-      if (!result.result?.assignment && !previous?.diagnostic)
+      bench.focusAssignment = following?.id || (previous?.diagnostic || body.action === "coding_current" ? "" : null);
+      if (!following && !previous?.diagnostic && body.action !== "coding_current")
         success += " 이어갈 새 문제가 없습니다. 주제 목록이나 스킵 기록에서 선택하세요.";
     }
     if (result.reward?.earned)
       success = `Career Cash +$${result.reward.earned} · 잔액 $${result.reward.balance}`;
     if (room === bench.room) {
-      if (["coding_resume", "coding_topic", "coding_foundation"].includes(body.action)) bench.junView = "study";
+      if (["coding_resume", "coding_topic", "coding_foundation", "coding_problem", "coding_current"].includes(body.action)) bench.junView = "study";
       await loadWorkbench();
       $("bench-status").textContent = success;
     }
@@ -161,12 +161,16 @@ function telegramComposer(d, suggested = "") {
 function activeCoachAssignment(d) {
   const diagnostics = d.pending_diagnostics || [];
   const assignments = [...(d.pending || []), ...(d.pending_reviews || []), ...diagnostics];
+  const navigation = d.coding_navigation;
+  const active = d.pending?.find((assignment) => assignment.id === navigation?.active_assignment);
+  const selectedReview = d.pending_reviews?.find((assignment) => assignment.id === navigation?.selected_review);
   return (
     assignments.find((assignment) => assignment.id === bench.focusAssignment) ||
+    (bench.focusAssignment !== "" ? selectedReview || (active?.chosen_problem ? active : null) : null) ||
     (bench.focusAssignment !== "" ? diagnostics.find((a) => a.company_checkpoint) : null) ||
     (bench.focusAssignment !== "" ? diagnostics.find((a) => a.scheduled_date === d.today) : null) ||
     (bench.focusAssignment !== "" ? d.pending_reviews?.find((a) => a.scheduled) : null) ||
-    d.pending?.find((assignment) => assignment.id === d.coding_navigation?.active_assignment) ||
+    active ||
     d.pending?.[0]
   );
 }
@@ -317,6 +321,14 @@ function codingReviewCard(d) {
     ${accountIssue ? `<div class="review-connection"><p>${needsLogin ? "LeetCode 재로그인 필요" : lc ? "제출 코드 갱신 실패" : "LeetCode를 연결하면 Accepted 코드를 가져올 수 있어요."}</p><button class="outline" id="leetcode-reconnect-settings">계정 연결 설정으로 이동</button></div>` : ""}
     ${reviews.unavailable ? '<p class="muted">풀이 요약을 불러오지 못했어요. 새로고침해 주세요.</p>' : list || '<p class="muted">저장된 풀이가 아직 없어요.</p>'}</article>`;
 }
+function codingProblemTitle(problem, title) {
+  return `<button type="button" class="coding-problem-title" data-coding-problem="${esc(problem.item_id)}" title="오늘 학습에서 열기">${esc(title)}</button>`;
+}
+
+function codingProblemLink(problem) {
+  return safeLink(`https://leetcode.com/problems/${encodeURIComponent(problem.item_id)}/`, "LeetCode", "coding-source-link");
+}
+
 function codingNavigationCard(d) {
   const navigation = d.coding_navigation;
   if (!navigation?.topics?.length) return "";
@@ -326,7 +338,7 @@ function codingNavigationCard(d) {
     const start = foundation && problem.status === "upcoming";
     const action = resume ? `<button class="outline" data-coding-resume="${esc(problem.assignment)}">다시 풀기</button>`
       : start ? `<button class="outline" data-coding-foundation="${esc(problem.item_id)}">기초 시작</button>` : "";
-    return `<li class="coding-problem ${esc(problem.status)}"><div>${safeLink(`https://leetcode.com/problems/${encodeURIComponent(problem.item_id)}/`, problem.name)}<small>${foundation ? "기초 · " : ""}${esc(problem.difficulty)} · ${labels[problem.status]}</small></div>${action}</li>`;
+    return `<li class="coding-problem ${esc(problem.status)}"><div>${codingProblemTitle(problem, problem.name)}<small>${foundation ? "기초 · " : ""}${esc(problem.difficulty)} · ${labels[problem.status]}</small></div><div class="coding-problem-links">${action}${codingProblemLink(problem)}</div></li>`;
   };
   const renderTopics = (topics) => topics.map(topic => {
     const selected = topic.name === navigation.selected_topic;
@@ -376,7 +388,7 @@ function codingPracticeSets(d, tier = null) {
     return {...group, problems, completed_count};
   }).filter(group => group.problems.length) : nav.practice_sets;
   const labels = {completed: "완료", accepted: "LeetCode 완료", active: "현재 문제", paused: "이어풀기",
-    skipped: "스킵", upcoming: "미시작", blocked: "기초 완료 후"};
+    skipped: "스킵", upcoming: "미시작", blocked: "기초 먼저 권장"};
   const topicLabels = new Map([...nav.topics, ...(nav.optional_topics || [])].map(topic => [topic.name, topic.label]));
   const problemRow = (problem) => {
     const due = problem.review_date && problem.review_date <= d.today;
@@ -384,9 +396,8 @@ function codingPracticeSets(d, tier = null) {
     const tag = category ? `<span class="coding-tier-tag">${esc(category.label)}</span>` : "";
     const metadata = [problem.difficulty, labels[problem.status],
       problem.review_date && (due ? `복습일 도래 · ${problem.review_date}` : `다음 복습 ${problem.review_date}`)];
-    const resume = ["paused", "skipped"].includes(problem.status) && problem.assignment;
     const title = `${problem.leetcode_id}. ${problem.name}`;
-    return `<li class="coding-problem ${esc(problem.status)}"><div>${safeLink(`https://leetcode.com/problems/${encodeURIComponent(problem.item_id)}/`, title)}<small>${tag}${esc(metadata.filter(Boolean).join(" · "))}</small></div>${resume ? `<button class="outline" data-coding-resume="${esc(problem.assignment)}">이어풀기</button>` : ""}</li>`;
+    return `<li class="coding-problem ${esc(problem.status)}"><div>${codingProblemTitle(problem, title)}<small>${tag}${esc(metadata.filter(Boolean).join(" · "))}</small></div>${codingProblemLink(problem)}</li>`;
   };
   const renderSet = (group, selected) => {
     const active = group.problems.some(problem => problem.status === "active");
@@ -726,8 +737,12 @@ function codingAssignmentReason(navigation, assignment) {
     explanation = "5문제 묶음 두 개를 마쳐 기업 기출 Medium 진단이 열렸어요.";
   } else if (diagnostic) {
     explanation = "익힌 풀이를 처음 보는 Medium에서도 적용할 수 있는지 확인하는 진단이에요.";
+  } else if (reason === "chosen curriculum review") {
+    explanation = "커리큘럼에서 직접 고른 문제를 복습으로 열었어요.";
   } else if (assignment.session_type === "review") {
     explanation = "복습일과 이전 풀이의 독립 해결 여부, 힌트 사용을 바탕으로 골랐어요.";
+  } else if (!blind && assignment.chosen_problem) {
+    explanation = "커리큘럼에서 직접 고른 문제예요.";
   } else if (!blind && foundation) {
     explanation = "이 유형의 첫 연습에 필요한 개념을 익히는 기초 문제예요.";
   } else if (!blind && reason === "prerequisite practice") {
@@ -1181,16 +1196,19 @@ function renderWorkbench(d, preservePracticePanels = true) {
   if ($("desk-company-diagnostic"))
     $("desk-company-diagnostic").onclick = () =>
       deskAction({ action: "plan", track: "coding", mode: "company-diagnostic" }, "기업 기출 Medium 진단을 열었습니다.");
-  if ($("desk-current"))
-    $("desk-current").onclick = () => {
-      bench.focusAssignment = "";
-      renderWorkbench(bench.data);
-      $("bench-status").textContent = "최신 미완료 문제로 돌아왔습니다.";
-    };
   const navigateCoding = (action, fields, message) => deskAction({
     action, room: "coding", expected_assignment: d.coding_navigation?.active_assignment ?? null,
     ...fields,
   }, message);
+  if ($("desk-current"))
+    $("desk-current").onclick = () => {
+      if (d.coding_navigation?.selected_review &&
+          d.coding_navigation.selected_review === activeCoachAssignment(d)?.id)
+        return navigateCoding("coding_current", {}, "최신 미완료 문제로 돌아왔습니다.");
+      bench.focusAssignment = "";
+      renderWorkbench(bench.data);
+      $("bench-status").textContent = "최신 미완료 문제로 돌아왔습니다.";
+    };
   if ($("desk-skip")) $("desk-skip").onclick = () => navigateCoding(
     "coding_skip", {assignment: activeCoachAssignment(d).id}, "스킵 기록에 저장하고 다음 문제를 열었습니다.");
   document.querySelectorAll("[data-coding-topic]").forEach(button => button.onclick = () => navigateCoding(
@@ -1199,6 +1217,8 @@ function renderWorkbench(d, preservePracticePanels = true) {
     "coding_resume", {assignment: button.dataset.codingResume}, "저장된 문제를 다시 열었습니다."));
   document.querySelectorAll("[data-coding-foundation]").forEach(button => button.onclick = () => navigateCoding(
     "coding_foundation", {problem: button.dataset.codingFoundation}, "기초 문제를 열었습니다."));
+  document.querySelectorAll("[data-coding-problem]").forEach(button => button.onclick = () => navigateCoding(
+    "coding_problem", {problem: button.dataset.codingProblem}, "선택한 문제를 오늘 학습으로 열었습니다."));
   if ($("coach-feedback")) wireCoach(d);
   if ($("telegram-chat-form")) wireTelegramChat(d);
 }

@@ -68,6 +68,8 @@ def test_five_problem_view_uses_pattern_labels_and_shows_review_dates():
     assert 'BFS 레벨 순회' in html and '재귀 DFS 기초' in html
     assert '복습일 도래 · 2026-12-07' in html and '복습 1개' in html
     assert '111. Minimum Depth of Binary Tree' in html
+    assert 'data-coding-problem="minimum-depth-of-binary-tree"' in html
+    assert 'href="https://leetcode.com/problems/minimum-depth-of-binary-tree/"' in html
     assert 'Array / Matrix' in html and '867. Transpose Matrix' in html
 
 

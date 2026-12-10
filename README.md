@@ -1082,6 +1082,9 @@ optional topics, and supplemental problems. Click a category to see its
 definition and matching tagged problems in the curriculum.
 Open **왜 이 문제인가요?** on today's assignment to see its curriculum position,
 review or diagnostic reason, and saved company evidence when available.
+Click a problem title in the curriculum to open that exact exercise in
+**오늘 학습**. Jun keeps unfinished work for later and opens completed problems
+as reviews. Use the separate **LeetCode** link to open the problem statement.
 
 Tree starts with Maximum Depth, Invert Binary Tree, and Diameter of Binary Tree.
 Fifteen Easy foundation problems sit immediately before the Core or Optional

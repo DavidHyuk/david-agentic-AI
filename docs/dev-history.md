@@ -3,6 +3,14 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.66.0 — 2026-12-09 (minor: open any Jun curriculum problem in Today)
+
+- Make curriculum titles open their exact problems in the study view. Reuse
+  unfinished assignments with their saved hint history and let completed
+  problems open as reviews. Keep separate LeetCode statement links.
+- Support feedback and progress tracking for individually selected
+  supplemental problems in the existing Jun room.
+
 ## v1.65.5 — 2026-12-09 (patch: combine Jun's additional practice categories)
 
 - Show DP, optional topics, and supplemental problems together as additional

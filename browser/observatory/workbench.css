@@ -70,6 +70,10 @@
 .coding-problem.active {
   font-weight: 650;
 }
+.coding-problem-title { padding: 0; border: 0; background: transparent; color: var(--link); font: inherit; text-align: start; }
+.coding-problem-title:hover { text-decoration: underline; }
+.coding-problem-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.coding-problem .coding-source-link { color: var(--muted); font-size: 11px; }
 .coding-skip-history {
   margin-top: 16px;
 }

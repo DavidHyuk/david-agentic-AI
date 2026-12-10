@@ -468,7 +468,8 @@ class Observatory:
             items = {p['id']: p for p in catalog.get(
                 'problems' if track == 'coding' else 'system_design', [])}
             if track == 'coding':
-                items.update({p['id']: p for p in catalog.get('coding_company_practice', [])})
+                items.update({p['id']: p for key in ('coding_company_practice', 'coding_practice_extras')
+                              for p in catalog.get(key, [])})
             if track == 'system_design':
                 items = {
                     item_id: {key: value for key, value in item.items()
@@ -486,6 +487,8 @@ class Observatory:
                 item = items.get(assignment['item_id'], {})
                 if assignment.get('blind'):
                     item = {key: item[key] for key in ('name', 'leetcode_url') if key in item}
+                elif assignment.get('pattern_block') and 'pattern' not in item:
+                    item = {**item, 'pattern': assignment['pattern_block']}
                 return {**assignment, 'item': item}
 
             today_assignments = [a for a in state['assignments'].values()
@@ -511,8 +514,10 @@ class Observatory:
                            for problem in topic['problems']
                            for step in (problem, *problem.get('foundations', []))
                            if step['status'] == 'blocked'}
-                data['pending'] = [row for row in data['pending'] if row['item_id'] not in blocked]
-                if (data['today_assignment'] or {}).get('item_id') in blocked:
+                data['pending'] = [row for row in data['pending']
+                                   if row['item_id'] not in blocked or row.get('chosen_problem')]
+                current = data['today_assignment'] or {}
+                if current.get('item_id') in blocked and not current.get('chosen_problem'):
                     data['today_assignment'] = None
                 external = sorted(state.get('external_coding', {}).values(),
                                   key=lambda row: row['date'], reverse=True)
@@ -1235,7 +1240,8 @@ class Observatory:
             return {'result': self.helper('interview_progress.py', [
                 *args, 'company-top', '--company', self.text_field(body, 'company', maximum=80),
                 '--window', self.text_field(body, 'window', maximum=20)])}
-        if action in ('coding_skip', 'coding_resume', 'coding_topic', 'coding_foundation'):
+        if action in ('coding_skip', 'coding_resume', 'coding_topic', 'coding_foundation',
+                      'coding_problem', 'coding_current'):
             if body.get('room') != 'coding':
                 raise ValueError('Jun 작업실에서만 코딩 문제를 변경할 수 있습니다.')
             if 'expected_assignment' not in body or (body['expected_assignment'] is not None
@@ -1245,8 +1251,10 @@ class Observatory:
                     '--catalog', str(self.catalog_path()), '--date', today,
                     action.replace('_', '-'), '--expected-assignment',
                     body['expected_assignment'] or '']
-            key = {'coding_topic': 'topic', 'coding_foundation': 'problem'}.get(action, 'assignment')
-            args += ['--' + key, self.text_field(body, key)]
+            if action != 'coding_current':
+                key = {'coding_topic': 'topic', 'coding_foundation': 'problem',
+                       'coding_problem': 'problem'}.get(action, 'assignment')
+                args += ['--' + key, self.text_field(body, key)]
             return {'saved': True, 'result': self.helper('interview_progress.py', args)}
         if action in ('plan', 'feedback'):
             track = body.get('track')
@@ -1624,17 +1632,21 @@ class Observatory:
         reading = sum(not item.get('read') for item in notebook['papers'].values())
         catalog = read_json(self.catalog_path(), {}) or {}
         today = datetime.now(TZ).date().isoformat()
+        selected_review = self.coach_state().get('coding_navigation', {}).get('selected_review')
 
         def current_practice(track, items, fallback):
             rows = [item for item in pending if item['track'] == track]
+            manual = (next((item for item in rows if item.get('id') == selected_review), None)
+                      if selected_review else None)
+            manual = manual or next((item for item in reversed(rows) if item.get('chosen_problem')), None)
             diagnostic = next((item for item in rows if item.get('diagnostic') and item.get('scheduled')
                                and item.get('scheduled_date') == today), None)
-            if diagnostic:
+            if diagnostic and not manual:
                 return 'Unseen Medium drill'
             review = max((item for item in rows if item.get('session_type') == 'review'
                           and item.get('scheduled') and item.get('scheduled_date') == today),
                          key=lambda item: item['date'], default=None)
-            current = review or max((item for item in rows if item.get('session_type') != 'review'
+            current = manual or review or max((item for item in rows if item.get('session_type') != 'review'
                                      and not item.get('diagnostic')), key=lambda item: item['date'], default=None)
             if not current:
                 return fallback
@@ -1649,7 +1661,8 @@ class Observatory:
                        'detail': f'Unread papers: {reading}' if reading else 'Find a paper to read'},
             'interview': {'title': 'Today’s Plan', 'detail': 'Open your plan'},
             'coding': {'title': 'Coding Practice',
-                       'detail': current_practice('coding', catalog.get('problems', []), 'Open practice')},
+                       'detail': current_practice('coding', catalog.get('problems', [])
+                                                  + catalog.get('coding_practice_extras', []), 'Open practice')},
             'design': {'title': 'Design Practice',
                        'detail': current_practice('system_design', catalog.get('system_design', []), 'Open practice')},
             'english': {'title': 'English Review', 'detail': 'Open feedback and review cards'},

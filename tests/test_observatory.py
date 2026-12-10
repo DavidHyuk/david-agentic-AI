@@ -806,6 +806,41 @@ def test_workbench_blind_api_redacts_problem_details_and_records_english(study_s
     assert not study_store.workbench('coding')['pending_reviews']
 
 
+def test_choose_curriculum_problem_from_api_records_extra_and_reopens_it_for_review(study_store):
+    slug = 'lowest-common-ancestor-of-a-binary-search-tree'
+    original = study_store.study_action({'action': 'plan', 'track': 'coding'})['result']
+
+    def choose(expected, problem=slug):
+        return study_store.study_action({'action': 'coding_problem', 'room': 'coding',
+                                         'expected_assignment': expected, 'problem': problem})['result']['assignment']
+
+    extra = choose(original['id'])
+    assert extra['item_id'] == slug and extra['session_type'] == 'new'
+    assert study_store.coach_state()['assignments'][original['id']]['paused']
+    pending = study_store.workbench('coding')['pending']
+    assert [row['id'] for row in pending] == [extra['id']]
+    assert pending[0]['item']['name'] == 'Lowest Common Ancestor of a Binary Search Tree'
+    assert pending[0]['item']['leetcode_url'].endswith(slug + '/')
+    assert study_store.office_actions()['coding']['detail'] == pending[0]['item']['name']
+    result = study_store.study_action({'action': 'feedback', 'track': 'coding', 'assignment': extra['id'],
+        'feedback': {'duration': 25, 'confidence': 4, 'independent': True,
+                     'solution_viewed': False, 'hint_level': 0, 'lesson': 'Use BST ordering'}})['result']
+    assert result['item_id'] == slug and result['pattern'] == 'Tree / BFS / DFS'
+    assert result['next_review_date']
+    restored = choose(None, original['item_id'])
+    assert restored['id'] == original['id']
+    review = choose(restored['id'])
+    assert review['session_type'] == 'review'
+    assert choose(restored['id'])['id'] == review['id']
+    n = study_store.workbench('coding')['coding_navigation']
+    assert n['selected_review'] == review['id'] and n['active_assignment'] == original['id']
+    assert study_store.helper('interview_progress.py', ['plan', 'coding', '--format', 'json'])['id'] == review['id']
+    result = study_store.study_action({'action': 'coding_current', 'room': 'coding',
+                                      'expected_assignment': original['id']})['result']
+    assert result['assignment']['id'] == original['id']
+    assert study_store.workbench('coding')['coding_navigation']['selected_review'] is None
+
+
 @pytest.mark.parametrize('body', [
     {'action': 'coding_skip', 'room': 'design', 'assignment': 'unknown', 'expected_assignment': None},
     {'action': 'coding_topic', 'room': 'coding', 'topic': 'HashMap'},

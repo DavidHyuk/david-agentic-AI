@@ -40,11 +40,32 @@ def feedback(**overrides):
                 solution_viewed=False, lesson='Check boundary cases') | overrides
 
 
-def navigate(state, catalog, action, *, assignment=None, topic=None, today='2026-10-09'):
+def navigate(state, catalog, action, *, assignment=None, topic=None, problem=None, today='2026-10-09'):
     active = ip.active_coding_assignment(state, catalog, today)
     return ip.coding_navigation_action(state, catalog, today, action,
                                       active['id'] if active else None,
-                                      assignment_id=assignment, topic=topic)['assignment']
+                                      assignment_id=assignment, topic=topic, problem=problem)['assignment']
+
+
+def test_choose_curriculum_problem_resumes_the_exact_assignment_and_preserves_hints(current_catalog):
+    state = ip.empty_state()
+    catalog = current_catalog
+    today = '2026-12-09'
+    earlier = ip.plan(state, catalog, 'coding', today, next_assignment=True)
+    slug = 'binary-tree-level-order-traversal'
+    assert slug in ip.coding_foundation_requirements(catalog, set())
+    choice = navigate(state, catalog, 'problem', problem=slug, today=today)
+    assert earlier['paused'] and ip.active_coding_assignment(state, catalog, today) is choice
+    assert choice['chosen_problem'] and choice['item_id'] == slug
+    assert catalog['coding_curriculum'][choice['curriculum_slot']]['problem'] == slug
+    assert ip.plan(state, catalog, 'coding', today, scheduled=True) is choice
+    ip.record_hint(state, choice['id'])
+    another = navigate(state, catalog, 'problem', problem='spiral-matrix', today=today)
+    assert choice['paused'] and ip.active_coding_assignment(state, catalog, today) is another
+    assert navigate(state, catalog, 'problem', problem=slug, today=today) is choice
+    assert choice['hint_level'] == 1 and not choice['paused'] and another['paused']
+    assert navigate(state, catalog, 'problem', problem=slug, today=today) is choice
+    assert state['coding'] == []
 
 
 def test_skip_advances_without_completion_and_survives_daily_cron(catalog):
