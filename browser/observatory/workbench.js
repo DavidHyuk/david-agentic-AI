@@ -402,6 +402,9 @@ function codingPracticeSets(d, tier = null) {
     const completed_count = problems.filter(problem => ["completed", "accepted"].includes(problem.status)).length;
     return {...group, problems, completed_count};
   }).filter(group => group.problems.length) : nav.practice_sets;
+  const currentProblem = activeCoachAssignment(d)?.item_id;
+  const currentGroup = currentProblem && groups.find(group =>
+    group.problems.some(problem => problem.item_id === currentProblem));
   const labels = {completed: "완료", accepted: "LeetCode 완료", active: "현재 문제", paused: "이어풀기",
     skipped: "스킵", upcoming: "미시작", blocked: "기초 먼저 권장"};
   const topicLabels = new Map([...nav.topics, ...(nav.optional_topics || [])].map(topic => [topic.name, topic.label]));
@@ -414,20 +417,20 @@ function codingPracticeSets(d, tier = null) {
     const title = `${problem.leetcode_id}. ${problem.name}`;
     return `<li class="coding-problem ${esc(problem.status)}"><div>${codingProblemTitle(problem, title)}<small>${tag}${esc(metadata.filter(Boolean).join(" · "))}</small></div>${codingProblemLink(problem)}</li>`;
   };
-  const renderSet = (group, selected) => {
+  const renderSet = (group) => {
     const active = group.problems.some(problem => problem.status === "active");
-    const open = filter || selected && (active || (group.completed_count > 0 && group.completed_count < group.problems.length));
+    const current = group === currentGroup;
     const due = group.problems.filter(problem => problem.review_date && problem.review_date <= d.today).length;
     const count = `${group.completed_count} / ${group.problems.length} 완료${due ? ` · 복습 ${due}개` : ""}`;
     const start = group.startable && group.completed_count < group.problems.length
       ? `<div class="desk-actions"><button class="outline" data-coding-topic="${esc(group.topic)}">${active || group.completed_count ? "이어서 풀기" : "이 유형 시작"}</button></div>` : "";
-    return `<details class="coding-topic" data-practice-panel="set-${esc(group.id)}" ${open ? "open" : ""}><summary><b>${esc(group.name)}</b><span>${esc(count)}</span></summary>${codingInterviewTip(group)}<ol class="coding-problems">${group.problems.map(problemRow).join("")}</ol>${start}</details>`;
+    return `<details class="coding-topic" data-practice-panel="set-${esc(group.id)}"${current ? ' data-current-practice="set"' : ""}${filter || current ? " open" : ""}><summary><b>${esc(group.name)}</b><span>${esc(count)}</span></summary>${codingInterviewTip(group)}<ol class="coding-problems">${group.problems.map(problemRow).join("")}</ol>${start}</details>`;
   };
   const families = [...new Set(groups.map(group => group.topic))].map(topic => {
     const sets = groups.filter(group => group.topic === topic);
-    const selected = nav.selected_topic === topic;
+    const current = currentGroup?.topic === topic;
     const title = topic === "Tree / BFS / DFS" ? "Tree / BST" : topicLabels.get(topic) || topic;
-    return `<details class="coding-topic" data-practice-panel="topic-${esc(topic)}" ${filter || selected ? "open" : ""}><summary><b>${esc(title)}</b><span>${sets.length}개 유형</span></summary><div class="coding-practice-grid">${sets.map(group => renderSet(group, selected)).join("")}</div></details>`;
+    return `<details class="coding-topic" data-practice-panel="topic-${esc(topic)}"${current ? ' data-current-practice="topic"' : ""}${filter || current ? " open" : ""}><summary><b>${esc(title)}</b><span>${sets.length}개 유형</span></summary><div class="coding-practice-grid">${sets.map(renderSet).join("")}</div></details>`;
   }).join("");
   const heading = filter ? `<div class="coding-filter-heading"><div><h2>${esc(filter.label)} 문제</h2><p class="muted">${esc(filter.description)}</p></div><button class="outline" data-coding-tier="">전체 보기</button></div>` : "<h2>유형별 5문제</h2>";
   return `<article class="desk-card">${heading}<div class="coding-topics">${families}</div></article>`;
@@ -831,6 +834,10 @@ function junDesk(d, accountSettings = "") {
 }
 
 function setJunView(id, focus = false) {
+  if (id === "curriculum" && bench.junView !== id && !bench.junTier) {
+    for (const panel of document.querySelectorAll("#jun-panel-curriculum .coding-topic[data-practice-panel]"))
+      panel.open = panel.hasAttribute("data-current-practice");
+  }
   bench.junView = id;
   for (const tab of document.querySelectorAll("[data-jun-view]")) {
     const selected = tab.dataset.junView === id;
@@ -1054,6 +1061,7 @@ function renderWorkbench(d, preservePracticePanels = true) {
   const coding = d.room === "coding";
   const practicePanels = coding && preservePracticePanels ? [...document.querySelectorAll("[data-practice-panel], .jun-assignment-order")] : [];
   const openPracticePanels = new Set(practicePanels.filter(panel => panel.open).map(panel => panel.dataset.practicePanel));
+  const previousCurrentSet = practicePanels.find(panel => panel.dataset.currentPractice === "set")?.dataset.practicePanel;
   const theo = d.room === "interview";
   const openTheoPanels = theo && new Set(Array.from(document.querySelectorAll("[data-theo-panel][open]"),
     panel => panel.dataset.theoPanel));
@@ -1085,7 +1093,8 @@ function renderWorkbench(d, preservePracticePanels = true) {
   $("bench-content").innerHTML = coding ? junDesk(d, accountSettings) :
     `<div class="workbench-grid"><div class="desk-main">${accountSettings}${body}</div><aside class="desk-side">${workbenchSidebar(d, draft, editable)}</aside></div>`;
   if (coding) {
-    if (practicePanels.length) {
+    const currentSet = document.querySelector('[data-current-practice="set"]')?.dataset.practicePanel;
+    if (practicePanels.length && previousCurrentSet === currentSet) {
       for (const panel of document.querySelectorAll("[data-practice-panel], .jun-assignment-order")) {
         panel.open = openPracticePanels.has(panel.dataset.practicePanel);
       }

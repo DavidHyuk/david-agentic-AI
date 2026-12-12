@@ -3,6 +3,12 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.67.1 — 2026-12-12 (patch: expand Jun's current problem set)
+
+- Open only the topic and set containing the problem shown in Today when
+  entering the unfiltered curriculum. Apply the same rule after a change of
+  problem set so a previously collapsed panel cannot hide the new problem.
+
 ## v1.67.0 — 2026-12-10 (minor: add bilingual coding interview tips)
 
 - Add interview tips to all 30 practice sets. Describe how to identify the

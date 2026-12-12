@@ -73,6 +73,33 @@ def test_five_problem_view_uses_pattern_labels_and_shows_review_dates():
     assert 'Array / Matrix' in html and '867. Transpose Matrix' in html
 
 
+def test_curriculum_opens_only_the_set_for_the_problem_shown_today():
+    tree = 'Tree / BFS / DFS'
+    groups = [
+        {'id': 'tree-bfs', 'topic': tree, 'name': 'BFS', 'completed_count': 1, 'problems': [
+            {'item_id': 'binary-tree-level-order-traversal', 'status': 'completed'},
+            {'item_id': 'average-of-levels-in-binary-tree', 'status': 'upcoming'}]},
+        {'id': 'tree-bst', 'topic': tree, 'name': 'BST', 'completed_count': 0, 'problems': [
+            {'item_id': 'kth-smallest-element-in-a-bst', 'status': 'active'}]},
+        {'id': 'hash-lookup', 'topic': 'HashMap', 'name': 'HashMap', 'completed_count': 1, 'problems': [
+            {'item_id': 'two-sum', 'status': 'completed'}]},
+    ]
+    data = {'pending': [{'id': 'active', 'item_id': 'kth-smallest-element-in-a-bst'}],
+            'pending_reviews': [{'id': 'review', 'item_id': 'two-sum'}],
+            'coding_navigation': {'topics': [], 'practice_sets': groups,
+                                  'selected_topic': tree, 'active_assignment': 'active'}}
+    html = render('codingPracticeSets', data)
+    assert 'data-practice-panel="topic-Tree / BFS / DFS" data-current-practice="topic" open>' in html
+    assert 'data-practice-panel="set-tree-bst" data-current-practice="set" open>' in html
+    assert 'data-practice-panel="set-tree-bfs">' in html
+    data['coding_navigation']['selected_review'] = 'review'
+    html = render('codingPracticeSets', data)
+    assert 'data-practice-panel="topic-HashMap" data-current-practice="topic" open>' in html
+    assert 'data-practice-panel="set-hash-lookup" data-current-practice="set" open>' in html
+    assert 'data-practice-panel="topic-Tree / BFS / DFS">' in html
+    assert 'data-practice-panel="set-tree-bst">' in html
+
+
 def test_jun_header_combines_supplemental_tiers_and_preserves_zero_progress():
     progress = {key: {'completed': done, 'total': total} for key, done, total in (
         ('overall', 33, 150), ('core', 25, 54), ('foundation', 2, 15), ('variant', 0, 22),
