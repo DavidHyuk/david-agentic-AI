@@ -107,7 +107,7 @@ async function deskAction(body, success = "저장했습니다.") {
     if (body.action === "plan")
       bench.focusAssignment = result.result?.id || null;
     if (body.action === "feedback") bench.focusAssignment = null;
-    if (["coding_skip", "coding_resume", "coding_topic", "coding_foundation", "coding_problem", "coding_current"].includes(body.action)) {
+    if (["coding_skip", "coding_resume", "coding_topic", "coding_foundation", "coding_problem", "coding_current", "coding_daily"].includes(body.action)) {
       const previous = activeCoachAssignment(bench.data);
       const following = result.result?.assignment;
       if (previous && previous.id !== following?.id) {
@@ -122,7 +122,7 @@ async function deskAction(body, success = "저장했습니다.") {
     if (result.reward?.earned)
       success = `Career Cash +$${result.reward.earned} · 잔액 $${result.reward.balance}`;
     if (room === bench.room) {
-      if (["coding_resume", "coding_topic", "coding_foundation", "coding_problem", "coding_current"].includes(body.action)) bench.junView = "study";
+      if (["coding_resume", "coding_topic", "coding_foundation", "coding_problem", "coding_current", "coding_daily"].includes(body.action)) bench.junView = "study";
       await loadWorkbench();
       $("bench-status").textContent = success;
     }
@@ -781,6 +781,18 @@ function codingAssignmentReason(navigation, assignment) {
   return `<details class="desk-help"><summary>왜 이 문제인가요?</summary><p>${esc(explanation)}</p>${evidence}</details>`;
 }
 
+function codingDailyPractice(d, assignment) {
+  const practice = d.coding_navigation?.daily_practice;
+  if (!practice?.problems?.length) return "";
+  const rows = practice.problems.map(problem => {
+    const current = assignment?.item_id === problem.item_id;
+    const status = current ? "현재 문제" : problem.completed ? "완료 · 복습 가능" : "";
+    const title = `${problem.leetcode_id}. ${problem.name}`;
+    return `<li class="coding-problem${current ? " active" : ""}"><div><button type="button" class="coding-problem-title" data-coding-daily="${esc(problem.item_id)}"${current ? ' aria-current="true"' : ""}>${esc(title)}</button><small>${esc(problem.difficulty)}</small></div>${status ? `<span class="coding-tier-tag">${status}</span>` : ""}</li>`;
+  }).join("");
+  return `<article class="desk-card"><h2>오늘의 같은 유형 ${practice.problems.length}문제</h2><p class="muted">${esc(practice.name)}</p><ol class="coding-problems">${rows}</ol></article>`;
+}
+
 function codingStudyDesk(d, a) {
   if (!a) {
     const practice = d.catalog_available ? codingReviewButtons(d) : "";
@@ -820,7 +832,7 @@ function junDesk(d, accountSettings = "") {
   const practice = codingPracticeSets(d, bench.junTier);
   const curriculum = codingNavigationCard(d) || '<article class="desk-card"><p>커리큘럼을 불러올 수 없어요.</p></article>';
   const views = {
-    study: companyDiagnosticCard(d) + codingStudyDesk(d, assignment),
+    study: codingDailyPractice(d, assignment) + companyDiagnosticCard(d) + codingStudyDesk(d, assignment),
     curriculum: practice
       ? practice + `<details class="desk-help jun-assignment-order"><summary>배정 순서 · 스킵 기록</summary>${curriculum}</details>`
       : curriculum,
@@ -1243,6 +1255,8 @@ function renderWorkbench(d, preservePracticePanels = true) {
     "coding_foundation", {problem: button.dataset.codingFoundation}, "기초 문제를 열었습니다."));
   document.querySelectorAll("[data-coding-problem]").forEach(button => button.onclick = () => navigateCoding(
     "coding_problem", {problem: button.dataset.codingProblem}, "선택한 문제를 오늘 학습으로 열었습니다."));
+  document.querySelectorAll("[data-coding-daily]").forEach(button => button.onclick = () => navigateCoding(
+    "coding_daily", {problem: button.dataset.codingDaily}, "오늘 묶음의 문제를 열었습니다."));
   if ($("coach-feedback")) wireCoach(d);
   if ($("telegram-chat-form")) wireTelegramChat(d);
 }

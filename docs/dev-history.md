@@ -3,6 +3,15 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## v1.68.0 — 2026-12-12 (minor: suggest three related coding problems in Jun)
+
+- Recommend three problems in Today based on a shared implementation pattern.
+  Path Sum II pairs with Binary Tree Paths and Smallest String Starting From Leaf.
+- Keep the choices together while the learner switches problems or saves a
+  result. Use the existing Jun assignment and feedback flow for each exercise.
+- Supply daily companions for the 150 curriculum problems while reserving the
+  existing blind company questions for diagnostics.
+
 ## v1.67.1 — 2026-12-12 (patch: expand Jun's current problem set)
 
 - Open only the topic and set containing the problem shown in Today when

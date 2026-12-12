@@ -1226,6 +1226,18 @@ def test_all_coding_sets_have_bilingual_interview_tips(current_catalog):
     assert 'O(h)' in tips['tree-dfs']['space']['en']
 
 
+def test_daily_patterns_cover_curriculum_without_using_blind_company_questions(current_catalog):
+    catalog = current_catalog
+    curriculum = {slug for group in catalog['coding_practice_sets'] for slug in group['problems']}
+    companion_ids = {row['id'] for row in catalog['coding_daily_extras']}
+    blind_ids = {row['id'] for row in catalog['coding_company_practice']}
+    members = [slug for pattern in catalog['coding_daily_patterns'] for slug in pattern['problems']]
+    assert len(members) == len(set(members))
+    assert set(members) == curriculum | companion_ids
+    assert not set(members) & (blind_ids | ip.archived_coding_ids(catalog))
+    assert all(len(pattern['problems']) >= 3 for pattern in catalog['coding_daily_patterns'])
+
+
 def test_hash_array_and_string_sets_cover_new_problems_and_unlock_company_practice(current_catalog):
     catalog = current_catalog
     expected = {'hash-state': [387, 219, 525, 974, 380], 'array-matrix': [867, 1260, 54, 48, 73],

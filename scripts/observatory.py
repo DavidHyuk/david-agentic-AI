@@ -468,7 +468,8 @@ class Observatory:
             items = {p['id']: p for p in catalog.get(
                 'problems' if track == 'coding' else 'system_design', [])}
             if track == 'coding':
-                items.update({p['id']: p for key in ('coding_company_practice', 'coding_practice_extras')
+                items.update({p['id']: p for key in ('coding_company_practice', 'coding_practice_extras',
+                                                     'coding_daily_extras')
                               for p in catalog.get(key, [])})
             if track == 'system_design':
                 items = {
@@ -1241,7 +1242,7 @@ class Observatory:
                 *args, 'company-top', '--company', self.text_field(body, 'company', maximum=80),
                 '--window', self.text_field(body, 'window', maximum=20)])}
         if action in ('coding_skip', 'coding_resume', 'coding_topic', 'coding_foundation',
-                      'coding_problem', 'coding_current'):
+                      'coding_problem', 'coding_current', 'coding_daily'):
             if body.get('room') != 'coding':
                 raise ValueError('Jun 작업실에서만 코딩 문제를 변경할 수 있습니다.')
             if 'expected_assignment' not in body or (body['expected_assignment'] is not None
@@ -1253,7 +1254,7 @@ class Observatory:
                     body['expected_assignment'] or '']
             if action != 'coding_current':
                 key = {'coding_topic': 'topic', 'coding_foundation': 'problem',
-                       'coding_problem': 'problem'}.get(action, 'assignment')
+                       'coding_problem': 'problem', 'coding_daily': 'problem'}.get(action, 'assignment')
                 args += ['--' + key, self.text_field(body, key)]
             return {'saved': True, 'result': self.helper('interview_progress.py', args)}
         if action in ('plan', 'feedback'):
@@ -1662,7 +1663,8 @@ class Observatory:
             'interview': {'title': 'Today’s Plan', 'detail': 'Open your plan'},
             'coding': {'title': 'Coding Practice',
                        'detail': current_practice('coding', catalog.get('problems', [])
-                                                  + catalog.get('coding_practice_extras', []), 'Open practice')},
+                                                  + catalog.get('coding_practice_extras', [])
+                                                  + catalog.get('coding_daily_extras', []), 'Open practice')},
             'design': {'title': 'Design Practice',
                        'detail': current_practice('system_design', catalog.get('system_design', []), 'Open practice')},
             'english': {'title': 'English Review', 'detail': 'Open feedback and review cards'},

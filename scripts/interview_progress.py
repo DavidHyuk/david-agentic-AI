@@ -197,6 +197,7 @@ def coding_problem_metadata(catalog: dict) -> list:
                     for slug in group['problems']}
     return (catalog.get('problems', []) + catalog.get('coding_archive', [])
             + catalog.get('coding_company_practice', [])
+            + catalog.get('coding_daily_extras', [])
             + [{**item, 'pattern': extra_topics.get(item['id'], 'Additional Practice')} for item in extras])
 
 
@@ -233,6 +234,43 @@ def coding_topic_by_item(catalog: dict) -> dict:
 
 def timed_independent(session: dict) -> bool:
     return session['independent'] and session['duration'] <= CODING_TARGET_MINUTES
+
+
+def coding_daily_practice(state: dict, catalog: dict, today: str, seen: frozenset) -> dict | None:
+    """Keep today's choices together and use cataloged matches for the same approach."""
+    patterns = catalog.get('coding_daily_patterns', [])
+    if not patterns:
+        return None
+    saved = state.get('coding_daily_practice', {})
+    saved = saved if saved.get('date') == today else {}
+    active = active_coding_assignment(state, catalog, today)
+    anchor = saved.get('anchor') or (active or {}).get('item_id')
+    if not anchor:
+        try:
+            anchor = select_item(state, catalog, 'coding', today, prefer_new=True)['item_id']
+        except NoCodingProblems:
+            return None
+    pattern = next((row for row in patterns if anchor in row['problems']), None)
+    if not pattern:
+        return None
+    completed = coding_completed_ids(state, today) | seen
+    items = {row['id']: row for row in coding_problem_metadata(catalog)}
+    members = [slug for slug in pattern['problems'] if slug in items]
+    if len(members) < 3 or anchor not in members:
+        return None
+    slugs = saved.get('problems', [])
+    if len(slugs) != 3 or len(set(slugs)) != 3 or anchor not in slugs or not set(slugs) <= set(members):
+        companions = sorted((slug for slug in members if slug != anchor), key=lambda slug: slug in completed)
+        selected = {anchor, *companions[:2]}
+        slugs = [slug for slug in members if slug in selected]
+    return {'date': today, 'anchor': anchor, 'name': pattern['name'],
+            'problems': [{**{key: items[slug][key] for key in ('leetcode_id', 'name', 'difficulty')},
+                          'item_id': slug, 'completed': slug in completed} for slug in slugs]}
+
+
+def remember_coding_daily_practice(state: dict, practice: dict) -> None:
+    state['coding_daily_practice'] = {'date': practice['date'], 'anchor': practice['anchor'],
+                                     'problems': [row['item_id'] for row in practice['problems']]}
 
 
 def has_weak_core_review(state: dict, catalog: dict, today: str) -> bool:
@@ -372,6 +410,7 @@ def coding_navigation_snapshot(state: dict, catalog: dict, today: str,
     navigation = state.get('coding_navigation', {})
     company_check, _ = company_diagnostic_offer(state, catalog, today, seen)
     return {'topics': core, 'optional_topics': optional, 'practice_sets': practice_sets,
+            'daily_practice': coding_daily_practice(state, catalog, today, seen),
             'practice_progress': practice_progress,
             'fixed_order_topics': policy.get('fixed_new_order', []),
             'core_completed': core_done, 'core_total': core_total,
@@ -463,6 +502,12 @@ def coding_navigation_action(state: dict, catalog: dict, today: str, action: str
     if action == 'current':
         state.get('coding_navigation', {}).pop('selected_review', None)
         return {'assignment': active}
+    daily = None
+    if action == 'daily':
+        daily = coding_daily_practice(state, catalog, today, seen)
+        if not daily or not any(row['item_id'] == problem for row in daily['problems']):
+            raise ValueError('오늘 묶음이 바뀌었습니다. 새로고침 후 다시 선택하세요.')
+        action = 'problem'
     if action not in ('skip', 'resume', 'topic', 'foundation', 'problem'):
         raise ValueError('Unknown coding navigation action.')
     completed = coding_completed_ids(state, today)
@@ -498,7 +543,7 @@ def coding_navigation_action(state: dict, catalog: dict, today: str, action: str
         selection = {'item_id': problem, 'pattern_block': topic, 'curriculum_slot': None,
                      'session_type': 'new', 'foundation': True, 'reason': 'chosen foundation'}
     elif action == 'problem':
-        if not any(item['id'] == problem for item in
+        if not daily and not any(item['id'] == problem for item in
                    catalog['problems'] + catalog.get('coding_practice_extras', [])):
             raise ValueError('커리큘럼에 있는 문제를 선택하세요.')
         target = next((row for row in reversed(assignments) if row['item_id'] == problem), None)
@@ -510,6 +555,8 @@ def coding_navigation_action(state: dict, catalog: dict, today: str, action: str
                 'reason': 'chosen curriculum review', 'pattern_block': topic or item['pattern'],
             })
             state.setdefault('coding_navigation', {})['selected_review'] = review['id']
+            if daily:
+                remember_coding_daily_practice(state, daily)
             return {'assignment': review}
         if target:
             target['chosen_problem'] = True
@@ -524,8 +571,14 @@ def coding_navigation_action(state: dict, catalog: dict, today: str, action: str
     elif topic not in coding_topics(catalog) + coding_topics(catalog, 'coding_optional'):
         raise ValueError('알 수 없는 문제 주제입니다.')
     navigation = state.setdefault('coding_navigation', {})
+    if daily:
+        remember_coding_daily_practice(state, daily)
+    elif action == 'problem' and problem not in state.get('coding_daily_practice', {}).get('problems', []):
+        state.pop('coding_daily_practice', None)
     navigation.pop('selected_review', None)
-    previous_topic = (topics.get(active['item_id']) if active else None) or navigation.get('topic')
+    previous_topic = navigation.get('topic')
+    if active and not daily:
+        previous_topic = topics.get(active['item_id']) or previous_topic
     if action == 'skip':
         navigation['topic'] = previous_topic
         for row in coding_assignments(state, catalog, today):
@@ -533,7 +586,7 @@ def coding_navigation_action(state: dict, catalog: dict, today: str, action: str
                 row['skipped'] = True
         active.setdefault('skip_dates', []).append(today)
     else:
-        topic = topic or previous_topic
+        topic = previous_topic if daily else topic or previous_topic
         if previous_topic and previous_topic != topic:
             navigation['previous_topic'] = previous_topic
         navigation['topic'] = topic
@@ -2057,7 +2110,7 @@ def _integer(value: int, name: str, lower: int, upper: int) -> None:
 
 
 def record_session(state: dict, catalog: dict, assignment_id: str,
-                   today: str, feedback: dict) -> dict:
+                   today: str, feedback: dict, *, seen: frozenset = frozenset()) -> dict:
     date.fromisoformat(today)
     assignment = state['assignments'][assignment_id]
     track = assignment['track']
@@ -2128,6 +2181,10 @@ def record_session(state: dict, catalog: dict, assignment_id: str,
         raise ValueError('Log sessions chronologically; backdated feedback needs manual reconciliation.')
     if assignment['completed'] and not assignment.get('external_completion'):
         raise ValueError('This exercise was already completed through another daily assignment.')
+    if track == 'coding' and row['session_type'] == 'new' and not assignment.get('diagnostic'):
+        daily = coding_daily_practice(state, catalog, today, seen)
+        if daily and daily['anchor'] == row['item_id']:
+            remember_coding_daily_practice(state, daily)
     state[track].append(row)
     if state.get('coding_navigation', {}).get('selected_review') == assignment_id:
         state['coding_navigation'].pop('selected_review')
@@ -2303,13 +2360,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     daily = sub.add_parser('career-plan')
     daily.add_argument('--format', choices=('text', 'json'), default='text')
     for command in ('coding-skip', 'coding-resume', 'coding-topic', 'coding-foundation',
-                    'coding-problem', 'coding-current'):
+                    'coding-problem', 'coding-current', 'coding-daily'):
         navigation = sub.add_parser(command)
         navigation.add_argument('--expected-assignment', required=True,
                                 help='current assignment ID, or an empty string when none is active')
         if command == 'coding-topic':
             navigation.add_argument('--topic', required=True)
-        elif command in ('coding-foundation', 'coding-problem'):
+        elif command in ('coding-foundation', 'coding-problem', 'coding-daily'):
             navigation.add_argument('--problem', required=True)
         elif command in ('coding-skip', 'coding-resume'):
             navigation.add_argument('--assignment', required=True)
@@ -2368,7 +2425,7 @@ def main(argv=None) -> int:
             company_path = path.with_name('leetcode_company_evidence.json')
             company_write = args.command in ('import-company-evidence', 'coding-priority-weights',
                                              'import-company-export', 'scan-company-exports', 'company-settings')
-            company_read = (args.command in ('coding-navigation', 'coding-topic', 'coding-skip',
+            company_read = (args.command in ('coding-navigation', 'coding-topic', 'coding-skip', 'coding-daily',
                                             'company-evidence-status', 'weekly', 'career-plan')
                             or args.command == 'company-top' or args.command == 'plan' and args.track == 'coding')
             if company_write:
@@ -2504,7 +2561,7 @@ def main(argv=None) -> int:
                                      seen_leetcode_problems(path.with_name('leetcode_history.json')))
                 output = render_career_plan(agenda) if args.format == 'text' else json.dumps(agenda, ensure_ascii=False)
             elif args.command in ('coding-skip', 'coding-resume', 'coding-topic', 'coding-foundation',
-                                  'coding-problem', 'coding-current'):
+                                  'coding-problem', 'coding-current', 'coding-daily'):
                 result = coding_navigation_action(
                     state, catalog, args.date, args.command.removeprefix('coding-'),
                     args.expected_assignment or None,
@@ -2528,7 +2585,8 @@ def main(argv=None) -> int:
                 for key in ('independent', 'solution_viewed', 'english_explained', 'tests_and_complexity'):
                     if key in feedback:
                         feedback[key] = feedback[key] == 'yes'
-                result = record_session(state, catalog, args.assignment, args.date, feedback)
+                seen = seen_leetcode_problems(path.with_name('leetcode_history.json')) if expected == 'coding' else frozenset()
+                result = record_session(state, catalog, args.assignment, args.date, feedback, seen=seen)
                 output = json.dumps(result, indent=2, ensure_ascii=False)
             elif args.command == 'design-answer':
                 result = record_design_answer(state, args.assignment, args.answer)

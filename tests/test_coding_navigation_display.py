@@ -129,6 +129,22 @@ def test_interview_tips_render_both_languages_and_escape_content():
     assert render('codingInterviewTip', {'id': 'tree-bfs'}) == ''
 
 
+def test_daily_practice_highlights_the_current_problem_and_marks_review_choices():
+    rows = [
+        {'item_id': 'binary-tree-paths', 'name': 'Binary Tree Paths', 'leetcode_id': 257,
+         'difficulty': 'Easy', 'completed': True},
+        {'item_id': 'path-sum-ii', 'name': 'Path Sum II', 'leetcode_id': 113, 'difficulty': 'Medium'},
+        {'item_id': 'smallest-string-starting-from-leaf', 'name': 'Smallest String Starting From Leaf',
+         'leetcode_id': 988, 'difficulty': 'Medium'},
+    ]
+    data = {'coding_navigation': {'daily_practice': {'name': '트리 경로 복원', 'problems': rows}}}
+    html = render('codingDailyPractice', data, {'item_id': 'path-sum-ii'})
+    assert '오늘의 같은 유형 3문제' in html and '트리 경로 복원' in html
+    assert html.index('257. Binary Tree Paths') < html.index('113. Path Sum II') < html.index('988. Smallest String')
+    assert 'data-coding-daily="path-sum-ii" aria-current="true"' in html
+    assert '완료 · 복습 가능' in html
+
+
 def test_jun_curriculum_filters_by_progress_tier_and_shows_tags():
     problems = [
         {'item_id': 'validate-binary-search-tree', 'name': 'Validate Binary Search Tree', 'leetcode_id': 98,

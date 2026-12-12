@@ -841,6 +841,32 @@ def test_choose_curriculum_problem_from_api_records_extra_and_reopens_it_for_rev
     assert study_store.workbench('coding')['coding_navigation']['selected_review'] is None
 
 
+def test_daily_practice_keeps_path_sum_companions_and_records_feedback(study_store):
+    def choose(action, expected, problem):
+        return study_store.study_action({'action': action, 'room': 'coding',
+                                         'expected_assignment': expected, 'problem': problem})['result']['assignment']
+
+    anchor = choose('coding_problem', None, 'path-sum-ii')
+    navigation = study_store.workbench('coding')['coding_navigation']
+    practice = navigation['daily_practice']
+    assert [row['leetcode_id'] for row in practice['problems']] == [257, 113, 988]
+    with pytest.raises(ValueError, match='오늘 묶음'):
+        choose('coding_daily', anchor['id'], 'two-sum')
+    companion = choose('coding_daily', anchor['id'], 'smallest-string-starting-from-leaf')
+    workbench = study_store.workbench('coding')
+    assert workbench['pending'][0]['id'] == companion['id']
+    assert workbench['pending'][0]['item']['leetcode_id'] == 988
+    assert workbench['coding_navigation']['daily_practice'] == practice
+    assert study_store.coach_state()['coding_navigation']['topic'] == 'Tree / BFS / DFS'
+    study_store.study_action({'action': 'feedback', 'track': 'coding', 'assignment': companion['id'],
+        'feedback': {'duration': 23, 'confidence': 4, 'independent': True,
+                     'solution_viewed': False, 'hint_level': 0, 'lesson': 'Restore the path.'}})
+    practice = study_store.workbench('coding')['coding_navigation']['daily_practice']
+    assert [row['leetcode_id'] for row in practice['problems']] == [257, 113, 988]
+    assert [row['completed'] for row in practice['problems']] == [False, False, True]
+    assert choose('coding_daily', None, 'path-sum-ii')['id'] == anchor['id']
+
+
 @pytest.mark.parametrize('body', [
     {'action': 'coding_skip', 'room': 'design', 'assignment': 'unknown', 'expected_assignment': None},
     {'action': 'coding_topic', 'room': 'coding', 'topic': 'HashMap'},

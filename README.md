@@ -1091,6 +1091,13 @@ Click a problem title in the curriculum to open that exact exercise in
 **오늘 학습**. Jun keeps unfinished work for later and opens completed problems
 as reviews. Use the separate **LeetCode** link to open the problem statement.
 
+**오늘 학습 → 오늘의 같은 유형 3문제** starts with the current or next regular
+assignment and adds two exercises with the same implementation pattern. Jun
+prefers unsolved companions and keeps the list together once you start it or
+record the main attempt. Click a problem in the list to open it with its timer
+and feedback form. A companion can be drawn from the supplemental daily list
+without adding it to the 150-problem curriculum count.
+
 Tree starts with Maximum Depth, Invert Binary Tree, and Diameter of Binary Tree.
 Fifteen Easy foundation problems sit immediately before the Core or Optional
 problems they prepare you for. **기초 시작** opens any unfinished foundation

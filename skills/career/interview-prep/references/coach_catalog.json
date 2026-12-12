@@ -2978,6 +2978,927 @@
       }
     }
   ],
+  "coding_daily_patterns": [
+    {
+      "name": "해시에서 앞서 본 값 조회",
+      "problems": [
+        "contains-duplicate",
+        "two-sum",
+        "contains-duplicate-ii",
+        "valid-sudoku",
+        "longest-consecutive-sequence"
+      ]
+    },
+    {
+      "name": "문자 빈도표 만들고 비교하기",
+      "problems": [
+        "valid-anagram",
+        "ransom-note",
+        "first-unique-character-in-a-string",
+        "group-anagrams"
+      ]
+    },
+    {
+      "name": "두 방향의 문자 대응 검증",
+      "problems": [
+        "isomorphic-strings",
+        "word-pattern",
+        "find-and-replace-pattern"
+      ]
+    },
+    {
+      "name": "해시 빈도표에서 상위 항목 고르기",
+      "problems": [
+        "top-k-frequent-elements",
+        "top-k-frequent-words",
+        "sort-array-by-increasing-frequency"
+      ]
+    },
+    {
+      "name": "이전 누적 상태를 해시로 조회",
+      "problems": [
+        "contiguous-array",
+        "subarray-sum-equals-k",
+        "subarray-sums-divisible-by-k",
+        "binary-subarrays-with-sum"
+      ]
+    },
+    {
+      "name": "배열 인덱스와 무작위 접근",
+      "problems": [
+        "insert-delete-getrandom-o1",
+        "random-pick-index",
+        "insert-delete-getrandom-o1-duplicates-allowed"
+      ]
+    },
+    {
+      "name": "2D 좌표를 다른 위치로 옮기기",
+      "problems": [
+        "transpose-matrix",
+        "shift-2d-grid",
+        "rotate-image"
+      ]
+    },
+    {
+      "name": "행렬의 경계를 줄이며 나선 순회",
+      "problems": [
+        "spiral-matrix",
+        "spiral-matrix-iii",
+        "spiral-matrix-iv"
+      ]
+    },
+    {
+      "name": "원본 상태를 보존해 2D 배열 갱신",
+      "problems": [
+        "set-matrix-zeroes",
+        "image-smoother",
+        "game-of-life"
+      ]
+    },
+    {
+      "name": "두 문자열을 인덱스로 순서대로 읽기",
+      "problems": [
+        "merge-strings-alternately",
+        "is-subsequence",
+        "check-if-two-string-arrays-are-equivalent"
+      ]
+    },
+    {
+      "name": "문자열에서 부분 문자열 찾기",
+      "problems": [
+        "find-the-index-of-the-first-occurrence-in-a-string",
+        "rotate-string",
+        "repeated-substring-pattern"
+      ]
+    },
+    {
+      "name": "단어 경계를 찾아 결과 재구성",
+      "problems": [
+        "length-of-last-word",
+        "reverse-words-in-a-string-iii",
+        "reverse-words-in-a-string"
+      ]
+    },
+    {
+      "name": "행과 이동 방향을 추적해 순서 바꾸기",
+      "problems": [
+        "zigzag-conversion",
+        "print-words-vertically",
+        "diagonal-traverse"
+      ]
+    },
+    {
+      "name": "양끝 포인터로 후보를 좁히기",
+      "problems": [
+        "two-sum-ii-input-array-is-sorted",
+        "boats-to-save-people",
+        "container-with-most-water",
+        "3sum",
+        "3sum-closest",
+        "squares-of-a-sorted-array"
+      ]
+    },
+    {
+      "name": "읽는 위치와 쓰는 위치 분리",
+      "problems": [
+        "remove-element",
+        "remove-duplicates-from-sorted-array",
+        "move-zeroes",
+        "merge-sorted-array"
+      ]
+    },
+    {
+      "name": "양끝 문자 비교와 회문 검증",
+      "problems": [
+        "valid-palindrome",
+        "find-first-palindromic-string-in-the-array",
+        "valid-palindrome-ii"
+      ]
+    },
+    {
+      "name": "중심에서 바깥으로 회문 확장",
+      "problems": [
+        "palindromic-substrings",
+        "longest-palindromic-substring",
+        "palindrome-partitioning-iv"
+      ]
+    },
+    {
+      "name": "고정 창에 들어오고 나가는 값 갱신",
+      "problems": [
+        "maximum-average-subarray-i",
+        "number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold",
+        "grumpy-bookstore-owner"
+      ]
+    },
+    {
+      "name": "고정 창의 문자 빈도 갱신",
+      "problems": [
+        "maximum-number-of-vowels-in-a-substring-of-given-length",
+        "permutation-in-string",
+        "find-all-anagrams-in-a-string"
+      ]
+    },
+    {
+      "name": "조건이 깨질 때만 왼쪽 포인터 이동",
+      "problems": [
+        "longest-substring-without-repeating-characters",
+        "longest-repeating-character-replacement",
+        "max-consecutive-ones-iii",
+        "fruit-into-baskets"
+      ]
+    },
+    {
+      "name": "합·곱 제약을 유지하며 구간 늘리고 줄이기",
+      "problems": [
+        "minimum-size-subarray-sum",
+        "subarray-product-less-than-k",
+        "get-equal-substrings-within-budget"
+      ]
+    },
+    {
+      "name": "스택의 최근 상태를 꺼내 처리",
+      "problems": [
+        "baseball-game",
+        "valid-parentheses",
+        "min-stack",
+        "evaluate-reverse-polish-notation",
+        "decode-string"
+      ]
+    },
+    {
+      "name": "미확정 후보를 단조 스택에 유지",
+      "problems": [
+        "next-greater-element-i",
+        "daily-temperatures",
+        "next-greater-element-ii",
+        "online-stock-span",
+        "car-fleet"
+      ]
+    },
+    {
+      "name": "먼저 들어온 항목을 먼저 꺼내기",
+      "problems": [
+        "number-of-recent-calls",
+        "number-of-students-unable-to-eat-lunch",
+        "design-circular-queue",
+        "implement-queue-using-stacks",
+        "implement-stack-using-queues"
+      ]
+    },
+    {
+      "name": "큐 크기로 트리 레벨 경계 나누기",
+      "problems": [
+        "minimum-depth-of-binary-tree",
+        "average-of-levels-in-binary-tree",
+        "binary-tree-level-order-traversal",
+        "binary-tree-right-side-view",
+        "binary-tree-zigzag-level-order-traversal"
+      ]
+    },
+    {
+      "name": "재귀로 자식 결과를 모아 반환",
+      "problems": [
+        "maximum-depth-of-binary-tree",
+        "invert-binary-tree",
+        "diameter-of-binary-tree",
+        "count-good-nodes-in-binary-tree"
+      ]
+    },
+    {
+      "name": "경로 상태를 인자로 넘기는 트리 DFS",
+      "problems": [
+        "binary-tree-preorder-traversal",
+        "path-sum",
+        "sum-root-to-leaf-numbers",
+        "sum-of-root-to-leaf-binary-numbers"
+      ]
+    },
+    {
+      "name": "트리 경로를 추가하고 재귀 후 복원",
+      "problems": [
+        "binary-tree-paths",
+        "path-sum-ii",
+        "smallest-string-starting-from-leaf"
+      ]
+    },
+    {
+      "name": "두 서브트리에서 찾은 조상 후보 합치기",
+      "problems": [
+        "lowest-common-ancestor-of-a-binary-tree",
+        "lowest-common-ancestor-of-a-binary-tree-ii",
+        "lowest-common-ancestor-of-a-binary-tree-iv"
+      ]
+    },
+    {
+      "name": "순회 배열 구간을 재귀로 나누기",
+      "problems": [
+        "construct-binary-tree-from-preorder-and-inorder-traversal",
+        "construct-binary-tree-from-inorder-and-postorder-traversal",
+        "construct-binary-tree-from-preorder-and-postorder-traversal"
+      ]
+    },
+    {
+      "name": "BST 값 비교로 탐색 가지 줄이기",
+      "problems": [
+        "search-in-a-binary-search-tree",
+        "range-sum-of-bst",
+        "lowest-common-ancestor-of-a-binary-search-tree"
+      ]
+    },
+    {
+      "name": "중위 순회로 BST 값을 정렬 순서로 읽기",
+      "problems": [
+        "binary-tree-inorder-traversal",
+        "validate-binary-search-tree",
+        "kth-smallest-element-in-a-bst"
+      ]
+    },
+    {
+      "name": "격자 이웃을 돌며 연결 영역 방문",
+      "problems": [
+        "flood-fill",
+        "number-of-islands",
+        "surrounded-regions",
+        "number-of-enclaves",
+        "pacific-atlantic-water-flow"
+      ]
+    },
+    {
+      "name": "큐로 격자 최단 거리와 전파 레벨 계산",
+      "problems": [
+        "nearest-exit-from-entrance-in-maze",
+        "rotting-oranges",
+        "shortest-path-in-binary-matrix",
+        "01-matrix",
+        "as-far-from-land-as-possible"
+      ]
+    },
+    {
+      "name": "인접 리스트와 방문 상태로 그래프 순회",
+      "problems": [
+        "number-of-provinces",
+        "clone-graph",
+        "is-graph-bipartite",
+        "evaluate-division",
+        "accounts-merge"
+      ]
+    },
+    {
+      "name": "진입 차수가 0인 정점을 꺼내 의존성 처리",
+      "problems": [
+        "course-schedule",
+        "course-schedule-ii",
+        "find-all-possible-recipes-from-given-supplies",
+        "find-eventual-safe-states",
+        "course-schedule-iv"
+      ]
+    },
+    {
+      "name": "힙에서 최대 원소를 꺼내 갱신",
+      "problems": [
+        "last-stone-weight",
+        "take-gifts-from-the-richest-pile",
+        "remove-stones-to-minimize-the-total"
+      ]
+    },
+    {
+      "name": "크기 K인 힙으로 상위 후보 유지",
+      "problems": [
+        "kth-largest-element-in-a-stream",
+        "kth-largest-element-in-an-array",
+        "k-closest-points-to-origin"
+      ]
+    },
+    {
+      "name": "시각순으로 읽으며 가능한 작업을 힙에 넣기",
+      "problems": [
+        "meeting-rooms-ii",
+        "single-threaded-cpu",
+        "meeting-rooms-iii"
+      ]
+    },
+    {
+      "name": "빈도 힙에서 재사용 가능한 값 선택",
+      "problems": [
+        "task-scheduler",
+        "reorganize-string",
+        "distant-barcodes"
+      ]
+    },
+    {
+      "name": "여러 정렬 목록의 맨 앞을 힙으로 병합",
+      "problems": [
+        "design-twitter",
+        "merge-k-sorted-lists",
+        "kth-smallest-element-in-a-sorted-matrix"
+      ]
+    },
+    {
+      "name": "정렬된 인덱스에서 탐색 구간 반으로 줄이기",
+      "problems": [
+        "guess-number-higher-or-lower",
+        "binary-search",
+        "search-a-2d-matrix"
+      ]
+    },
+    {
+      "name": "회전 배열의 정렬된 절반 판별",
+      "problems": [
+        "find-minimum-in-rotated-sorted-array",
+        "search-in-rotated-sorted-array",
+        "find-minimum-in-rotated-sorted-array-ii"
+      ]
+    },
+    {
+      "name": "이분 탐색으로 최초 또는 마지막 경계 찾기",
+      "problems": [
+        "search-insert-position",
+        "find-first-and-last-position-of-element-in-sorted-array",
+        "time-based-key-value-store"
+      ]
+    },
+    {
+      "name": "단조 판정으로 최소 가능한 답 찾기",
+      "problems": [
+        "koko-eating-bananas",
+        "capacity-to-ship-packages-within-d-days",
+        "find-the-smallest-divisor-given-a-threshold"
+      ]
+    },
+    {
+      "name": "시작 시각 순으로 구간을 훑고 겹침 처리",
+      "problems": [
+        "meeting-rooms",
+        "merge-intervals",
+        "insert-interval",
+        "interval-list-intersections"
+      ]
+    },
+    {
+      "name": "끝 시각이 빠른 구간을 먼저 선택",
+      "problems": [
+        "non-overlapping-intervals",
+        "maximum-length-of-pair-chain",
+        "maximum-number-of-non-overlapping-substrings"
+      ]
+    },
+    {
+      "name": "누적합을 한 번 만들고 구간 조회",
+      "problems": [
+        "running-sum-of-1d-array",
+        "range-sum-query-immutable",
+        "find-pivot-index"
+      ]
+    },
+    {
+      "name": "왼쪽과 오른쪽 누적 상태 결합",
+      "problems": [
+        "product-of-array-except-self",
+        "find-the-middle-index-in-array",
+        "maximum-score-after-splitting-a-string"
+      ]
+    },
+    {
+      "name": "이전 원소의 최솟값이나 최댓값 유지",
+      "problems": [
+        "best-time-to-buy-and-sell-stock",
+        "maximum-difference-between-increasing-elements",
+        "best-sightseeing-pair"
+      ]
+    },
+    {
+      "name": "연결 리스트에서 빠른 포인터와 느린 포인터 사용",
+      "problems": [
+        "middle-of-the-linked-list",
+        "linked-list-cycle",
+        "palindrome-linked-list"
+      ]
+    },
+    {
+      "name": "읽는 노드에서 값을 누적해 결과 계산",
+      "problems": [
+        "convert-binary-number-in-a-linked-list-to-integer",
+        "add-two-numbers",
+        "merge-nodes-in-between-zeros"
+      ]
+    },
+    {
+      "name": "다음 노드를 보관하면서 연결 재구성",
+      "problems": [
+        "remove-duplicates-from-sorted-list",
+        "reverse-linked-list",
+        "merge-two-sorted-lists"
+      ]
+    },
+    {
+      "name": "선택을 추가하고 재귀 후 복원",
+      "problems": [
+        "subsets",
+        "combinations",
+        "permutations",
+        "generate-parentheses"
+      ]
+    },
+    {
+      "name": "직전 상태만 유지하는 1차원 DP",
+      "problems": [
+        "climbing-stairs",
+        "min-cost-climbing-stairs",
+        "house-robber"
+      ]
+    },
+    {
+      "name": "이전 행이나 이웃 칸에서 값을 가져오는 격자 DP",
+      "problems": [
+        "unique-paths",
+        "triangle",
+        "minimum-falling-path-sum"
+      ]
+    },
+    {
+      "name": "가능한 동전을 선택해 금액별 DP 갱신",
+      "problems": [
+        "coin-change",
+        "coin-change-ii",
+        "perfect-squares"
+      ]
+    },
+    {
+      "name": "두 입력의 접두사를 비교하는 2차원 DP",
+      "problems": [
+        "longest-common-subsequence",
+        "uncrossed-lines",
+        "delete-operation-for-two-strings"
+      ]
+    }
+  ],
+  "coding_daily_extras": [
+    {
+      "id": "word-pattern",
+      "leetcode_id": 290,
+      "name": "Word Pattern",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/word-pattern/",
+      "pattern": "두 방향의 문자 대응 검증"
+    },
+    {
+      "id": "find-and-replace-pattern",
+      "leetcode_id": 890,
+      "name": "Find and Replace Pattern",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/find-and-replace-pattern/",
+      "pattern": "두 방향의 문자 대응 검증"
+    },
+    {
+      "id": "sort-array-by-increasing-frequency",
+      "leetcode_id": 1636,
+      "name": "Sort Array by Increasing Frequency",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/sort-array-by-increasing-frequency/",
+      "pattern": "해시 빈도표에서 상위 항목 고르기"
+    },
+    {
+      "id": "binary-subarrays-with-sum",
+      "leetcode_id": 930,
+      "name": "Binary Subarrays With Sum",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/binary-subarrays-with-sum/",
+      "pattern": "이전 누적 상태를 해시로 조회"
+    },
+    {
+      "id": "random-pick-index",
+      "leetcode_id": 398,
+      "name": "Random Pick Index",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/random-pick-index/",
+      "pattern": "배열 인덱스와 무작위 접근"
+    },
+    {
+      "id": "insert-delete-getrandom-o1-duplicates-allowed",
+      "leetcode_id": 381,
+      "name": "Insert Delete GetRandom O(1) - Duplicates allowed",
+      "difficulty": "Hard",
+      "leetcode_url": "https://leetcode.com/problems/insert-delete-getrandom-o1-duplicates-allowed/",
+      "pattern": "배열 인덱스와 무작위 접근"
+    },
+    {
+      "id": "spiral-matrix-iii",
+      "leetcode_id": 885,
+      "name": "Spiral Matrix III",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/spiral-matrix-iii/",
+      "pattern": "행렬의 경계를 줄이며 나선 순회"
+    },
+    {
+      "id": "spiral-matrix-iv",
+      "leetcode_id": 2326,
+      "name": "Spiral Matrix IV",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/spiral-matrix-iv/",
+      "pattern": "행렬의 경계를 줄이며 나선 순회"
+    },
+    {
+      "id": "image-smoother",
+      "leetcode_id": 661,
+      "name": "Image Smoother",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/image-smoother/",
+      "pattern": "원본 상태를 보존해 2D 배열 갱신"
+    },
+    {
+      "id": "game-of-life",
+      "leetcode_id": 289,
+      "name": "Game of Life",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/game-of-life/",
+      "pattern": "원본 상태를 보존해 2D 배열 갱신"
+    },
+    {
+      "id": "check-if-two-string-arrays-are-equivalent",
+      "leetcode_id": 1662,
+      "name": "Check If Two String Arrays are Equivalent",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/check-if-two-string-arrays-are-equivalent/",
+      "pattern": "두 문자열을 인덱스로 순서대로 읽기"
+    },
+    {
+      "id": "repeated-substring-pattern",
+      "leetcode_id": 459,
+      "name": "Repeated Substring Pattern",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/repeated-substring-pattern/",
+      "pattern": "문자열에서 부분 문자열 찾기"
+    },
+    {
+      "id": "length-of-last-word",
+      "leetcode_id": 58,
+      "name": "Length of Last Word",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/length-of-last-word/",
+      "pattern": "단어 경계를 찾아 결과 재구성"
+    },
+    {
+      "id": "reverse-words-in-a-string-iii",
+      "leetcode_id": 557,
+      "name": "Reverse Words in a String III",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/reverse-words-in-a-string-iii/",
+      "pattern": "단어 경계를 찾아 결과 재구성"
+    },
+    {
+      "id": "print-words-vertically",
+      "leetcode_id": 1324,
+      "name": "Print Words Vertically",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/print-words-vertically/",
+      "pattern": "행과 이동 방향을 추적해 순서 바꾸기"
+    },
+    {
+      "id": "diagonal-traverse",
+      "leetcode_id": 498,
+      "name": "Diagonal Traverse",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/diagonal-traverse/",
+      "pattern": "행과 이동 방향을 추적해 순서 바꾸기"
+    },
+    {
+      "id": "squares-of-a-sorted-array",
+      "leetcode_id": 977,
+      "name": "Squares of a Sorted Array",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/squares-of-a-sorted-array/",
+      "pattern": "양끝 포인터로 후보를 좁히기"
+    },
+    {
+      "id": "palindrome-partitioning-iv",
+      "leetcode_id": 1745,
+      "name": "Palindrome Partitioning IV",
+      "difficulty": "Hard",
+      "leetcode_url": "https://leetcode.com/problems/palindrome-partitioning-iv/",
+      "pattern": "중심에서 바깥으로 회문 확장"
+    },
+    {
+      "id": "grumpy-bookstore-owner",
+      "leetcode_id": 1052,
+      "name": "Grumpy Bookstore Owner",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/grumpy-bookstore-owner/",
+      "pattern": "고정 창에 들어오고 나가는 값 갱신"
+    },
+    {
+      "id": "subarray-product-less-than-k",
+      "leetcode_id": 713,
+      "name": "Subarray Product Less Than K",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/subarray-product-less-than-k/",
+      "pattern": "합·곱 제약을 유지하며 구간 늘리고 줄이기"
+    },
+    {
+      "id": "get-equal-substrings-within-budget",
+      "leetcode_id": 1208,
+      "name": "Get Equal Substrings Within Budget",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/get-equal-substrings-within-budget/",
+      "pattern": "합·곱 제약을 유지하며 구간 늘리고 줄이기"
+    },
+    {
+      "id": "sum-of-root-to-leaf-binary-numbers",
+      "leetcode_id": 1022,
+      "name": "Sum of Root To Leaf Binary Numbers",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/sum-of-root-to-leaf-binary-numbers/",
+      "pattern": "경로 상태를 인자로 넘기는 트리 DFS"
+    },
+    {
+      "id": "smallest-string-starting-from-leaf",
+      "leetcode_id": 988,
+      "name": "Smallest String Starting From Leaf",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/smallest-string-starting-from-leaf/",
+      "pattern": "트리 경로를 추가하고 재귀 후 복원"
+    },
+    {
+      "id": "lowest-common-ancestor-of-a-binary-tree-ii",
+      "leetcode_id": 1644,
+      "name": "Lowest Common Ancestor of a Binary Tree II",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-ii/",
+      "pattern": "두 서브트리에서 찾은 조상 후보 합치기"
+    },
+    {
+      "id": "lowest-common-ancestor-of-a-binary-tree-iv",
+      "leetcode_id": 1676,
+      "name": "Lowest Common Ancestor of a Binary Tree IV",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iv/",
+      "pattern": "두 서브트리에서 찾은 조상 후보 합치기"
+    },
+    {
+      "id": "construct-binary-tree-from-inorder-and-postorder-traversal",
+      "leetcode_id": 106,
+      "name": "Construct Binary Tree from Inorder and Postorder Traversal",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/",
+      "pattern": "순회 배열 구간을 재귀로 나누기"
+    },
+    {
+      "id": "construct-binary-tree-from-preorder-and-postorder-traversal",
+      "leetcode_id": 889,
+      "name": "Construct Binary Tree from Preorder and Postorder Traversal",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/",
+      "pattern": "순회 배열 구간을 재귀로 나누기"
+    },
+    {
+      "id": "binary-tree-inorder-traversal",
+      "leetcode_id": 94,
+      "name": "Binary Tree Inorder Traversal",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/binary-tree-inorder-traversal/",
+      "pattern": "중위 순회로 BST 값을 정렬 순서로 읽기"
+    },
+    {
+      "id": "remove-stones-to-minimize-the-total",
+      "leetcode_id": 1962,
+      "name": "Remove Stones to Minimize the Total",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/remove-stones-to-minimize-the-total/",
+      "pattern": "힙에서 최대 원소를 꺼내 갱신"
+    },
+    {
+      "id": "meeting-rooms-iii",
+      "leetcode_id": 2402,
+      "name": "Meeting Rooms III",
+      "difficulty": "Hard",
+      "leetcode_url": "https://leetcode.com/problems/meeting-rooms-iii/",
+      "pattern": "시각순으로 읽으며 가능한 작업을 힙에 넣기"
+    },
+    {
+      "id": "distant-barcodes",
+      "leetcode_id": 1054,
+      "name": "Distant Barcodes",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/distant-barcodes/",
+      "pattern": "빈도 힙에서 재사용 가능한 값 선택"
+    },
+    {
+      "id": "merge-k-sorted-lists",
+      "leetcode_id": 23,
+      "name": "Merge k Sorted Lists",
+      "difficulty": "Hard",
+      "leetcode_url": "https://leetcode.com/problems/merge-k-sorted-lists/",
+      "pattern": "여러 정렬 목록의 맨 앞을 힙으로 병합"
+    },
+    {
+      "id": "kth-smallest-element-in-a-sorted-matrix",
+      "leetcode_id": 378,
+      "name": "Kth Smallest Element in a Sorted Matrix",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/",
+      "pattern": "여러 정렬 목록의 맨 앞을 힙으로 병합"
+    },
+    {
+      "id": "find-minimum-in-rotated-sorted-array-ii",
+      "leetcode_id": 154,
+      "name": "Find Minimum in Rotated Sorted Array II",
+      "difficulty": "Hard",
+      "leetcode_url": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/",
+      "pattern": "회전 배열의 정렬된 절반 판별"
+    },
+    {
+      "id": "find-the-smallest-divisor-given-a-threshold",
+      "leetcode_id": 1283,
+      "name": "Find the Smallest Divisor Given a Threshold",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/",
+      "pattern": "단조 판정으로 최소 가능한 답 찾기"
+    },
+    {
+      "id": "maximum-length-of-pair-chain",
+      "leetcode_id": 646,
+      "name": "Maximum Length of Pair Chain",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/maximum-length-of-pair-chain/",
+      "pattern": "끝 시각이 빠른 구간을 먼저 선택"
+    },
+    {
+      "id": "maximum-number-of-non-overlapping-substrings",
+      "leetcode_id": 1520,
+      "name": "Maximum Number of Non-Overlapping Substrings",
+      "difficulty": "Hard",
+      "leetcode_url": "https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings/",
+      "pattern": "끝 시각이 빠른 구간을 먼저 선택"
+    },
+    {
+      "id": "find-pivot-index",
+      "leetcode_id": 724,
+      "name": "Find Pivot Index",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/find-pivot-index/",
+      "pattern": "누적합을 한 번 만들고 구간 조회"
+    },
+    {
+      "id": "find-the-middle-index-in-array",
+      "leetcode_id": 1991,
+      "name": "Find the Middle Index in Array",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/find-the-middle-index-in-array/",
+      "pattern": "왼쪽과 오른쪽 누적 상태 결합"
+    },
+    {
+      "id": "maximum-score-after-splitting-a-string",
+      "leetcode_id": 1422,
+      "name": "Maximum Score After Splitting a String",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/maximum-score-after-splitting-a-string/",
+      "pattern": "왼쪽과 오른쪽 누적 상태 결합"
+    },
+    {
+      "id": "maximum-difference-between-increasing-elements",
+      "leetcode_id": 2016,
+      "name": "Maximum Difference Between Increasing Elements",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/maximum-difference-between-increasing-elements/",
+      "pattern": "이전 원소의 최솟값이나 최댓값 유지"
+    },
+    {
+      "id": "best-sightseeing-pair",
+      "leetcode_id": 1014,
+      "name": "Best Sightseeing Pair",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/best-sightseeing-pair/",
+      "pattern": "이전 원소의 최솟값이나 최댓값 유지"
+    },
+    {
+      "id": "linked-list-cycle",
+      "leetcode_id": 141,
+      "name": "Linked List Cycle",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/linked-list-cycle/",
+      "pattern": "연결 리스트에서 빠른 포인터와 느린 포인터 사용"
+    },
+    {
+      "id": "palindrome-linked-list",
+      "leetcode_id": 234,
+      "name": "Palindrome Linked List",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/palindrome-linked-list/",
+      "pattern": "연결 리스트에서 빠른 포인터와 느린 포인터 사용"
+    },
+    {
+      "id": "add-two-numbers",
+      "leetcode_id": 2,
+      "name": "Add Two Numbers",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/add-two-numbers/",
+      "pattern": "읽는 노드에서 값을 누적해 결과 계산"
+    },
+    {
+      "id": "merge-nodes-in-between-zeros",
+      "leetcode_id": 2181,
+      "name": "Merge Nodes in Between Zeros",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/merge-nodes-in-between-zeros/",
+      "pattern": "읽는 노드에서 값을 누적해 결과 계산"
+    },
+    {
+      "id": "min-cost-climbing-stairs",
+      "leetcode_id": 746,
+      "name": "Min Cost Climbing Stairs",
+      "difficulty": "Easy",
+      "leetcode_url": "https://leetcode.com/problems/min-cost-climbing-stairs/",
+      "pattern": "직전 상태만 유지하는 1차원 DP"
+    },
+    {
+      "id": "triangle",
+      "leetcode_id": 120,
+      "name": "Triangle",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/triangle/",
+      "pattern": "이전 행이나 이웃 칸에서 값을 가져오는 격자 DP"
+    },
+    {
+      "id": "minimum-falling-path-sum",
+      "leetcode_id": 931,
+      "name": "Minimum Falling Path Sum",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/minimum-falling-path-sum/",
+      "pattern": "이전 행이나 이웃 칸에서 값을 가져오는 격자 DP"
+    },
+    {
+      "id": "coin-change-ii",
+      "leetcode_id": 518,
+      "name": "Coin Change II",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/coin-change-ii/",
+      "pattern": "가능한 동전을 선택해 금액별 DP 갱신"
+    },
+    {
+      "id": "perfect-squares",
+      "leetcode_id": 279,
+      "name": "Perfect Squares",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/perfect-squares/",
+      "pattern": "가능한 동전을 선택해 금액별 DP 갱신"
+    },
+    {
+      "id": "uncrossed-lines",
+      "leetcode_id": 1035,
+      "name": "Uncrossed Lines",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/uncrossed-lines/",
+      "pattern": "두 입력의 접두사를 비교하는 2차원 DP"
+    },
+    {
+      "id": "delete-operation-for-two-strings",
+      "leetcode_id": 583,
+      "name": "Delete Operation for Two Strings",
+      "difficulty": "Medium",
+      "leetcode_url": "https://leetcode.com/problems/delete-operation-for-two-strings/",
+      "pattern": "두 입력의 접두사를 비교하는 2차원 DP"
+    }
+  ],
   "coding_company_practice": [
     {
       "id": "4sum-ii",
