@@ -5,6 +5,8 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.5.1 releases playback before opening the glasses
+  microphone and reports which step failed. It uses the existing 1.5 backend.
 - MemoMind English Review 1.6 saves everyday audio on the phone and resumes
   uploads after recording ends. Add a private SSE route for MemoMind voice
   requests to the existing Hermes gateway.
