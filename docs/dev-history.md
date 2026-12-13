@@ -3,6 +3,24 @@
 All notable changes to `david-agentic-ai` are documented here. Versions follow
 semantic versioning (major.minor.patch).
 
+## Unreleased
+
+- MemoMind English Review 1.6 saves everyday audio on the phone and resumes
+  uploads after recording ends. Add a private SSE route for MemoMind voice
+  requests to the existing Hermes gateway.
+- MemoMind English Review 1.5 adds phone and glasses quick starts, one-tap
+  practice after scheduled reviews, and optional nod-to-advance. Active capture
+  follows the MemoMind host's lifecycle during suspend and resume.
+- MemoMind English Review 1.4 adds Korean-to-English recall, semantic grading,
+  and recurring practice for errors. Recordings stream to disk without an app
+  duration limit and can be replayed while DGX analyzes longer captures.
+- MemoMind English Review 1.3 adds natural tutor practice and button-controlled
+  everyday recording. The DGX generates a summary, action items, and English
+  expressions, and keeps the original audio available for replay.
+- Move the existing MemoMind One English Review app into `apps/glass/` so its
+  source can live alongside the English SRS helper and local Qwen configuration.
+  Keep the app’s build and Python dependencies in its own directory.
+
 ## v1.68.0 — 2026-12-12 (minor: suggest three related coding problems in Jun)
 
 - Recommend three problems in Today based on a shared implementation pattern.

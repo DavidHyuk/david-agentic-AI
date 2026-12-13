@@ -301,6 +301,10 @@ David-Agent/
 │   ├── stage.py               # repo → ~/.hermes 멱등 동기화
 │   └── register_cron.py       # jobs.yaml → hermes cron 등록
 │
+├── apps/
+│   └── glass/                 # MemoMind One 영어 학습, 폰 우선 녹음, DGX 분석, Hi Memo Codex 연결
+│                              # English SRS 덱과 로컬 Qwen을 공유
+│
 ├── local-model/               # 로컬 LLM 서버 관리
 │   ├── eval/                  # 합성 에이전트 과제·블라인드 평가·속도 측정
 │   │   └── requirements-pokemon.txt # 격리된 카드 Vision 평가 의존성
