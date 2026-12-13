@@ -250,7 +250,7 @@ def test_korean_audio_is_delivered_once_to_the_paired_companion(bridge, tmp_path
 
 
 @pytest.mark.parametrize("model", ["codex", "qwen"])
-def test_native_chat_finishes_after_companion_playback(bridge, tmp_path, monkeypatch, model):
+def test_native_chat_finishes_after_companion_playback(bridge, tmp_path, model):
     _, tls = bridge
     answer = "안녕하세요."
 
@@ -262,18 +262,10 @@ def test_native_chat_finishes_after_companion_playback(bridge, tmp_path, monkeyp
         async def close(self):
             pass
 
-    async def qwen_reply(request):
-        payload = await request.json()
-        assert payload["model"] == "Qwen3.8-Flash-Next-UD-IQ4_XS"
-        assert payload["stream"] is True
-        assert payload["messages"][-1]["content"] == "너 이름이 뭐야?"
-        response = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
-        await response.prepare(request)
-        for delta, finish in [({"role": "assistant", "content": ""}, None), ({"content": answer}, None), ({}, "stop")]:
-            event = json.dumps({"choices": [{"delta": delta, "finish_reason": finish}]}).encode()
-            await response.write(b"data: " + event + b"\n\n")
-        await response.write(b"data: [DONE]\n\n")
-        return response
+    async def study_turn(messages):
+        assert model == "qwen"
+        assert messages == [{"role": "user", "content": "너 이름이 뭐야?"}]
+        return {"text": answer, "mode": None}
 
     async def read_event(feed):
         while line := await feed.content.readline():
@@ -288,11 +280,9 @@ def test_native_chat_finishes_after_companion_playback(bridge, tmp_path, monkeyp
         selection = tls.ModelSelection(tmp_path / "mode")
         selection.set(model)
         app = tls.make_app(phone, "memo", None, codex=FakeVoice(), selection=selection,
-                           audio_token="android", asr_python="python", native_followups=True)
-        qwen = web.Application()
-        qwen.router.add_post("/v1/chat/completions", qwen_reply)
-        async with TestServer(qwen) as upstream, TestClient(TestServer(app)) as client:
-            monkeypatch.setattr(tls, "QWEN_CHAT_URL", str(upstream.make_url("/v1/chat/completions")))
+                           audio_token="android", asr_python="python", native_followups=True,
+                           study_turn=study_turn)
+        async with TestClient(TestServer(app)) as client:
             async with client.get(tls.DEVICE_REPLIES_PATH, headers=device) as feed:
                 payload = {"stream": True, "messages": [{"role": "user", "content": "너 이름이 뭐야?"}]}
                 async with client.post("/v1/chat/completions", headers=native, json=payload) as chat:
@@ -314,25 +304,30 @@ def test_native_chat_finishes_after_companion_playback(bridge, tmp_path, monkeyp
 
 
 @pytest.mark.parametrize("event_stream", [True, False])
-def test_voice_playback_error_preserves_qwen_response(bridge, event_stream):
+def test_voice_playback_error_preserves_qwen_response(bridge, tmp_path, monkeypatch, event_stream):
     _, tls = bridge
-    wire = [
-        b'data: {"choices":[{"delta":{"content":"Hello"},"finish_reason":null}]}\n',
-        b'\n',
-        b'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n',
-        b'\n',
-        b'data: [DONE]\n',
-        b'\n',
-    ] if event_stream else [b'{"choices":[{"message":{"content":"Hello"},"finish_reason":"stop"}]}']
+    publish = AsyncMock(side_effect=OSError("Audio unavailable"))
+    monkeypatch.setattr(tls.ReplyPlayback, "publish", publish)
 
-    async def lines():
-        for line in wire:
-            yield line
+    async def study_turn(messages):
+        return {"text": "교정\nWhat was it about?", "speech": "What was it about?", "mode": "conversation"}
 
-    upstream = SimpleNamespace(content=lines(), read=AsyncMock(return_value=wire[0]))
-    response = SimpleNamespace(write=AsyncMock())
-    play = AsyncMock(side_effect=OSError("Audio unavailable"))
+    async def exercise():
+        phone = "100.100.206.4"
+        headers = {"X-Forwarded-For": phone, "Authorization": "Bearer memo"}
+        selection = tls.ModelSelection(tmp_path / "mode", default="qwen")
+        app = tls.make_app(phone, "memo", None, selection=selection, study_turn=study_turn)
+        async with TestClient(TestServer(app)) as client:
+            payload = {"stream": event_stream, "messages": [{"role": "user", "content": "I read a book."}]}
+            async with client.post(tls.CHAT_PATH, headers=headers, json=payload) as chat:
+                assert chat.status == 200
+                if event_stream:
+                    events = [json.loads(line[6:]) for line in (await chat.text()).splitlines()
+                              if line.startswith("data: ") and line != "data: [DONE]"]
+                    assert events[1]["choices"][0]["delta"]["content"] == "교정\nWhat was it about?"
+                    assert events[-1]["choices"][0]["finish_reason"] == "stop"
+                else:
+                    assert (await chat.json())["choices"][0]["message"]["content"] == "교정\nWhat was it about?"
 
-    asyncio.run(tls.forward_reply(upstream, response, play, event_stream, wait_for_audio=True))
-    play.assert_awaited_once_with("Hello")
-    assert [call.args[0] for call in response.write.await_args_list] == wire
+    asyncio.run(exercise())
+    publish.assert_awaited_once_with("What was it about?", listen=False, hud=False, wait_for_audio=False)

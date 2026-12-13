@@ -134,7 +134,7 @@ Local DGX Spark (Strata behind :8003, Qwen3.8 Flash-Next FP4-Local, 2 × 128K sl
 | `bootstrap/install_cron_watchdog.sh` | Install automatic cron-stall detection and gateway recovery |
 | `bootstrap/stage_english_profile.py` | Stage only the isolated English-coaching Hermes profile |
 | `bootstrap/install_english_bot.sh` | Create/stage the English profile, install its gateway, and sync cron jobs |
-| [`apps/glass/`](apps/glass/README.md) | MemoMind One tutor practice, conversation recording, and `Hi Memo` access to Codex |
+| [`apps/glass/`](apps/glass/README.md) | MemoMind One review and conversation on the glasses, with Spark Qwen tools via `Hi Memo` |
 | `scripts/english_podcast.py` | Channel transcripts and selected-video long-sentence practice |
 | `scripts/youtube_history.py` | Import cookies over SSH and send the latest watched podcast link headlessly |
 | `scripts/youtube_browser_login.py` | Open temporary DGX Chromium over an SSH tunnel for direct YouTube login |

@@ -5,6 +5,14 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.0 moves review prompts, grading, and conversation
+  to the glasses. The phone companion handles connection, permissions, and model
+  settings. Button and supported head gestures advance practice, including the
+  transition from the last review card into English conversation.
+- Hi Memo can now invoke the same English review and conversation capabilities
+  through Spark Qwen tool calls. The private MCP registry supports new voice
+  activities. Both entry points use the existing English SRS and MemoMind relay.
+
 - MemoMind English Review 1.5.3 adds independent Codex and Qwen controls for
   English Review and Hi Memo. Hi Memo keeps the session open through Qwen
   reply playback before the glasses start listening again.
