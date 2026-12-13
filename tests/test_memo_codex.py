@@ -114,6 +114,39 @@ def test_turn_stream_filters_tool_output_and_avoids_duplicate_text(bridge, tmp_p
     asyncio.run(exercise())
 
 
+@pytest.mark.parametrize(("error_kind", "reason"), [
+    ("usageLimitExceeded", "usage-limit"),
+    ({"unknown-code": "private-code-metadata"}, "incomplete"),
+])
+def test_failed_turn_logs_only_a_safe_category(bridge, tmp_path, capsys, error_kind, reason):
+    codex, _ = bridge
+    voice = codex.CodexVoice("codex", tmp_path)
+    voice.thread_id = "memo-thread"
+    voice.receive = AsyncMock(return_value={
+        "method": "turn/completed",
+        "params": {"threadId": "memo-thread", "turn": {
+            "id": "turn", "status": "failed",
+            "error": {"codexErrorInfo": error_kind, "message": "private application error"},
+        }},
+    })
+
+    async def chat(request):
+        return await codex.chat_response(request, {"stream": True}, "turn", voice.turn_text)
+
+    async def exercise():
+        app = web.Application()
+        app.router.add_post("/chat", chat)
+        async with TestClient(TestServer(app)) as client:
+            async with client.post("/chat") as response:
+                data = await response.text()
+                assert codex.UNAVAILABLE in data
+                assert "private application error" not in data
+                assert "data: [DONE]" in data
+
+    asyncio.run(exercise())
+    assert capsys.readouterr().out == f"MemoMind Codex turn failed (stage=complete-turn reason={reason})\n"
+
+
 def test_android_followup_uses_its_own_token_and_reopens_the_microphone(bridge, tmp_path, monkeypatch):
     _, tls = bridge
     transcribe = AsyncMock(return_value="그럼 내일은?")
@@ -215,15 +248,31 @@ def test_korean_audio_is_delivered_once_to_the_paired_companion(bridge, tmp_path
     asyncio.run(exercise())
 
 
-def test_native_chat_finishes_after_companion_playback(bridge, tmp_path):
+@pytest.mark.parametrize("model", ["codex", "qwen"])
+def test_native_chat_finishes_after_companion_playback(bridge, tmp_path, monkeypatch, model):
     _, tls = bridge
+    answer = "안녕하세요."
 
     class FakeVoice:
         async def answer(self, prompt):
-            yield "저는 코덱스예요."
+            assert model == "codex"
+            yield answer
 
         async def close(self):
             pass
+
+    async def qwen_reply(request):
+        payload = await request.json()
+        assert payload["model"] == "Qwen3.8-Flash-Next-UD-IQ4_XS"
+        assert payload["stream"] is True
+        assert payload["messages"][-1]["content"] == "너 이름이 뭐야?"
+        response = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
+        await response.prepare(request)
+        for delta, finish in [({"role": "assistant", "content": ""}, None), ({"content": answer}, None), ({}, "stop")]:
+            event = json.dumps({"choices": [{"delta": delta, "finish_reason": finish}]}).encode()
+            await response.write(b"data: " + event + b"\n\n")
+        await response.write(b"data: [DONE]\n\n")
+        return response
 
     async def read_event(feed):
         while line := await feed.content.readline():
@@ -235,23 +284,29 @@ def test_native_chat_finishes_after_companion_playback(bridge, tmp_path):
         phone = "100.100.206.4"
         device = {"X-Forwarded-For": phone, "Authorization": "Bearer android"}
         native = {"X-Forwarded-For": phone, "Authorization": "Bearer memo"}
-        app = tls.make_app(phone, "memo", None, codex=FakeVoice(), selection=tls.ModelSelection(tmp_path / "mode"),
+        selection = tls.ModelSelection(tmp_path / "mode")
+        selection.set(model)
+        app = tls.make_app(phone, "memo", None, codex=FakeVoice(), selection=selection,
                            audio_token="android", asr_python="python", native_followups=True)
-        async with TestClient(TestServer(app)) as client:
+        qwen = web.Application()
+        qwen.router.add_post("/v1/chat/completions", qwen_reply)
+        async with TestServer(qwen) as upstream, TestClient(TestServer(app)) as client:
+            monkeypatch.setattr(tls, "QWEN_CHAT_URL", str(upstream.make_url("/v1/chat/completions")))
             async with client.get(tls.DEVICE_REPLIES_PATH, headers=device) as feed:
                 payload = {"stream": True, "messages": [{"role": "user", "content": "너 이름이 뭐야?"}]}
                 async with client.post("/v1/chat/completions", headers=native, json=payload) as chat:
                     assert (await read_event(chat))["choices"][0]["delta"]["role"] == "assistant"
-                    assert (await read_event(chat))["choices"][0]["delta"]["content"] == "저는 코덱스예요."
+                    assert (await read_event(chat))["choices"][0]["delta"]["content"] == answer
                     assert await read_event(feed) == {"cancel_listening": True}
                     audio = await read_event(feed)
+                    assert audio["text"] == answer
                     assert audio["listen"] is False
                     assert audio["hud"] is False
-                    end_of_chat = asyncio.create_task(chat.text())
-                    await asyncio.sleep(0.01)
-                    assert not end_of_chat.done()
+                    finish_event = asyncio.create_task(read_event(chat))
+                    assert not (await asyncio.wait({finish_event}, timeout=0.01))[0]
                     async with client.post(tls.DEVICE_PLAYED_PATH.format(receipt=audio["receipt"]), headers=device) as ack:
                         assert ack.status == 204
-                    assert "[DONE]" in await asyncio.wait_for(end_of_chat, 2)
+                    assert (await asyncio.wait_for(finish_event, 2))["choices"][0]["finish_reason"] == "stop"
+                    assert "[DONE]" in await chat.text()
 
     asyncio.run(exercise())

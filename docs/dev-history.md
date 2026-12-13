@@ -5,6 +5,11 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.5.3 adds independent Codex and Qwen controls for
+  English Review and Hi Memo. Hi Memo keeps the session open through Qwen
+  reply playback before the glasses start listening again.
+- MemoMind English Review 1.5.2 allows the Android host's loopback WebSocket
+  so the host can deliver glasses microphone audio to the plugin.
 - MemoMind English Review 1.5.1 releases playback before opening the glasses
   microphone and reports which step failed. It uses the existing 1.5 backend.
 - MemoMind English Review 1.6 saves everyday audio on the phone and resumes
