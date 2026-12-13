@@ -5,6 +5,7 @@ import asyncio
 import json
 from pathlib import Path
 import re
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 from aiohttp import web
@@ -310,3 +311,28 @@ def test_native_chat_finishes_after_companion_playback(bridge, tmp_path, monkeyp
                     assert "[DONE]" in await chat.text()
 
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize("event_stream", [True, False])
+def test_voice_playback_error_preserves_qwen_response(bridge, event_stream):
+    _, tls = bridge
+    wire = [
+        b'data: {"choices":[{"delta":{"content":"Hello"},"finish_reason":null}]}\n',
+        b'\n',
+        b'data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n',
+        b'\n',
+        b'data: [DONE]\n',
+        b'\n',
+    ] if event_stream else [b'{"choices":[{"message":{"content":"Hello"},"finish_reason":"stop"}]}']
+
+    async def lines():
+        for line in wire:
+            yield line
+
+    upstream = SimpleNamespace(content=lines(), read=AsyncMock(return_value=wire[0]))
+    response = SimpleNamespace(write=AsyncMock())
+    play = AsyncMock(side_effect=OSError("Audio unavailable"))
+
+    asyncio.run(tls.forward_reply(upstream, response, play, event_stream, wait_for_audio=True))
+    play.assert_awaited_once_with("Hello")
+    assert [call.args[0] for call in response.write.await_args_list] == wire
