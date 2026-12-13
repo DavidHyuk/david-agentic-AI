@@ -120,6 +120,13 @@ reader to reconstruct it from git history.
 - Name things by what they represent, not how they are implemented.
 - Avoid deep nesting and premature abstractions.
 
+## Parallel Work
+
+When a request contains independent workstreams, assign them to separate
+sub-agents and run them in parallel. The primary agent owns integration and
+final verification. Coordinate access to shared files, devices, and services,
+and run dependent operations in order.
+
 ## New Agent and Telegram Routing Policy
 
 When adding an agent-like capability, default to a new skill and cron job on the
