@@ -304,6 +304,34 @@ def test_native_chat_finishes_each_turn_after_companion_playback(bridge, tmp_pat
     asyncio.run(exercise())
 
 
+def test_native_chat_bounds_answer_and_cancels_expired_playback(bridge, monkeypatch):
+    _, tls = bridge
+    monkeypatch.setattr(tls, "NATIVE_ANSWER_SECONDS", 0.01)
+
+    async def slow_answer(_):
+        await asyncio.Event().wait()
+        yield "This stale answer should never be shown or spoken."
+
+    async def long_answer(_):
+        yield "A long answer with many words. " * 30
+
+    async def exercise():
+        timeout_reply = [part async for part in tls.native_voice_answer(slow_answer, "지금 뭐해?")]
+        assert timeout_reply == ["답변이 늦어지고 있어요."]
+        brief_reply, = [part async for part in tls.native_voice_answer(long_answer, "Explain it.")]
+        assert len(brief_reply) <= tls.NATIVE_MAX_CHARACTERS and brief_reply.endswith("…")
+
+        playback = tls.ReplyPlayback()
+        device = asyncio.Queue(maxsize=2)
+        playback.device_streams.add(device)
+        await playback.publish(brief_reply, wait_for_audio=True, playback_timeout=0.01)
+        spoken = device.get_nowait()
+        assert spoken["text"] == brief_reply
+        assert device.get_nowait() == {"cancel_playback": spoken["receipt"]}
+
+    asyncio.run(exercise())
+
+
 @pytest.mark.parametrize("event_stream", [True, False])
 def test_voice_playback_error_preserves_qwen_response(bridge, tmp_path, monkeypatch, event_stream):
     _, tls = bridge
