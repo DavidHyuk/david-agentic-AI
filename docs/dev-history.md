@@ -5,6 +5,11 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.2 keeps the Korean cue visible during recall and
+  shows the model answer with one short explanation. The glasses advance on an
+  explicit button press, and Hi Memo can replay the result until the next card.
+  The install bundle and displayed app names now use a stable `latest` suffix.
+
 - MemoMind English Review 1.7.1 requests display keep-awake during active review
   and conversation in the glasses plugin. It refreshes the lens and companion
   settings layouts and lets spoken “next” advance past unclear answers while
