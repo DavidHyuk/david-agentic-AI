@@ -5,6 +5,11 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.5 sends gesture practice requests without an
+  earlier heartbeat and shows whether transport, HUD confirmation, or sensor
+  activation failed. The glasses can also verify a nod and a shake directly
+  from the HUD waiting screen without the phone bridge.
+
 - MemoMind English Review 1.7.4 checks Spark independently of glasses SDK
   messaging, collapses connection settings by default, and lets the user turn
   lesson gestures off before a HUD connects. The starter guide verifies real
