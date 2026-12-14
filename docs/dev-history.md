@@ -5,6 +5,20 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.8 adds opt-in phone and HUD diagnostics, an
+  authenticated rotating Spark log, and build IDs. It registers the connection
+  listener before subscribing and keeps the local test running after a different
+  firmware event. A physical MemoMind One trace confirmed successful combined
+  IMU activation, raw samples, buttons, and directional events, without `NOD`
+  or `SHAKE` in the recorded session.
+- English Review 1.7.9 keeps firmware nod and shake and recognizes an intentional
+  pitch excursion with return or alternating left/right directional events.
+  The paired native HUD version is 13.
+  DGX logs from the paired physical device confirmed both in the Starter guide.
+  During a live review, a nod started the answer microphone session, and a
+  shake switched the app to conversation.
+  A subsequent shake attempt timed out while the HUD received one direction.
+
 - MemoMind English Review 1.7.7 adds on-glass diagnostics for the follow-up
   hardware report that head gestures were not recognized during the 12-second
   practice even though the HUD reply (armed) arrived, proving the messaging
