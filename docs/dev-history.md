@@ -15,6 +15,15 @@ semantic versioning (major.minor.patch).
   and gesture practice explains which stage failed (Bluetooth link, transport,
   HUD confirmation) instead of one generic no-response message.
 
+- The glass workspace ships `scripts/studio-install-windows.bat` for Windows
+  Studio PCs: it downloads the Studio ZIP from Spark and registers both the
+  phone mmpkg and the glasses GMP into the local `plugin-open-platform`
+  workspace, validating the SDK pairing rules. The previous one-sided flow only
+  swapped the phone plugin and left an old v1 HUD registered; the 1.7.6 app
+  requires HUD v10+, so that pair never ran together. That stale stub HUD (its
+  lens shows "TODAY's REVIEW", not the 1.7.6 "MEMO ENGLISH" waiting screen) was
+  the real cause of the on-device "sent but no HUD response" report.
+
 - MemoMind English Review 1.7.5 sends gesture practice requests without an
   earlier heartbeat and shows whether transport, HUD confirmation, or sensor
   activation failed. The glasses can also verify a nod and a shake directly
