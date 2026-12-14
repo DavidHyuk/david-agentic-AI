@@ -5,6 +5,16 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.6 fixes the gesture-practice dead link on real
+  hardware: the phone and HUD now use the official separate request/reply
+  messaging channels (17742 in, 17743 out) instead of one shared channel, and
+  the phone still accepts pre-split HUD replies during the transition. The HUD
+  plugin requires version 10 so Studio pairs the phone and glasses of the same
+  build. The app also reads the optional device info/connection events, so the
+  Glasses badge reports "Glasses disconnected" separately from a silent HUD,
+  and gesture practice explains which stage failed (Bluetooth link, transport,
+  HUD confirmation) instead of one generic no-response message.
+
 - MemoMind English Review 1.7.5 sends gesture practice requests without an
   earlier heartbeat and shows whether transport, HUD confirmation, or sensor
   activation failed. The glasses can also verify a nod and a shake directly
