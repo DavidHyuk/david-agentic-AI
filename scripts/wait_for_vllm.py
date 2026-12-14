@@ -19,7 +19,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 DEFAULT_URL = "http://127.0.0.1:8003/v1/models"
-DEFAULT_MODEL = "Qwen3.8-Flash-Next-UD-IQ4_XS"
+DEFAULT_MODEL = "Qwen4-35B-A3B"
 
 
 def response_has_model(payload: Any, expected_model: str | None) -> bool:

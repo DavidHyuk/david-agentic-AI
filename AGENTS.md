@@ -30,8 +30,10 @@ collector is paused. Calendar support remains deferred.
 - `cron/jobs.yaml` — declarative Telegram notification schedule.
 - `bootstrap/` — staging, cron registration, and systemd service installers,
   including the automatic cron watchdog.
-- `local-model/run_flash_next.sh` — launch the default Qwen3.8 Flash-Next
-  4-bit llama.cpp backend at 64K context; `run_model.sh` retains vLLM alternatives.
+- `local-model/` — model launchers and service installers; the current default
+  backend is Qwen4-35B-A3B FP8 (qwen4-spark Docker vLLM behind the :8003
+  admission proxy), `run_flash_next.sh`/`run_flash_next_nvfp4.py` retain the
+  previous Flash-Next rollback, and `run_model.sh` retains other vLLM alternatives.
 - `browser/` — Hermes Built-in Browser backed by localhost-only Chromium CDP.
 - `mcp/` — deferred Google Calendar read-only MCP setup retained for later.
 - `tests/` — pytest suite for the scripts, skill frontmatter, and cron schema.
@@ -187,7 +189,10 @@ instead.
 ## Key external paths
 - Subscribe-Papers DB: `/home/david/workspace/Subscribe-Papers/data/papers.db`
 - Hermes paper catalog: `~/.hermes/data/papers/papers.db`
-- Local LLM checkpoint:
+- Local LLM checkpoint: `Qwen/Qwen4-35B-A3B-FP8` in the qwen4-spark Docker
+  cache (`/home/david/workspace/qwen4-spark/cache/huggingface/hub`); the
+  previous Flash-Next GGUF rollback remains at
   `/home/david/workspace/models/unsloth/Qwen3.8-Flash-Next-GGUF/UD-IQ4_XS`
-- Local LLM endpoint: `http://localhost:8003/v1` (llama.cpp, 64K context)
+- Local LLM endpoint: `http://localhost:8003/v1` (admission proxy →
+  qwen4-spark vLLM on `:18080`; Qwen4-35B-A3B, server max 256K, Hermes 64K)
 - English lessons inbox: `~/english-lessons/`

@@ -5,6 +5,12 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- The default local model is now Qwen4-35B-A3B FP8: the qwen4-spark Docker
+  deployment serves vLLM with DFlash2 speculation behind the :8003 admission
+  proxy (server maximum 256K). The Hermes main/English configs, gateway
+  readiness gates, smoke test, and the English Review backend default now
+  reference Qwen4-35B-A3B. The Qwen3.8 Flash-Next FP4-Local and GGUF stacks
+  remain as documented rollback paths.
 - MemoMind English Review 1.7.2 keeps the Korean cue visible during recall and
   shows the model answer with one short explanation. The glasses advance on an
   explicit button press, and Hi Memo can replay the result until the next card.

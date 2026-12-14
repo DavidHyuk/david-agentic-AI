@@ -6,9 +6,9 @@ import wait_for_vllm as wait
 
 
 def test_response_has_expected_model():
-    payload = {"data": [{"id": "Qwen3.8-Flash-Next-UD-IQ4_XS"}]}
+    payload = {"data": [{"id": "Qwen4-35B-A3B"}]}
 
-    assert wait.response_has_model(payload, "Qwen3.8-Flash-Next-UD-IQ4_XS") is True
+    assert wait.response_has_model(payload, "Qwen4-35B-A3B") is True
     assert wait.response_has_model(payload, "other-model") is False
     assert wait.response_has_model({"data": []}, None) is False
 
@@ -17,7 +17,7 @@ def test_wait_until_ready_retries_then_succeeds():
     responses = iter(
         [
             OSError("connection refused"),
-            {"data": [{"id": "Qwen3.8-Flash-Next-UD-IQ4_XS"}]},
+            {"data": [{"id": "Qwen4-35B-A3B"}]},
         ]
     )
     times = iter([0.0, 0.0, 0.2, 0.2])

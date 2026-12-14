@@ -95,7 +95,7 @@ agent, scheduled content workflow, profile, Telegram bot or Observatory room.
 ## Architecture
 
 ```
-Local DGX Spark (Strata behind :8003, Qwen3.8 Flash-Next FP4-Local, 2 × 128K slots)
+Local DGX Spark (admission proxy :8003 → qwen4-spark vLLM :18080, Qwen4-35B-A3B FP8, ≤256K)
         │  OpenAI-compatible API
         ▼
    David Hermes profile ───────────────────────────────────────► David Telegram bot
@@ -153,13 +153,14 @@ Local DGX Spark (Strata behind :8003, Qwen3.8 Flash-Next FP4-Local, 2 × 128K sl
 | `mcp/setup_google_calendar.py` | Securely configure Google's official Calendar MCP |
 | `mcp/calendar_smoke.py` | Verify MCP discovery and a read-only Hermes calendar call |
 | `docs/next-steps.md` | Agreed paper/job questions and Kakao English E2E checklist |
-| `local-model/run_flash_next.sh` | Launch Qwen3.8 Flash-Next UD-IQ4_XS on llama.cpp |
+| `local-model/run_flash_next.sh` | Rollback: launch the previous Qwen3.8 Flash-Next UD-IQ4_XS default on llama.cpp |
 | `local-model/setup_vllm.sh` | Create an isolated CUDA-compatible vLLM runtime for legacy models |
 | `local-model/run_model.sh` | Launch Qwen3.6 FP8, Qwen3.8 27B FP8, or another vLLM alternative |
 | `local-model/restart_service.sh` | Restart a legacy vLLM service and optionally wait for API readiness |
 | `local-model/model_preflight.py` | Validate checkpoint quantization and context |
 | `local-model/eval/` | Reproducible local agent-task model benchmark and synthetic cases |
 | `/home/david/workspace/models/download_model.py` | Download and manage Hugging Face checkpoints outside this config repo |
+| `/home/david/workspace/qwen4-spark/` | Current default Qwen4-35B-A3B FP8 Docker deployment + Hermes switch/rollback tooling (outside this config repo) |
 | `config/config.fragment.minimax.yaml` | Hermes provider config for MiniMax |
 | `tests/` | Pytest suite |
 
@@ -172,16 +173,14 @@ python3 -m pip install -r requirements.txt
 # 1. Run the bootstrap (installs Hermes if missing, stages config, sets model)
 bash bootstrap/install.sh
 
-# 2. Download the 4-bit GGUF into the models workspace and build llama.cpp with CUDA
-hf download unsloth/Qwen3.8-Flash-Next-GGUF \
-  --include 'UD-IQ4_XS/*' --include 'mmproj-F16.gguf' \
-  --local-dir /home/david/workspace/models/unsloth/Qwen3.8-Flash-Next-GGUF
-git clone https://github.com/ggml-org/llama.cpp /home/david/workspace/llama.cpp
-git -C /home/david/workspace/llama.cpp switch --detach 526c43b8f
-cmake -S /home/david/workspace/llama.cpp -B /home/david/workspace/llama.cpp/build-qwen38 \
-  -DGGML_CUDA=ON -DCMAKE_CUDA_COMPILER=/usr/local/cuda/bin/nvcc
-cmake --build /home/david/workspace/llama.cpp/build-qwen38 -j 8 --target llama-server
-bash local-model/run_flash_next.sh
+# 2. Start the default local model: Qwen4-35B-A3B FP8 (Docker vLLM)
+#    Pinned image, install details, benchmarks: /home/david/workspace/qwen4-spark/README.md
+cd /home/david/workspace/qwen4-spark
+./spark.sh config k3
+./spark.sh start k3
+python3 switch_hermes.py install --context 262144  # unit drop-ins + Hermes config
+bash /home/david/workspace/David-Agent/local-model/install_service.sh --no-start
+# Rollback: previous Qwen3.8 Flash-Next GGUF/llama.cpp → bash local-model/run_flash_next.sh
 
 # In another shell, verify model discovery and OpenAI tool calling
 python3 local-model/smoke_test.py
@@ -189,9 +188,6 @@ python3 local-model/smoke_test.py
 # Verify Hermes's built-in browser runtime
 bash browser/setup_browser.sh --check
 python3 browser/browser_smoke.py
-
-# Optional but recommended: keep the model endpoint running across logouts/reboots
-bash local-model/install_service.sh
 
 # 3. Verify a plain chat
 hermes -z "Which model are you, and what do you know about me?"
@@ -227,8 +223,9 @@ Then complete the **interactive, one-time** steps `install.sh` prints:
 `hermes-vllm.service`. It also installs a gateway systemd drop-in that requires
 the model service and runs `wait_for_vllm.py` before Hermes starts. This prevents
 fresh cron jobs from racing the several-minute model load after a reboot.
-The shared DGX Spark uses the FP4-Local drop-ins below. The base service
-definition launches the GGUF backend for rollback and standalone installs.
+The shared DGX Spark runs the Qwen4-35B-A3B drop-in below; the base service
+definition launches the GGUF backend for rollback and standalone installs, and
+the FP4-Local drop-ins remain a second rollback layer.
 Manage the service with:
 
 ```bash
@@ -246,7 +243,7 @@ To restart and wait for the correct model to appear:
 ```bash
 systemctl --user restart hermes-vllm.service
 python3 scripts/wait_for_vllm.py --url http://127.0.0.1:8003/v1/models \
-  --expected-model Qwen3.8-Flash-Next-FP4-Local --timeout 900
+  --expected-model Qwen4-35B-A3B --timeout 900
 systemctl --user start hermes-gateway.service hermes-gateway-english.service
 ```
 
@@ -261,7 +258,20 @@ an `active` CPU-only fallback is not a healthy agent endpoint. The user service
 does not repeatedly restart on this missing-GPU exit; restore driver access
 before starting the model and gateways again.
 
-#### Flash-Next FP4-Local on DGX Spark
+#### Qwen4-35B-A3B FP8 on DGX Spark (current default)
+
+The qwen4-spark workspace serves the default model with a pinned vLLM Docker
+image: DFlash2 `k=3` speculation, FP8 KV cache, Marlin MoE backend, direct API
+on `127.0.0.1:18080`, server maximum context 262,144, and GPU memory
+utilization 0.60. The `hermes-vllm.service` drop-in `99-qwen4-spark.conf`
+runs `spark.sh start k3` as a oneshot, and the ClawGram admission proxy keeps
+clients on `:8003` while mapping the legacy `Qwen3.8-Flash-Next-*` model IDs
+to `Qwen4-35B-A3B`. Hermes profiles keep the verified 64K context setting.
+Install, pinned revisions, benchmarks, and restore are documented and managed
+outside this repo: `/home/david/workspace/qwen4-spark/README.md`
+(`switch_hermes.py install` / `restore`).
+
+#### Rollback: Flash-Next FP4-Local on DGX Spark (previous default)
 
 `local-model/run_flash_next_nvfp4.py` serves NVIDIA's FP4-Local checkpoint through
 Strata over loopback port 8004. Use the Strata v0.2.21 release's signed ARM64
@@ -1927,19 +1937,23 @@ the isolated tutor-English jobs plus the weekday 18:00 watched-link practice and
 profile's E2E message only after its Telegram bot has completed pairing.
 
 The gateway only starts after `/v1/models` contains the configured model ID.
-Strata lists `Qwen3.8-Flash-Next-FP4-Local` and the configured
-`Qwen3.8-Flash-Next-UD-IQ4_XS` compatibility alias.
+The admission proxy lists `Qwen4-35B-A3B` and maps the legacy
+`Qwen3.8-Flash-Next-FP4-Local` / `Qwen3.8-Flash-Next-UD-IQ4_XS` aliases to it.
 
 ## Local model note
-Hermes profiles use **64K context**. The Spark's shared
-`Qwen3.8-Flash-Next-FP4-Local` endpoint on `:8003` has two 128K request
-slots. Strata caches all 24,576 routed NVFP4 experts on the GPU. The launch
-configuration leaves an 8GiB GPU reserve on the Spark's shared CPU/GPU memory
-pool. See [the paired latency and compatibility checks](docs/benchmarks/office-chat-prefill-2026-11-22.md).
+Hermes profiles use **64K context**. The Spark's shared `Qwen4-35B-A3B`
+endpoint on `:8003` is the admission proxy in front of the qwen4-spark Docker
+vLLM deployment (`:18080`, server maximum 256K, DFlash2 speculation, GPU
+memory utilization 0.60). The previous `Qwen3.8-Flash-Next-FP4-Local` Strata
+deployment (two 128K request slots, 24,576 routed NVFP4 experts on the GPU,
+8GiB GPU reserve) is retained as the rollback path; see
+[the paired latency and compatibility checks](docs/benchmarks/office-chat-prefill-2026-11-22.md).
 Paper metadata
 ingestion itself is zero-LLM and does not
-require a second model server. The model stays outside this configuration repo
-under `/home/david/workspace/models`:
+require a second model server. Model weights stay outside this configuration
+repo: the Qwen4 checkpoints live in
+`/home/david/workspace/qwen4-spark/cache/huggingface/hub`, and the GGUF
+rollback checkpoint stays under `/home/david/workspace/models`:
 
 ```bash
 hf download unsloth/Qwen3.8-Flash-Next-GGUF \

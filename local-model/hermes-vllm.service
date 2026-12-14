@@ -1,4 +1,8 @@
-# Purpose: keep the Hermes Qwen3.8 Flash-Next endpoint alive across logouts/reboots.
+# Purpose: keep the Hermes local model endpoint alive across logouts/reboots.
+# Base unit = legacy Qwen3.8 Flash-Next GGUF rollback (llama.cpp below).
+# Current default = Qwen4-35B-A3B FP8 from the qwen4-spark Docker deployment,
+# layered in by the installed 99-qwen4-spark.conf drop-in
+# (/home/david/workspace/qwen4-spark/switch_hermes.py, see its README.md).
 [Unit]
 Description=Hermes Qwen3.8 Flash-Next 4-bit Model Server
 After=network.target

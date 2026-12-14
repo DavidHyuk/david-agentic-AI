@@ -49,7 +49,7 @@ def test_gateway_dropin_waits_for_expected_vllm_model():
     assert "Requires=hermes-vllm.service" in text
     assert "After=hermes-vllm.service" in text
     assert "wait_for_vllm.py" in text
-    assert "--expected-model Qwen3.8-Flash-Next-UD-IQ4_XS" in text
+    assert "--expected-model Qwen4-35B-A3B" in text
     assert "TimeoutStartSec=930" in text
 
 

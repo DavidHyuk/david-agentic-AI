@@ -2,6 +2,9 @@
 # __author__ = 'David Choi (bestshoot21@gmail.com)'
 #
 # Unified vLLM launcher for Hermes agent models on the DGX Spark (128GB).
+# Current production default: Qwen4-35B-A3B FP8 from the qwen4-spark Docker
+# deployment (/home/david/workspace/qwen4-spark) behind :8003; this launcher
+# stays for alternative and rollback experiments.
 #
 # Usage:
 #   bash local-model/run_model.sh [MODEL]      # foreground; defaults to qwen36

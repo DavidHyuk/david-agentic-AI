@@ -48,9 +48,11 @@ Codex 도구의 파일 생성을 검증했고, writer 충돌 경로에서도 ses
 
 ## 전체 아키텍처
 
-공유 DGX Spark provider는 Strata에서 NVIDIA Flash-Next FP4-Local을
-요청당 128K × 2 슬롯으로 서빙합니다. Hermes profile은 별도로 64K를
-사용합니다. `local-model/eval/interactive_latency.py`와
+공유 DGX Spark provider는 qwen4-spark Docker 배포의 vLLM이 Qwen4-35B-A3B
+FP8(DFlash2 추측 디코딩, 서버 최대 256K)을 :8003 admission proxy 뒤에서
+서빙합니다. Hermes profile은 별도로 64K를 사용합니다. 이전 기본값이던
+Qwen3.8 Flash-Next FP4-Local(Strata)와 GGUF llama.cpp는 복구 경로로
+보존합니다. `local-model/eval/interactive_latency.py`와
 `experiment_tracker.py`는 이 provider를 변경하지 않고 대화형 지연을 측정하고,
 기존 MTP 결과를 통합한 로컬 HTML 및 선택적 Langfuse/LangSmith export를 만듭니다.
 실제 도구 실행·메시지 전달까지 포함하는 측정은 아닙니다.
@@ -114,8 +116,8 @@ Studio snapshot 경로와 Graph/Sessions 조회는 `docs/agent-observability.md`
 
 ```
 DGX Spark (128GB 통합 메모리)
-  └── admission proxy :8003 → Strata :8004
-        └── Qwen3.8-Flash-Next-FP4-Local (provider 128K × 2, agent 64K, MTP ON)
+  └── admission proxy :8003 → qwen4-spark Docker vLLM :18080
+        └── Qwen4-35B-A3B FP8 (서버 최대 256K, agent 64K, DFlash2 추측 디코딩)
                 │
                 ├── David Hermes gateway ── David Telegram bot
                 │     ├── dedicated paper group: Tue/Fri top-three papers digest
@@ -223,7 +225,7 @@ David-Agent/
 │   ├── memory/
 │   │   ├── USER.md            # David에 대한 고정 프로필 (≤1375자)
 │   │   └── MEMORY.md          # 런타임 장기 기억 시드 (≤2200자)
-│   ├── config.fragment.yaml       # 기본 설정 (Qwen3.8 Flash-Next IQ4_XS)
+│   ├── config.fragment.yaml       # 기본 설정 (Qwen4-35B-A3B FP8)
 │   ├── config.fragment.qwen36.yaml  # Qwen3.6 FP8 설정
 │   └── config.fragment.minimax.yaml # MiniMax-M2.7 설정
 │
@@ -310,11 +312,11 @@ David-Agent/
 │   │   └── requirements-pokemon.txt # 격리된 카드 Vision 평가 의존성
 │   ├── setup_vllm.sh          # 격리된 CUDA 호환 vLLM 환경 생성
 │   ├── model_preflight.py     # 체크포인트 양자화·컨텍스트 사전검사
-│   ├── run_flash_next_nvfp4.py # 공유 FP4-Local Strata 서버 실행
-│   ├── flash-next-nvfp4*.conf # 모델·admission 호환용 systemd drop-in
-│   ├── run_flash_next.sh      # 4비트 GGUF llama.cpp 실행 및 복구
+│   ├── run_flash_next_nvfp4.py # 복구용 FP4-Local Strata 서버 실행 (레거시)
+│   ├── flash-next-nvfp4*.conf # 복구용 모델·admission 호환 systemd drop-in
+│   ├── run_flash_next.sh      # 복구용 4비트 GGUF llama.cpp 실행 (이전 기본)
 │   ├── run_model.sh           # 레거시 vLLM 서버 실행 (qwen/qwen-hybrid/qwen36/minimax)
-│   ├── install_service.sh     # 현재 모델 user systemd 서비스 설치
+│   ├── install_service.sh     # hermes-vllm user 서비스 + gateway readiness 설치
 │   ├── hermes-gateway-vllm.conf # gateway → vLLM 의존성/readiness drop-in
 │   ├── restart_service.sh     # vLLM 서비스 재시작 및 API 준비 대기
 │
@@ -536,38 +538,49 @@ English profile에서는 background skill creation과 curator를 비활성화합
 
 
 ### 6. `local-model/` — LLM 백엔드
-`hermes-vllm.service`는 2026-11-24부터 NVIDIA
-`Qwen3.8-Flash-Next-FP4-Local`을 Strata 0.1.67/CUDA에서 서빙합니다.
-메인·English gateway와 ClawGram은 8003 admission proxy를 사용하고,
-Strata는 loopback 8004에서 응답합니다. API는 FP4-Local과 기존
-`UD-IQ4_XS` 호환 이름을 함께 노출합니다. 128K 컨텍스트 슬롯 둘,
-Hermes 64K, MTP 초안, 이미지 입력에 기존 OpenAI 호환 경로를 씁니다.
-NVFP4 expert 24,576개가 GPU에 들어가고 약 27GiB의 PLE 임베딩은
-회수 가능한 호스트 메모리로 로드됩니다. admission proxy는 Strata의
-Prometheus scheduler 메트릭을 읽어 메모리·슬롯·온도 기준을 적용합니다.
-서비스 전환과 GGUF 복구용 drop-in 사용법은 [README](../README.md)에 있습니다.
-`install_service.sh`는 기존 이름의 user service를 설치하며,
-`run_flash_next.sh`는 93.7GB GGUF 기반 복구 구성의 런처입니다.
-`run_model.sh`는 Qwen3.6 FP8 등 5가지 vLLM 대안용으로 유지합니다.
-Qwen3.8 27B FP8도 `qwen38-27b` 선택지로 실행할 수 있으나, 2026-09-29
-시험은 도구·이미지 smoke 후 호스트 장애로 중단돼 운영 대안으로 검증되지 않았습니다.
-Flash-Next 런처는 NVIDIA GPU가 없으면 CPU-only 대체 실행을 거부하며,
-systemd는 이 특정 종료 코드에 대해 자동 재시작하지 않습니다.
+`hermes-vllm.service`는 2026-12-13부터 기본 모델을 `Qwen4-35B-A3B` FP8로
+서빙합니다. 실행 주체는 `/home/david/workspace/qwen4-spark`의 Docker 배포로,
+고정 이미지 vLLM이 DFlash2 `k=3` 추측 디코딩, FP8 KV 캐시, Marlin MoE
+백엔드로 :18080에서 응답합니다(서버 최대 컨텍스트 262,144, GPU 활용률
+0.60). user 서비스에는 `99-qwen4-spark.conf` drop-in이 중첩돼
+`spark.sh start k3`를 oneshot으로 실행하며, drop-in 설치와 Hermes/English
+설정 전환은 같은 디렉터리의 `switch_hermes.py`(install/restore)가 관리합니다.
+설치·고정 버전·복구는 `/home/david/workspace/qwen4-spark/README.md`를
+따릅니다. 메인·English gateway와 ClawGram은 계속 8003 admission proxy를
+사용하고, proxy는 레거시 모델 ID(`Qwen3.8-Flash-Next-FP4-Local`,
+`Qwen3.8-Flash-Next-UD-IQ4_XS`)를 `Qwen4-35B-A3B`로 연결합니다. Hermes
+profile은 검증된 64K 컨텍스트 설정을 유지합니다.
+
+이전 기본값인 Qwen3.8 Flash-Next는 복구 경로로 보존합니다. Strata
+0.1.67/CUDA의 FP4-Local(128K × 2 슬롯, MTP 초안, loopback 8004, 이미지
+입력을 포함한 기존 OpenAI 호환 경로)는 `run_flash_next_nvfp4.py`와
+`flash-next-nvfp4*.conf` drop-in으로, 93.7GB GGUF 기반 llama.cpp 서버는
+`run_flash_next.sh`로 복구합니다. admission proxy의 메모리·슬롯·온도 기준
+동작과 Flash-Next 런처가 NVIDIA GPU 없이 CPU-only 대체 실행을 거부하고
+systemd가 해당 종료 코드를 자동 재시작하지 않는 정책은 복구 구성에서
+유지됩니다. `run_model.sh`는 Qwen3.6 FP8 등 5가지 vLLM 대안용으로
+유지합니다. Qwen3.8 27B FP8도 `qwen38-27b` 선택지로 실행할 수 있으나,
+2026-09-29 시험은 도구·이미지 smoke 후 호스트 장애로 중단돼 운영 대안으로
+검증되지 않았습니다.
+
 설치기는 `hermes-gateway.service`에 systemd drop-in도 배치합니다. Gateway는
-`hermes-vllm.service`를 요구하고 `wait_for_vllm.py`가
-`Qwen3.8-Flash-Next-UD-IQ4_XS`를 확인한 뒤에만 시작하므로, 재부팅 직후 cron이 모델
-로딩보다 먼저 실행되는 경합을 방지합니다.
-`journalctl --user -u hermes-vllm.service -f`로 로그를 확인합니다.
+`hermes-vllm.service`를 요구하고 `wait_for_vllm.py`가 `Qwen4-35B-A3B`를
+확인한 뒤에만 시작하므로, 재부팅 직후 cron이 모델 로딩보다 먼저 실행되는
+경합을 방지합니다. `journalctl --user -u hermes-vllm.service -f`로 로그를
+확인합니다.
 
 현재 서비스는 `systemctl --user restart hermes-vllm.service`로 재시작합니다.
 `restart_service.sh`의 GPU 예약 옵션은 레거시 vLLM 런처용입니다. 기존 SSD
 스왑은 일반 호스트 메모리 압박에 대응하지만, GPU 할당까지 보장하지는 않습니다.
-모델 가중치는 이 설정 repo 밖의 `/home/david/workspace/models/`에 보관합니다.
+모델 가중치는 이 설정 repo 밖에 보관합니다: 현재 Qwen4 체크포인트는
+`/home/david/workspace/qwen4-spark/cache/huggingface/hub`, 복구용 GGUF 등
+레거시 체크포인트는 `/home/david/workspace/models/`에 둡니다.
 새 논문 메타데이터 수집에는 LLM이 필요 없습니다.
 
 `scripts/pokemon_card_benchmark.py`는 `~/workspace/David-Agent/pokemon-card-benchmark/`에서 실행하는
-독립 카드 Vision 평가 도구입니다. 기존 `127.0.0.1:8004/v1`의 Flash-Next를
-직접 호출하며 `/v1/models` 검사와 read-only `/slots` idle 대기 후 순차 요청합니다.
+독립 카드 Vision 평가 도구입니다. 레거시 `127.0.0.1:8004/v1` Flash-Next
+엔드포인트(현재 기본 서비스에는 포함되지 않음)를 직접 호출하며
+`/v1/models` 검사와 read-only `/slots` idle 대기 후 순차 요청합니다.
 각 추론 전 MemAvailable 40GiB/MemFree 24GiB 및 memory full PSI < 0.1의
 보수적 admission 조건을 검사합니다. JSONL 행마다 fsync하며 비정상 재부팅으로
 손상된 마지막 행은 원문을 보존하고 부분 보고서에서 제외합니다. 이 검사만으로
@@ -744,7 +757,8 @@ Hermes가 고정된 `agent-browser 0.33.0`을 통해 연결합니다. 외부 클
 | v0.4.0 | Qwen3.6-35B-A3B-FP8 | vLLM | 진단 평가 중앙값 51.22 decode tok/s | 운영 128K, 비교는 64K | 레거시 대안 (`qwen36`) |
 | v1.22.1 | Qwen3.8-Flash-Next-UD-IQ4_XS | llama.cpp | 진단 평가 중앙값 28.84 decode tok/s | 공유 128K × 2 | 복구용 |
 | v1.24.0 | Qwen3.8-27B-FP8 | vLLM | 부분 실행 약 7.9 decode tok/s; 호스트 장애로 미완료 | 비교 설정 64K | 실험용 (`qwen38-27b`), 운영 미검증 |
-| v1.56.0 | Qwen3.8-Flash-Next-FP4-Local | Strata | 11.4K 토큰 첫 응답 5.5초 | 공유 128K × 2 | 현재 공유 서비스 |
+| v1.56.0 | Qwen3.8-Flash-Next-FP4-Local | Strata | 11.4K 토큰 첫 응답 5.5초 | 공유 128K × 2 | 복구용 (이전 기본) |
+| — | Qwen4-35B-A3B-FP8 | vLLM Docker (qwen4-spark) | DFlash2 k=3; 실측은 qwen4-spark/benchmark_results.md | 서버 256K, Hermes 64K | 현재 기본 |
 | — | MiniMax-M2.7-AWQ-4bit | vLLM | 대안 MoE | 64K | 옵션 (`minimax`) |
 
 레거시 모델은 `bash local-model/run_model.sh <모델명>`으로 실행할 수 있습니다.

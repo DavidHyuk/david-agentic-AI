@@ -1,12 +1,27 @@
 # Non-secret Hermes config merged into ~/.hermes/config.yaml by stage.py.
 # Secrets (the local endpoint API key) go in ~/.hermes/.env instead.
 
-# --- Named provider: Qwen3.8 Flash-Next on DGX Spark ------------------------
+# --- Named providers on DGX Spark -------------------------------------------
 # model.provider points to the named provider below (base_url + served model id).
 #
-# The shared Spark exposes an OpenAI API through its loopback admission proxy.
-# The FP4-Local deployment and the GGUF rollback both accept this model ID.
+# The shared Spark exposes an OpenAI API through its loopback admission proxy
+# (:8003). The current default is the qwen4-spark Docker deployment: vLLM
+# serves Qwen4-35B-A3B FP8 with DFlash2 speculation on :18080 (server maximum
+# 262144); Hermes keeps the verified 65536 context setting. The admission
+# proxy maps legacy model IDs (Qwen3.8 Flash-Next FP4-Local / UD-IQ4_XS) to
+# Qwen4-35B-A3B, so older clients keep working during the switch.
 providers:
+  qwen4-spark-hermes:
+    base_url: http://localhost:8003/v1
+    model: Qwen4-35B-A3B
+    context_length: 65536
+    extra_body:
+      presence_penalty: 1.5
+      top_k: 20
+      min_p: 0.0
+
+  # Rollback: previous Qwen3.8 Flash-Next default (FP4-Local / GGUF llama.cpp).
+  # Re-point model.provider to custom:qwen38-flash-next-hermes to restore it.
   qwen38-flash-next-hermes:
     base_url: http://localhost:8003/v1
     model: Qwen3.8-Flash-Next-UD-IQ4_XS
@@ -18,8 +33,8 @@ providers:
 
 # --- Main model: reference the named provider above --------------------------
 model:
-  provider: custom:qwen38-flash-next-hermes
-  default: Qwen3.8-Flash-Next-UD-IQ4_XS
+  provider: custom:qwen4-spark-hermes
+  default: Qwen4-35B-A3B
   context_length: 65536
 
 # Finish gateway draining before the 45-second systemd recovery boundary.

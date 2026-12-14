@@ -47,7 +47,7 @@ fi
 say "4/6  Installing the Hermes Built-in Browser runtime"
 bash "$REPO_ROOT/browser/setup_browser.sh"
 
-say "5/6  Verifying the staged Qwen3.6 FP8 provider configuration"
+say "5/6  Verifying the staged local model provider configuration"
 if command -v hermes >/dev/null 2>&1; then
   hermes config check 2>/dev/null || true
   echo "Confirm the served model name with: curl -s localhost:8003/v1/models"
@@ -57,12 +57,16 @@ fi
 
 say "6/6  Next — service and interactive setup"
 cat <<'STEPS'
-  a) Start the local model with >=64K context (NOT the 8K Subscribe-Papers script):
-       bash /home/david/workspace/David-Agent/local-model/setup_vllm.sh
-       bash /home/david/workspace/David-Agent/local-model/install_service.sh
+  a) Start the default local model (Qwen4-35B-A3B FP8, qwen4-spark Docker vLLM):
+       cd /home/david/workspace/qwen4-spark
+       ./spark.sh config k3 && ./spark.sh start k3
+       python3 switch_hermes.py install --context 262144
+       bash /home/david/workspace/David-Agent/local-model/install_service.sh --no-start
        journalctl --user -u hermes-vllm.service -f
 
-     Model checkpoints are managed separately in /home/david/workspace/models.
+     Rollback: the previous Qwen3.8 Flash-Next GGUF/llama.cpp stack via
+     local-model/run_flash_next.sh. Legacy model checkpoints are managed
+     separately in /home/david/workspace/models.
      To add one: cd /home/david/workspace/models && python3 download_model.py OWNER/MODEL
 
   b) Verify a plain chat works:

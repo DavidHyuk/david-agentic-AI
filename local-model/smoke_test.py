@@ -120,7 +120,7 @@ def run_smoke_test(base_url: str, model: str, timeout: int = 180) -> None:
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://localhost:8003/v1")
-    parser.add_argument("--model", default="Qwen3.8-Flash-Next-UD-IQ4_XS")
+    parser.add_argument("--model", default="Qwen4-35B-A3B")
     parser.add_argument("--timeout", type=int, default=180)
     return parser.parse_args(argv)
 

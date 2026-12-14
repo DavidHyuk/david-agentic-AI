@@ -38,12 +38,12 @@ def test_config_merge_preserves_existing(tmp_path):
     import yaml
     cfg = yaml.safe_load((home / "config.yaml").read_text())
     assert cfg["existing_key"] == 123                              # preserved
-    assert cfg["model"]["provider"] == "custom:qwen38-flash-next-hermes"  # merged from fragment
+    assert cfg["model"]["provider"] == "custom:qwen4-spark-hermes"  # merged from fragment
     assert cfg["model"]["foo"] == "bar"                            # preserved alongside merge
-    assert "qwen38-flash-next-hermes" in cfg["providers"]
-    provider = cfg["providers"]["qwen38-flash-next-hermes"]
+    assert "qwen4-spark-hermes" in cfg["providers"]
+    provider = cfg["providers"]["qwen4-spark-hermes"]
     assert provider["base_url"] == "http://localhost:8003/v1"
-    assert provider["model"] == "Qwen3.8-Flash-Next-UD-IQ4_XS"
+    assert provider["model"] == "Qwen4-35B-A3B"
     assert provider["context_length"] == 65536
     eb = provider["extra_body"]
     assert eb["presence_penalty"] == 1.5
