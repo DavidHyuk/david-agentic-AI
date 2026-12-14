@@ -305,7 +305,7 @@ David-Agent/
 │
 ├── apps/
 │   └── glass/                 # MemoMind One 렌즈 복습·대화와 학습 화면 유지, 스마트폰 연결 설정
-│                              # Hi Memo → DGX Qwen 도구, 기존 English SRS 덱 공유
+│                              # Hi Memo → DGX Qwen 도구, English SRS 덱 공유, 기기·모델 준비 상태
 │
 ├── local-model/               # 로컬 LLM 서버 관리
 │   ├── eval/                  # 합성 에이전트 과제·블라인드 평가·속도 측정

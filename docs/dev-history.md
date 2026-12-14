@@ -5,6 +5,12 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.3 preloads the private Spark connection in local
+  developer builds, keeps release builds free of credentials, and shows Qwen
+  defaults and readiness for the Spark server, glasses HUD, and selected model.
+  The stable install ZIP shows the version in the app name. A bright companion
+  theme, starter guide, and larger lens text area clarify how to use practice.
+
 - The default local model is now Qwen4-35B-A3B FP8: the qwen4-spark Docker
   deployment serves vLLM with DFlash2 speculation behind the :8003 admission
   proxy (server maximum 256K). The Hermes main/English configs, gateway
