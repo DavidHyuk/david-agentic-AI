@@ -5,6 +5,11 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- Hi Memo routes ordinary Qwen-mode questions to the existing David Hermes
+  gateway and records them in HQ under `memomind-voice`. English study stays on
+  the Qwen tool path. The connected Android companion reopens its microphone
+  after playback so follow-up speech can reach Spark.
+
 - MemoMind English Review 1.7.8 adds opt-in phone and HUD diagnostics, an
   authenticated rotating Spark log, and build IDs. It registers the connection
   listener before subscribing and keeps the local test running after a different

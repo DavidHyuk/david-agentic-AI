@@ -331,3 +331,43 @@ def test_voice_playback_error_preserves_qwen_response(bridge, tmp_path, monkeypa
 
     asyncio.run(exercise())
     publish.assert_awaited_once_with("What was it about?", listen=False, hud=False, wait_for_audio=False)
+
+
+def test_david_hermes_chat_rearms_companion(bridge, tmp_path, monkeypatch):
+    _, tls = bridge
+    answer = AsyncMock(side_effect=["기억할게요.", "파란우산"])
+    monkeypatch.setattr(tls, "ask_hermes", answer)
+    study_turn = AsyncMock(return_value={"route": "chat"})
+
+    async def exercise():
+        phone = "100.100.206.4"
+        memo = {"X-Forwarded-For": phone, "Authorization": "Bearer memo"}
+        device = {**memo, "Authorization": "Bearer audio"}
+        app = tls.make_app(
+            phone, "memo", "hermes", selection=tls.ModelSelection(tmp_path / "mode", default="qwen"),
+            audio_token="audio", asr_python=tmp_path / "python", study_turn=study_turn,
+        )
+        async with TestClient(TestServer(app)) as client:
+            async with client.get(tls.DEVICE_REPLIES_PATH, headers=device) as feed:
+                assert (await feed.content.readline()).startswith(b": ready")
+                for path, headers, question, expected in (
+                    (tls.CHAT_PATH, memo, "파란우산을 기억해 줘.", "기억할게요."),
+                    (tls.DEVICE_CHAT_PATH, device, "방금 단어가 뭐였지?", "파란우산"),
+                ):
+                    async with client.post(path, headers=headers, json={
+                        "messages": [{"role": "user", "content": question}],
+                    }) as reply:
+                        assert (await reply.json())["choices"][0]["message"]["content"] == expected
+                    while True:
+                        line = await asyncio.wait_for(feed.content.readline(), timeout=2)
+                        if line.startswith(b"data: "):
+                            event = json.loads(line[6:])
+                            if "text" in event:
+                                assert event["text"] == expected
+                                assert event["listen"] is True
+                                break
+
+    asyncio.run(exercise())
+    assert [invocation.args for invocation in answer.await_args_list] == [
+        ("파란우산을 기억해 줘.", "hermes"), ("방금 단어가 뭐였지?", "hermes"),
+    ]
