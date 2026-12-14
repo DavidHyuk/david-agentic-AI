@@ -5,6 +5,11 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.4 checks Spark independently of glasses SDK
+  messaging, collapses connection settings by default, and lets the user turn
+  lesson gestures off before a HUD connects. The starter guide verifies real
+  nod and shake events for three scenarios without starting a lesson or recording.
+
 - MemoMind English Review 1.7.3 now ships a Studio import ZIP with the glasses
   manifest beside the GMP and the original review sidecars. Studio uses that
   manifest to find the plugin ID and protocol when importing the two components.
