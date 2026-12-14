@@ -5,6 +5,13 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.9.0 starts listening after each conversation
+  reply and submits the turn after a pause. Manual tap or nod remains available
+  as an opt-in conversation setting.
+
+- MemoMind English Review 1.8.1 removes the Hi Memo history button and its
+  reader from the practice plugin while OpenClaw use is deferred.
+
 - Hi Memo OpenClaw use is deferred after device trials exposed unreliable
   Qwen/Hermes response latency and native HUD turn completion. Current use is
   limited to short English review in the custom English Review plugin. The
