@@ -5,6 +5,10 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.3 now ships a Studio import ZIP with the glasses
+  manifest beside the GMP and the original review sidecars. Studio uses that
+  manifest to find the plugin ID and protocol when importing the two components.
+
 - MemoMind English Review 1.7.3 preloads the private Spark connection in local
   developer builds, keeps release builds free of credentials, and shows Qwen
   defaults and readiness for the Spark server, glasses HUD, and selected model.
