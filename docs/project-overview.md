@@ -305,7 +305,7 @@ David-Agent/
 │
 ├── apps/
 │   └── glass/                 # MemoMind One 렌즈 복습·대화와 학습 화면 유지, 스마트폰 연결 설정과 선택형 IMU 진단
-│                              # Hi Memo → David Hermes HQ 대화와 HUD 기록 읽기, DGX Qwen 영어 학습 도구, Android 후속 청취
+│                              # Hi Memo → David Hermes HQ 대화, HUD 기록, LeetCode·영어 복습 현황, DGX Qwen 학습 도구
 │
 ├── local-model/               # 로컬 LLM 서버 관리
 │   ├── eval/                  # 합성 에이전트 과제·블라인드 평가·속도 측정
