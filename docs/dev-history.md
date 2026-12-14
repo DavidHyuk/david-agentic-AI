@@ -5,6 +5,10 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.8.0 adds a glasses reader for recent David Agent
+  Hi Memo history. It reads the existing Hermes session through the private API
+  and paginates long messages into eight-line views using the existing HUD.
+
 - Hi Memo routes ordinary Qwen-mode questions to the existing David Hermes
   gateway and records them in HQ under `memomind-voice`. English study stays on
   the Qwen tool path. The connected Android companion reopens its microphone
