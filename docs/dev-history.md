@@ -5,6 +5,11 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- Hi Memo OpenClaw use is deferred after device trials exposed unreliable
+  Qwen/Hermes response latency and native HUD turn completion. Current use is
+  limited to short English review in the custom English Review plugin. The
+  integration and its device observations are documented for a later revisit.
+
 - MemoMind English Review 1.8.0 adds a glasses reader for recent David Agent
   Hi Memo history. It reads the existing Hermes session through the private API
   and paginates long messages into eight-line views using the existing HUD.
