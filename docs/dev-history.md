@@ -5,6 +5,11 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.1 requests display keep-awake during active review
+  and conversation in the glasses plugin. It refreshes the lens and companion
+  settings layouts and lets spoken “next” advance past unclear answers while
+  leaving ungraded cards due.
+
 - MemoMind English Review 1.7.0 moves review prompts, grading, and conversation
   to the glasses. The phone companion handles connection, permissions, and model
   settings. Button and supported head gestures advance practice, including the

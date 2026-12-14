@@ -302,7 +302,7 @@ David-Agent/
 │   └── register_cron.py       # jobs.yaml → hermes cron 등록
 │
 ├── apps/
-│   └── glass/                 # MemoMind One 렌즈 복습·대화와 스마트폰 연결 설정
+│   └── glass/                 # MemoMind One 렌즈 복습·대화와 학습 화면 유지, 스마트폰 연결 설정
 │                              # Hi Memo → DGX Qwen 도구, 기존 English SRS 덱 공유
 │
 ├── local-model/               # 로컬 LLM 서버 관리
