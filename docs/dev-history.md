@@ -5,6 +5,18 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- MemoMind English Review 1.7.7 adds on-glass diagnostics for the follow-up
+  hardware report that head gestures were not recognized during the 12-second
+  practice even though the HUD reply (armed) arrived, proving the messaging
+  path works and the gap is in firmware IMU event delivery or gesture IDs. The
+  HUD now logs every IMU gesture event through the Host logger, shows
+  "Firmware event: <name> (<id>) not the target motion." on the local double-tap
+  gesture test when a non-target event arrives, and the phone timeout message
+  points the user at that local test. Because the plugin links without a full C
+  runtime, the note formatting uses the SDK Host libc extension
+  (`gm_plugin_libc_get`) instead of stdio `snprintf`. HUD version 11 keeps the
+  phone/HUD pairing gate in sync.
+
 - MemoMind English Review 1.7.6 fixes the gesture-practice dead link on real
   hardware: the phone and HUD now use the official separate request/reply
   messaging channels (17742 in, 17743 out) instead of one shared channel, and
