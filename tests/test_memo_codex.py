@@ -250,7 +250,7 @@ def test_korean_audio_is_delivered_once_to_the_paired_companion(bridge, tmp_path
 
 
 @pytest.mark.parametrize("model", ["codex", "qwen"])
-def test_native_chat_finishes_after_companion_playback(bridge, tmp_path, model):
+def test_native_chat_finishes_each_turn_after_companion_playback(bridge, tmp_path, model):
     _, tls = bridge
     answer = "안녕하세요."
 
@@ -285,20 +285,21 @@ def test_native_chat_finishes_after_companion_playback(bridge, tmp_path, model):
         async with TestClient(TestServer(app)) as client:
             async with client.get(tls.DEVICE_REPLIES_PATH, headers=device) as feed:
                 payload = {"stream": True, "messages": [{"role": "user", "content": "너 이름이 뭐야?"}]}
-                async with client.post("/v1/chat/completions", headers=native, json=payload) as chat:
-                    assert (await read_event(chat))["choices"][0]["delta"]["role"] == "assistant"
-                    assert (await read_event(chat))["choices"][0]["delta"]["content"] == answer
-                    assert await read_event(feed) == {"cancel_listening": True}
-                    audio = await read_event(feed)
-                    assert audio["text"] == answer
-                    assert audio["listen"] is False
-                    assert audio["hud"] is False
-                    finish_event = asyncio.create_task(read_event(chat))
-                    assert not (await asyncio.wait({finish_event}, timeout=0.01))[0]
-                    async with client.post(tls.DEVICE_PLAYED_PATH.format(receipt=audio["receipt"]), headers=device) as ack:
-                        assert ack.status == 204
-                    assert (await asyncio.wait_for(finish_event, 2))["choices"][0]["finish_reason"] == "stop"
-                    assert "[DONE]" in await chat.text()
+                for _ in range(4):
+                    async with client.post("/v1/chat/completions", headers=native, json=payload) as chat:
+                        assert (await read_event(chat))["choices"][0]["delta"]["role"] == "assistant"
+                        assert (await read_event(chat))["choices"][0]["delta"]["content"] == answer
+                        assert await read_event(feed) == {"cancel_listening": True}
+                        audio = await read_event(feed)
+                        assert audio["text"] == answer
+                        assert audio["listen"] is False
+                        assert audio["hud"] is False
+                        finish_event = asyncio.create_task(read_event(chat))
+                        assert not (await asyncio.wait({finish_event}, timeout=0.01))[0]
+                        async with client.post(tls.DEVICE_PLAYED_PATH.format(receipt=audio["receipt"]), headers=device) as ack:
+                            assert ack.status == 204
+                        assert (await asyncio.wait_for(finish_event, 2))["choices"][0]["finish_reason"] == "stop"
+                        assert "[DONE]" in await chat.text()
 
     asyncio.run(exercise())
 
