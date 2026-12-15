@@ -659,6 +659,20 @@ def test_http_blocks_untrusted_hosts_cross_site_and_arbitrary_files(store):
         conn.close()
         return result
     try:
+        navigation = {
+            'Sec-Fetch-Site': 'cross-site',
+            'Sec-Fetch-Mode': 'navigate',
+            'Sec-Fetch-Dest': 'document',
+        }
+        for path in ('/', '/index.html'):
+            status, _, headers = request(path, navigation)
+            assert status == 200
+            assert headers['Content-Type'].startswith('text/html')
+        assert request('/', {**navigation, 'Host': 'evil.example'})[0] == 403
+        assert request('/', {**navigation, 'Sec-Fetch-Dest': 'iframe'})[0] == 403
+        assert request('/', {**navigation, 'Sec-Fetch-Mode': 'cors'})[0] == 403
+        for path in ('/api/overview', '/app.js', '/leetcode-login/'):
+            assert request(path, navigation)[0] == 403
         assert request('/api/overview', {'Host': 'evil.example'})[0] == 403
         assert request('/api/overview', {'Sec-Fetch-Site': 'cross-site'})[0] == 403
         assert request('/../../.env')[0] == 404

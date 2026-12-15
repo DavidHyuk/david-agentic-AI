@@ -1886,10 +1886,17 @@ def make_handler(store, assets: Path, hosts, *, browser_https_origin=None):
 
         def do_GET(self):
             host = self.headers.get('Host', '').split(':')[0].lower()
-            if host not in hosts or self.headers.get('Sec-Fetch-Site') == 'cross-site':
+            url = urlsplit(self.path)
+            opens_main_page = (
+                url.path in ('/', '/index.html')
+                and self.headers.get('Sec-Fetch-Mode') == 'navigate'
+                and self.headers.get('Sec-Fetch-Dest') == 'document'
+            )
+            if host not in hosts or (
+                self.headers.get('Sec-Fetch-Site') == 'cross-site' and not opens_main_page
+            ):
                 self.respond(403, {'error': '허용되지 않은 요청입니다.'})
                 return
-            url = urlsplit(self.path)
             if browser_https_origin and url.path in ('/', '/index.html'):
                 destination = browser_https_origin + url.path
                 if url.query:

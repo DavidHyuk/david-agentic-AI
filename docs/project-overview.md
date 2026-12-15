@@ -919,7 +919,8 @@ v0.1.0에서 4개의 핵심 스킬로 시작해, 더 많은 도메인을 커버�
   접속하며, 별도 8443 HTTPS Serve를 추가할 수 있습니다. `https.env`에 대상 HTTPS
   주소를 설정하면 기존 HTTP 홈 주소를 열 때 HTTPS로 이동합니다. 기본 접근
   제어는 tailnet 정책이며 앱 로그인은 별도로 없습니다. Hermes agent API는
-  자동 생성 key로 인증하고 `127.0.0.1:8642`에만 열립니다.
+  자동 생성 key로 인증하고 `127.0.0.1:8642`에만 열립니다. 외부 사이트의
+  링크로 메인 화면을 열 수 있으며, 교차 사이트 API 요청은 차단합니다.
 - 캠퍼스와 Mission Board는 10초 간격 조회. 일반 agent replay는 기존 세션
   기록을 사용하고, HQ orchestration은 Kanban DB에 task graph, comment, run,
   outcome을 별도로 보존합니다.

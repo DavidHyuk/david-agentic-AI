@@ -5,6 +5,9 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- Hermes Observatory accepts top-level links from other sites to its main page,
+  fixing HTTP 403 when a browser opens an Office link as cross-site navigation.
+
 - MemoMind English Review 1.9.0 starts listening after each conversation
   reply and submits the turn after a pause. Manual tap or nod remains available
   as an opt-in conversation setting.
