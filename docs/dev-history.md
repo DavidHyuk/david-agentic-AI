@@ -5,6 +5,9 @@ semantic versioning (major.minor.patch).
 
 ## Unreleased
 
+- Jun shows two same-pattern review links beside today's problem so both
+  exercises are accessible from the assignment card.
+
 - Hermes Observatory accepts top-level links from other sites to its main page,
   fixing HTTP 403 when a browser opens an Office link as cross-site navigation.
 

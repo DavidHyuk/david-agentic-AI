@@ -129,7 +129,7 @@ def test_interview_tips_render_both_languages_and_escape_content():
     assert render('codingInterviewTip', {'id': 'tree-bfs'}) == ''
 
 
-def test_daily_practice_highlights_the_current_problem_and_marks_review_choices():
+def test_today_problem_shows_two_companion_links_in_its_heading():
     rows = [
         {'item_id': 'binary-tree-paths', 'name': 'Binary Tree Paths', 'leetcode_id': 257,
          'difficulty': 'Easy', 'completed': True},
@@ -137,12 +137,20 @@ def test_daily_practice_highlights_the_current_problem_and_marks_review_choices(
         {'item_id': 'smallest-string-starting-from-leaf', 'name': 'Smallest String Starting From Leaf',
          'leetcode_id': 988, 'difficulty': 'Medium'},
     ]
-    data = {'coding_navigation': {'daily_practice': {'name': '트리 경로 복원', 'problems': rows}}}
-    html = render('codingDailyPractice', data, {'item_id': 'path-sum-ii'})
-    assert '오늘의 같은 유형 3문제' in html and '트리 경로 복원' in html
-    assert html.index('257. Binary Tree Paths') < html.index('113. Path Sum II') < html.index('988. Smallest String')
-    assert 'data-coding-daily="path-sum-ii" aria-current="true"' in html
-    assert '완료 · 복습 가능' in html
+    data = {'coding_navigation': {'daily_practice': {'anchor': 'path-sum-ii', 'problems': rows}}}
+    assignment = {'item_id': 'path-sum-ii', 'item': {'name': 'Path Sum II'}}
+    for current in (assignment, None):
+        html = render('codingStudyDesk', data, current)
+        heading = html[html.index('class="jun-session-heading"'):html.index('class="desk-actions')]
+        assert heading.index('<h2>Path Sum II</h2>') < heading.index('같은 유형 복습')
+        assert heading.count('data-coding-daily=') == 2
+        assert 'href="https://leetcode.com/problems/binary-tree-paths/"' in heading
+        assert 'href="https://leetcode.com/problems/smallest-string-starting-from-leaf/"' in heading
+        assert 'data-coding-daily="path-sum-ii"' not in html
+
+    for current in ({**assignment, 'diagnostic': True}, {**assignment, 'blind': True},
+                    {**assignment, 'item_id': 'different-problem'}):
+        assert 'data-coding-daily' not in render('codingStudyDesk', data, current)
 
 
 def test_jun_curriculum_filters_by_progress_tier_and_shows_tags():
